@@ -15,7 +15,7 @@ Water is injected at a constant rate at a point. Pressure diffuses outward and t
 | Dimension | 3D |
 | Build | `make ndims=3` from the poromechanics source (not yet merged; [DynEarthSol #134](https://github.com/GeoFLAC/DynEarthSol/pull/134)) |
 | Inputs | [rudnicki.zip](/downloads/poromechanics/rudnicki.zip) |
-| Reproduce with | DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) |
+| Figure source | DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) |
 
 :::
 
@@ -42,9 +42,9 @@ dynearthsol3d input.cfg
 
 | Setting | Value | What it does here |
 | --- | --- | --- |
-| `injection.enabled` | `true` | turns on scheduled point sources |
-| `injection.points_x` | `[0]` | with points_y and points_z: the source at the origin, the corner node shared by the three symmetry planes |
-| `injection.rate` | `[1.25e-05]` | injected volume rate: Q/8 for one octant of the full-space source, in m^3/s |
+| `fluid_source.num_points` | `1` | activates one point source |
+| `fluid_source.point_x` | `[0]` | with point_y and point_z: the source at the origin, the corner node shared by the three symmetry planes |
+| `fluid_source.point_rate` | `[1.25e-05]` | injected volume rate: Q/8 for one octant of the full-space source, in m^3/s |
 | `mesh.meshing_option` | `2` | box mesh with a refined zone |
 | `mesh.refined_zonex` | `[0, 0.16666666666666666]` | with refined_zoney and refined_zonez: the refined zone is the first 10 m from the source along each axis (refined_zonez is measured downward from the top, z = 0) |
 | `mesh.largest_size` | `1000` | lets the elements grow large away from the refined zone, toward the far faces of the 60 m box |

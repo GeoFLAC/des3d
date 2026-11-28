@@ -22,6 +22,7 @@ SECTIONS = {
     'markers': 'Lagrangian markers that carry material identity.',
     'control': 'Gravity, time stepping, mass scaling, damping, the PT solver, and heat and fluid transport.',
     'bc': 'Velocity, traction, thermal and hydraulic boundary conditions, and surface processes.',
+    'fluid_source': 'Fluid supplied or extracted by wells and point sources. Positive rates supply fluid.',
     'ic': 'Initial temperature, stress, weak zones and material layout.',
     'mat': 'Rheology and material properties. List values hold one entry per material.',
     'monitor': 'Point monitors written as CSV time series.',

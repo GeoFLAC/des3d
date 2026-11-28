@@ -15,7 +15,7 @@ A well pumps a thin poroelastic aquifer. The drawdown spreads radially and the l
 | Dimension | 3D |
 | Build | `make ndims=3` from the poromechanics source (not yet merged; [DynEarthSol #134](https://github.com/GeoFLAC/DynEarthSol/pull/134)) |
 | Inputs | [aquifer.zip](/downloads/poromechanics/aquifer.zip) |
-| Reproduce with | DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) |
+| Figure source | DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) |
 
 :::
 
@@ -51,9 +51,9 @@ dynearthsol3d input.cfg
 | `bc.vbc_z0` | `1` | roller base: vertical displacement fixed, horizontal free; the top is traction-free |
 | `bc.hbc_x1` | `1` | far side x = 400 m holds its initial pore pressure (zero change) |
 | `bc.hbc_y1` | `1` | far side y = 400 m holds its initial pore pressure (zero change) |
-| `bc.num_wells` | `1` | one rate-controlled vertical well, placed on the corner edge x = y = 0 |
-| `bc.well_rate` | `[0.0025]` | extraction rate of the quarter well: one quarter of the full rate Q, because the model is one quarter of the slab |
-| `bc.well_z_bottom` | `[-10.0]` | screens the well over the whole 10 m thickness (fully penetrating) |
+| `fluid_source.num_wells` | `1` | one rate-controlled vertical well, placed on the corner edge x = y = 0 |
+| `fluid_source.well_rate` | `[-0.0025]` | extraction rate of the quarter well: one quarter of the full rate Q, because the model is one quarter of the slab |
+| `fluid_source.well_screen_bottom` | `[-10.0]` | screens the well over the whole 10 m thickness (fully penetrating) |
 | `mat.hydraulic_perm` | `[1e-12]` | permeability; with fluid viscosity and storage it sets the hydraulic diffusivity |
 | `mat.biot_coeff` | `[0.8]` | Biot coefficient, the strength of the pressure–deformation coupling |
 

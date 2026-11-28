@@ -35,16 +35,17 @@ $$
 $$
 
 where $\boldsymbol\sigma$ is the total stress and $\alpha$ the Biot–Willis
-coefficient (`mat.biot_coeff`). With
-`mat.derive_biot_coeff_from_bulk_moduli = yes`, DES3D sets
-$\alpha = 1 - K/K_s$ from the drained bulk modulus $K$ (`mat.bulk_modulus`)
-and the grain modulus $K_s$ (`mat.bulk_modulus_s`)
-([Biot and Willis, 1957](https://doi.org/10.1115/1.4011606)).
+coefficient ([Biot and Willis, 1957](https://doi.org/10.1115/1.4011606)).
+The drained modulus $K_d$ is `mat.bulk_modulus`. Supply
+`mat.bulk_modulus_s` to derive $\alpha = 1-K_d/K_s$, or supply
+`mat.biot_coeff` to derive $1/K_s = (1-\alpha)/K_d$. When both are
+supplied, they must satisfy the same relation. Omitting both selects
+incompressible grains with $\alpha=1$ in porous material.
 
-The plastic models use the effective stress in their yield functions. A
-rise in pore pressure moves the Mohr circle toward failure without changing
-the deviatoric stress. The stored stress remains the total stress, which
-balances the external loads.
+The plastic yield and friction laws use a separate pressure coefficient
+`mat.failure_pressure_coeff`, which defaults to 1. Pore pressure shifts
+the mean stress used for failure. The saved total stress balances the
+external loads.
 
 ### Fluid content
 
@@ -58,10 +59,11 @@ $$
 \frac1M = \frac{\phi}{K_f} + \frac{\alpha-\phi}{K_s},
 $$
 
-with porosity $\phi$ (`mat.porosity`), fluid bulk modulus $K_f$
+with reference porosity $\phi$ (initialized by `ic.porosity`), fluid bulk modulus $K_f$
 (`mat.fluid_bulk_modulus`) and Biot modulus $M$. The thermal term applies
-only with thermal pressurization (below). Valid materials satisfy
-$0 \le \phi \le \alpha \le 1$.
+only with thermal pressurization (below). A porous material requires
+$0<\phi\le\alpha\le1$. Nonporous material can occupy elements of the same
+mesh and contributes zero hydraulic storage, flux and pressure coupling.
 
 ### Darcy flow
 
@@ -126,8 +128,8 @@ undrained longitudinal wave; relative-fluid inertia is not integrated as a
 separate momentum equation.
 
 **Fixed-stress form (PT mechanics).** Mechanics first reaches equilibrium for
-the step. Pressure then follows from the accepted change in mean total
-stress, with the fixed-stress storage
+the step. In elastic materials, the pressure source is computed from the
+accepted change in mean total stress. Storage uses the fixed-stress form
 ([Kim et al., 2011](https://doi.org/10.1016/j.cma.2010.12.022)):
 
 $$
@@ -143,14 +145,22 @@ mechanical update. Saving it in checkpoints makes restarts exact. Because
 mechanics sees the pressure one step late, the coupling error is first
 order in $\Delta t$.
 
+For viscous and plastic materials, the source uses the accepted projected
+volumetric strain. For saturated isothermal flow at fixed properties this gives
+
+$$
+S_\sigma(p_{n+1}-p_n) = -\alpha\Delta\varepsilon_v
++ \frac{\alpha^2}{K_b}(p_n-p_{n-1})
+- \Delta t\,(\nabla\cdot\mathbf q-Q).
+$$
+
+The lagged pressure term accounts for the pending fixed-stress buffer. The
+[sealed column](../benchmarks/poromechanics/material-strength/plastic-content.md)
+checks the pressure recurrence and water budget.
+
 `control.has_poroelastic_pressure_feedback = no` removes the mechanical
-source term (the $\dot\varepsilon_v$ or $\Delta\sigma_m$ term). Pressure
-still diffuses and still acts on the effective stress. In quasistatic
-explicit/GVS runs with feedback disabled, storage is $S_\sigma$, as in the
-reduced fixed-stress flow model; unscaled physical inertia uses $1/M$.
-Removing feedback therefore does not mean keeping the same diffusivity as
-every coupled explicit case. It does not disable the pressure's effect on
-skeleton strength.
+source term and uses the reduced fixed-stress storage $S_\sigma$ for either
+inertia setting. Pressure still diffuses and acts on the effective stress.
 
 ### Pressure sampled by a plastic return
 
@@ -174,12 +184,8 @@ steps reduces the minimum in-plane saved-pressure slack from −205.617 to
 This timing check does not replace the three-principal material return
 checks. Hydraulic subcycling does not remove the mechanical lag.
 
-After plastic yielding, the pressure source uses accepted total volumetric
-strain, rather than converting stress through elastic moduli. The
-[sealed plastic cell](../benchmarks/poromechanics/material-strength/plastic-content.md)
-checks the matching fixed-stress recurrence. With retention, the
-[Bishop cell](../benchmarks/poromechanics/unsaturated-flow/bishop-cell.md)
-checks its own rate equation and matching stabilization.
+The [Bishop cell](../benchmarks/poromechanics/unsaturated-flow/bishop-cell.md)
+checks the rate equation and stabilization with retention.
 
 ### Hydraulic substeps
 
@@ -202,21 +208,23 @@ only):
 | --- | --- |
 | `0` | No normal flow (default) |
 | `1` | Hold the initial nodal pressure |
-| `2` | Prescribed pressure from `bc.hbc_pressure` (Pa) |
-| `3` | Prescribed outward Darcy flux from `bc.hbc_flux` (m/s) |
+| `2` | Prescribed pore pressure (Pa) |
+| `3` | Prescribed outward Darcy flux (m/s) |
 
-`bc.hbc_pressure` and `bc.hbc_flux` list six values in the order
-x0 x1 y0 y1 z0 z1. A shared piecewise-linear multiplier,
-`bc.hbc_schedule_time_in_yr` and `bc.hbc_schedule_ratio` with
-`bc.num_hbc_schedule` entries, scales types 2 and 3 in time. A repeated time
-makes a step; the ratio is held outside the table. Two faces that meet must
-prescribe the same pressure at their shared nodes.
+For the `x0` face, `bc.hbc_val_x0` gives the value at ratio 1. Multiply this
+value by the piecewise-linear table `bc.hbc_period_x0_time_in_yr` and
+`bc.hbc_period_x0_ratio`, with `bc.num_hbc_period_x0` entries. Each face uses
+its own suffix and table. A repeated time makes a step, with the ratio held
+outside the table. The default ratio is 1. Pressure uses the substep end,
+and flux uses the exact substep average. A negative flux supplies fluid.
+Prescribed-pressure faces must have agreeing pressure histories at their
+shared nodes.
 
 `ic.pore_pressure_option` sets the initial pressure:
 
 | Value | Initial pressure |
 | --- | --- |
-| `0` (default) | Hydrostatic, $p = -\rho_f g\,(z - z_w)$ with water table $z_w$ = `ic.water_table_z`, plus `ic.excess_pore_pressure` away from the boundaries |
+| `0` (default) | Hydrostatic, $p = \rho_f g\,(z_h - z)$, with the zero-pressure elevation $z_h$ set by `ic.hydrostatic_head`. A uniaxial load specified by `ic.excess_pore_pressure` adds pressure at free-pressure nodes. |
 | `1` | Linear in $x$ between the pressures prescribed on the x0 and x1 faces |
 | `2` | Uniform, `ic.pore_pressure_value` |
 
@@ -224,19 +232,21 @@ Above the water table the hydrostatic pressure is negative (suction).
 
 ## Wells and point sources
 
-**Wells** are vertical screens with a prescribed volume rate:
-`bc.num_wells`, `bc.well_x`, `bc.well_y` (3D), `bc.well_z_top`,
-`bc.well_z_bottom` and `bc.well_rate`. The rate is m³/s in 3D and m²/s per
-unit out-of-plane length in 2D; positive extracts. The rate is spread
-uniformly along the screen and integrated exactly against the element shape
-functions. All wells share one schedule, `bc.well_schedule_time_in_yr` and
-`bc.well_schedule_ratio`. Each step applies the exact time average of the
-schedule, so the pumped volume does not depend on the step size.
+The `[fluid_source]` section defines wells and point sources. Positive rates
+add fluid and negative rates remove it. Rates are m³/s in 3D and m²/s per
+unit out-of-plane length in 2D.
 
-**Point sources** (`[injection]` section) supply or extract fluid at chosen
-points, with a constant rate or a total amount over a time window. Positive
-rates supply fluid. With fluid heat advection, an injected temperature can
-be set. A parallel `[heat_injection]` section supplies heat at points.
+**Wells** are vertical screens configured by `num_wells`, `well_x`,
+`well_y` (3D), `well_screen_bottom`, `well_screen_top`, and `well_rate`.
+The rate is spread uniformly over the screen and integrated against the
+element shape functions. `well_period_ratio` at `well_period_time_in_yr`
+multiplies every well rate. Each hydraulic substep uses the exact time
+average of this shared period table.
+
+**Point sources** are enabled by a positive `num_points`. Each point takes
+a constant signed rate or a signed total amount over its own time window.
+Screen segments and points move with the material. Keep each source list in
+the same order when restarting from a checkpoint.
 
 ## Partly saturated flow
 
@@ -474,10 +484,12 @@ thermal plume or complete earthquake-cycle energy balance.
 
 Saved frames contain `pore pressure` and, when the corresponding model is
 active, `porosity`, `permeability`, `saturation`, `effective saturation`,
-`relative permeability` and `matrix pressure`. The field `fluid balance` lists, for the last step, the
-change in stored fluid, the mechanical and thermal source, well extraction,
-net boundary inflow and their residual. The residual measures how well the
-discrete update balances its own fluid volume.
+`relative permeability` and `matrix pressure`. For the last step, `fluid balance`
+lists the change in stored fluid, the mechanical and thermal source, net
+extraction by wells and point sources, net boundary inflow and the residual.
+The extraction entry increases for fluid removed. Rates in `[fluid_source]`
+are positive for injection. The residual measures closure of the discrete
+fluid-volume budget.
 
 With content model 1, `fluid mass` and `hydraulic split buffer` separate
 physical mass from the numerical reservoir. The six entries of
@@ -495,7 +507,7 @@ mass and energy diagnostics are distinct from the default five-entry
 | `control.has_hydraulic_diffusion` | `no` | Enable pore-pressure transport |
 | `control.has_poroelastic_pressure_feedback` | `yes` | Let deformation drive pore pressure |
 | `control.hydraulic_content_model` | `0` | `0` linear Biot/retention, `1` saturated finite-density inventory |
-| `mat.porosity` | `[0.0]` | Porosity $\phi_0$ |
+| `ic.porosity` | `[0.0]` | Initial element porosity $\phi_0$. `mat.porosity` is accepted as an alias. |
 | `mat.hydraulic_perm` | `[1e-14]` | Intrinsic permeability $k_0$ (m²) |
 | `mat.permeability_tensor` | `[1,1,1,0,0,0]` | Dimensionless anisotropy tensor |
 | `mat.fluid_visc` | `[1.002e-3]` | Fluid viscosity $\mu$ (Pa s) |
@@ -503,9 +515,9 @@ mass and energy diagnostics are distinct from the default five-entry
 | `mat.fluid_bulk_modulus` | `[2.17e9]` | Fluid bulk modulus $K_f$ (Pa) |
 | `mat.fluid_alpha` | `[2.07e-4]` | Fluid thermal expansivity $\alpha_f$ (1/K) |
 | `mat.fluid_heat_capacity` | `[4180]` | Fluid heat capacity $c_f$ (J/(kg K)) |
-| `mat.biot_coeff` | `[1.0]` | Biot–Willis coefficient $\alpha$ |
-| `mat.bulk_modulus_s` | `[37e9]` | Grain bulk modulus $K_s$ (Pa) |
-| `mat.derive_biot_coeff_from_bulk_moduli` | `no` | Use $\alpha = 1 - K/K_s$ |
+| `mat.biot_coeff` | Derived from $K_s$, or `[1.0]` if both are omitted | Biot–Willis coefficient $\alpha$ in porous material |
+| `mat.bulk_modulus_s` | Derived from $\alpha$, or incompressible grains if both are omitted | Grain bulk modulus $K_s$ (Pa) |
+| `mat.failure_pressure_coeff` | `[1.0]` | Pore-pressure coefficient in the yield and friction laws |
 | `mat.retention_model` | `[0]` | `0` saturated, `1` van Genuchten–Mualem, `2` Brooks–Corey, `3` Gardner |
 | `mat.retention_alpha` | `[1e-4]` | Retention parameter $a$ (1/Pa) |
 | `mat.retention_n` | `[2]` | Retention exponent $n$ |
@@ -518,9 +530,9 @@ mass and energy diagnostics are distinct from the default five-entry
 | `control.has_fluid_thermal_advection` | `no` | Heat transport by Darcy flow |
 | `control.has_thermal_pressurization` | `no` | Thermal stress and thermal fluid content |
 | `bc.hbc_x0` … `bc.hbc_z1` | `0` | Hydraulic boundary type per face |
-| `bc.hbc_pressure`, `bc.hbc_flux` | zeros | Face values for types 2 and 3 |
+| `bc.hbc_val_x0` … `bc.hbc_val_z1` | `0` | Face values for types 2 and 3 |
 | `ic.pore_pressure_option` | `0` | Initial pressure field |
-| `ic.water_table_z` | `0` | Initial water-table height (m) |
+| `ic.hydrostatic_head` | `0` | Zero-pressure elevation for hydrostatic initialization (m) |
 
 ## References
 

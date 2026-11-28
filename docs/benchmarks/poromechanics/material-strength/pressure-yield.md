@@ -15,7 +15,7 @@ Rising pore pressure lowers the effective stress until the ground yields, the me
 | Dimension | 2D |
 | Build | `make ndims=2` from the poromechanics source (not yet merged; [DynEarthSol #134](https://github.com/GeoFLAC/DynEarthSol/pull/134)) |
 | Inputs | [pressure-yield.zip](/downloads/poromechanics/pressure-yield.zip) |
-| Reproduce with | DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) |
+| Figure source | DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) |
 
 :::
 
@@ -49,11 +49,11 @@ dynearthsol2d input.cfg
 | `mat.friction_angle0` | `[20.0]` | friction angle φ = 20° (friction_angle1 equal) |
 | `bc.stress_bc_z1` | `3` | type 3: vertical traction on the top surface |
 | `bc.stress_val_z1` | `-20000.0` | the surcharge q = 20 kPa (compression negative), which keeps the yielded top in compression |
-| `bc.hbc_z1` | `2` | type 2: the top pore pressure is prescribed from hbc_pressure |
-| `bc.hbc_pressure` | `[0,0,0,0,0,45101.03548481891]` | the z1 (top) entry is the final top pore pressure, 95% of the pressure that would bring the surface to the apex of the yield cone |
-| `bc.num_hbc_schedule` | `2` | two schedule points for the prescribed pressure |
-| `bc.hbc_schedule_time_in_yr` | `[0, 6.337752907015714e-05] yr = [0, 2000] s` | 0 and 2000 s: the top pressure ramps linearly over the run |
-| `bc.hbc_schedule_ratio` | `[0, 1]` | 0 to 1: the ramp starts from the hydrostatic state |
+| `bc.hbc_z1` | `2` | type 2: the top pore pressure follows `bc.hbc_val_z1` and its period table |
+| `bc.hbc_val_z1` | `45101.03548481891` | the final top pore pressure, 95% of the pressure that would bring the surface to the apex of the yield cone |
+| `bc.num_hbc_period_z1` | `2` | two schedule points for the prescribed pressure |
+| `bc.hbc_period_z1_time_in_yr` | `[0, 6.337752907015714e-05] yr = [0, 2000] s` | 0 and 2000 s: the top pressure ramps linearly over the run |
+| `bc.hbc_period_z1_ratio` | `[0, 1]` | 0 to 1: the ramp starts from the hydrostatic state |
 | `mat.hydraulic_perm` | `[1e-11]` | high permeability, so the whole layer follows the top pressure rise almost at once |
 | `control.gravity` | `9.81` | 9.81 m/s²: lithostatic stress and hydrostatic pressure set the depth dependence of the yield pressure |
 | `ic.has_body_force_adjustment` | `true` | brings the initial stress into equilibrium with gravity before loading |

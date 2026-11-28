@@ -6,7 +6,7 @@ title: "Several wells: pumping, injection and recovery"
 
 Two wells extract water and one injects it into a confined slab; all stop after 40 s and the pressure recovers.
 
-**Maximum pressure error: 0.688% of $C_\Sigma$; independent fluid-budget error below 1.13e-17 m³.**
+**On the 2.5 m mesh with a 0.125 s outer step, the maximum pressure error is 0.688% of $C_\Sigma$ and the independent fluid-budget error is below 1.13e-17 m³.**
 
 :::info At a glance
 
@@ -15,7 +15,7 @@ Two wells extract water and one injects it into a confined slab; all stop after 
 | Dimension | 3D |
 | Build | `make ndims=3` from the poromechanics source (not yet merged; [DynEarthSol #134](https://github.com/GeoFLAC/DynEarthSol/pull/134)) |
 | Inputs | [theis-wells.zip](/downloads/poromechanics/theis-wells.zip) |
-| Reproduce with | DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) |
+| Figure source | DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) |
 
 :::
 
@@ -23,7 +23,7 @@ Two wells extract water and one injects it into a confined slab; all stop after 
 
 ![Setup](../img/theis-wells/setup.png)
 
-**Geometry and wells.** A 160 by 160 by 5 m confined slab contains full-height wells at (60,80), (100,80) and (80,100) m. Their rates are Q, 0.6Q and -0.25Q, with $Q=10^{-4}$ m³/s.
+**Geometry and wells.** A 160 by 160 by 5 m confined slab contains full-height wells at (60,80), (100,80) and (80,100) m. Their signed rates are $-Q$, $-0.6Q$ and $+0.25Q$, with $Q=10^{-4}$ m³/s.
 
 **Water boundaries and initial state.** All faces are sealed, initial pressure is zero, and every well stops at 40 s. The comparison ends at 80 s, before the pressure front reaches the far walls.
 
@@ -48,12 +48,12 @@ dynearthsol3d input.cfg
 | `control.fixed_dt` | `0.125` | outer step of 0.125 s; DES splits it into stable flow substeps by itself |
 | `sim.max_steps` | `640` | 640 steps of 0.125 s end the run at 80 s, before the pressure front reaches the far walls |
 | `sim.output_step_interval` | `80` | a frame every 80 steps (10 s) |
-| `bc.num_wells` | `3` | three vertical rate-controlled wells, each screened through the full 5 m |
-| `bc.well_x` | `[60.0, 100.0, 80.0]` | x positions 60, 100 and 80 m |
-| `bc.well_y` | `[80.0, 80.0, 100.0]` | y positions 80, 80 and 100 m |
-| `bc.well_rate` | `[0.0001, 6e-05, -2.5e-05]` | rates Q, 0.6Q and −0.25Q (Q = 1e-4 m³/s): two wells extract and the negative rate injects |
-| `bc.well_schedule_time_in_yr` | `[0.0, 1.2675505814031427e-06, 1.2675505814031427e-06] yr = [0, 40, 40] s` | schedule times 0, 40 s, 40 s (in years); the repeated time makes a step at 40 s |
-| `bc.well_schedule_ratio` | `[1, 1, 0]` | multipliers 1, 1, 0: every well runs at its full rate until 40 s and then stops |
+| `fluid_source.num_wells` | `3` | three vertical rate-controlled wells, each screened through the full 5 m |
+| `fluid_source.well_x` | `[60.0, 100.0, 80.0]` | x positions 60, 100 and 80 m |
+| `fluid_source.well_y` | `[80.0, 80.0, 100.0]` | y positions 80, 80 and 100 m |
+| `fluid_source.well_rate` | `[-0.0001, -6e-05, 2.5e-05]` | rates −Q, −0.6Q and +0.25Q (Q = 1e-4 m³/s). The first two wells extract and the third injects |
+| `fluid_source.well_period_time_in_yr` | `[0.0, 1.2675505814031427e-06, 1.2675505814031427e-06] yr = [0, 40, 40] s` | schedule times 0, 40 s, 40 s (in years); the repeated time makes a step at 40 s |
+| `fluid_source.well_period_ratio` | `[1, 1, 0]` | multipliers 1, 1, 0: every well runs at its full rate until 40 s and then stops |
 | `mat.bulk_modulus` | `[1000000000000.0]` | very stiff skeleton (1e12 Pa), so the solid barely moves |
 | `mat.hydraulic_perm` | `[1.1463636364386364e-13]` | chosen so that the pressure diffusivity is 1 m²/s |
 

@@ -13,6 +13,10 @@ make ndims=2      # dynearthsol2d
 make ndims=3      # dynearthsol3d
 ```
 
+Use the [saturated poromechanics source](https://github.com/GeoFLAC/DynEarthSol/pull/134)
+for the saturated inputs. For an input that uses retention, thermal coupling
+or nonlinear hydraulic properties, build the corresponding follow-up source.
+
 Put the executables on your `PATH`, or call them with their full path.
 For the Python reader and ParaView converter, set the source-folder path:
 
@@ -59,13 +63,13 @@ run that restarted from another, to include the frames before the restart.
 
 ## Reproduce a figure
 
-The ZIPs link Python runners and references in the complete DES checkout at
-the stated revision. They contain inputs and dependencies, without source
-code copies.
-
 Each page names the script that ran the whole study behind its figure (all
 meshes and time steps). The scripts are in `benchmarks/poromechanics/` and
-`tests/functional/hydromechanics/`. The *Reproduce with* row names the public
-source to build. Figures reuse recorded runs; their downloadable records
-preserve the measured executable and data hashes. The version manifest
-records the regression comparisons used to check the integrated source.
+`tests/functional/hydromechanics/`. The example's *At a glance* box and
+bundled README link to the recorded study's source and runners. Run the
+study script from that checkout to generate the inputs used for the figure.
+The downloadable records preserve the measured executable and data hashes.
+Updated example inputs follow the current Biot coefficient and grain modulus
+relation. The bundled record links to the archived figure inputs.
+The version manifest records the regression comparisons used to check the
+integrated source.

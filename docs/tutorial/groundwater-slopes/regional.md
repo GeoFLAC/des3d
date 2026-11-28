@@ -15,7 +15,7 @@ A well field pumps a soft confined aquifer for six months, rests for six months 
 | Dimension | 3D |
 | Build | `make ndims=3` from the poromechanics source (not yet merged; [DynEarthSol #134](https://github.com/GeoFLAC/DynEarthSol/pull/134)) |
 | Inputs | [regional.zip](/downloads/poromechanics/regional.zip) |
-| Reproduce with | DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) |
+| Figure source | DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) |
 
 :::
 
@@ -48,12 +48,12 @@ dynearthsol3d input.cfg
 | `control.has_hydraulic_diffusion` | `true` | turns on Darcy flow of the pore pressure |
 | `control.has_PT` | `true` | iterates each step to mechanical equilibrium, so the basin deforms quasi-statically with the pressure |
 | `control.gravity` | `0` | no gravity: pressure and subsidence are changes from the initial state |
-| `bc.hbc_x1` | `2` | outer side x = 3 km held at the pressure in bc.hbc_pressure (zero change) |
-| `bc.hbc_y1` | `2` | outer side y = 3 km held at the pressure in bc.hbc_pressure (zero change) |
-| `bc.well_rate` | `[0.005]` | rate of the quarter well field at schedule ratio 1: one quarter of the full Q |
-| `bc.well_z_bottom` | `[-50.0]` | screens the well over the whole 50 m aquifer |
-| `bc.well_schedule_time_in_yr` | `[0.0, 0.5, 0.5, 1.0, 1.0, 1.5, 1.5] yr = [0, 1.57785e+07, 1.57785e+07, 3.15569e+07, 3.15569e+07, 4.73354e+07, 4.73354e+07] s` | times of the pumping schedule; a repeated time is an instant on/off switch |
-| `bc.well_schedule_ratio` | `[1.0, 1.0, 0.0, 0.0, 1.0, 1.0, 0.0]` | rate multiplier at each schedule time: 1 while pumping, 0 while resting |
+| `bc.hbc_x1` | `2` | outer side x = 3 km held at `bc.hbc_val_x1` (zero change) |
+| `bc.hbc_y1` | `2` | outer side y = 3 km held at `bc.hbc_val_y1` (zero change) |
+| `fluid_source.well_rate` | `[-0.005]` | rate of the quarter well field at schedule ratio 1: one quarter of the full Q |
+| `fluid_source.well_screen_bottom` | `[-50.0]` | screens the well over the whole 50 m aquifer |
+| `fluid_source.well_period_time_in_yr` | `[0.0, 0.5, 0.5, 1.0, 1.0, 1.5, 1.5] yr = [0, 1.57785e+07, 1.57785e+07, 3.15569e+07, 3.15569e+07, 4.73354e+07, 4.73354e+07] s` | times of the pumping schedule; a repeated time is an instant on/off switch |
+| `fluid_source.well_period_ratio` | `[1.0, 1.0, 0.0, 0.0, 1.0, 1.0, 0.0]` | rate multiplier at each schedule time: 1 while pumping, 0 while resting |
 | `mat.bulk_modulus` | `[5000000.0]` | drained bulk modulus of the soft basin sediment |
 | `mat.hydraulic_perm` | `[1e-12]` | aquifer permeability; with the storage it sets how far the drawdown spreads in a season |
 

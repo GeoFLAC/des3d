@@ -29,6 +29,6 @@ These examples need DynEarthSol built from the poromechanics source.
 - [Injection and mixing in a storing cell](./heat-and-groundwater/mixing.md).
 - [Three-dimensional convection cells](./heat-and-groundwater/convection-3d.md).
 
-The figures use recorded runs. Each download keeps its executable and data hashes; `reproduction_revision` names the public source to build for reproducing the example.
+The figures use recorded runs. Each download keeps the recorded executable and data hashes. The `reproduction_revision` identifies the checkout for the figure's study script. See the [run instructions](./running.md) for the source that reads the downloadable inputs.
 
 [Version and file hashes](/downloads/poromechanics/manifest.json).
