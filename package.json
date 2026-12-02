@@ -71,7 +71,7 @@
     "postcss": "^8.5.10",
     "launch-editor": "^2.14.2",
     "joi": "^17.13.7",
-    "http-proxy-middleware": "^2.0.10",
+    "http-proxy-middleware": "^2.0.12",
     "@babel/core": "^7.29.6",
     "nanoid": "^3.3.17",
     "undici": "^7.30.1",
