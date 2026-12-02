@@ -25,7 +25,7 @@ case takes minutes on a laptop; the second about half an hour.
 | | |
 | --- | --- |
 | Dimension | 2D |
-| Build | `make ndims=2 usemmg=1` |
+| Build | `make ndims=2` |
 | Run time | 12 minutes (rifting, to 100 kyr) and 22 minutes (subduction, to 5 Myr) on 6 threads |
 | Inputs | `examples/tectonics/core-complex.cfg`, `examples/tectonics/subduction.cfg` and the tutorial package |
 | Checked with | Part 1: DynEarthSol `68cc2a0` (relief, dip and element count as stated); Part 2: DynEarthSol `68cc2a0` (slab-tip depths, mesh growth and step count as stated; serpentinite and eclogite counts within 10 %; deepest trench point about 1 km deeper than stated, within the run-to-run scatter described under Exercise 3) |
@@ -83,7 +83,8 @@ README; `resources/SETUP.md` has a short build recipe.
 This tutorial follows the ones before it in this section and uses what they
 cover. Before starting, ensure you have:
 
-- ✅ DynEarthSol compiled in 2D with MMG, `make ndims=2 usemmg=1`; see
+- ✅ DynEarthSol compiled in 2D, `make ndims=2` (a source tree from before
+  late November 2026 needs `make ndims=2 usemmg=1`); see
   [Build](../../getting-started/installation.md) and [Running DES3D](../../getting-started/run.md). MMG is a
   git submodule that `make` fetches and builds for you; the build is described
   in [Adaptive mesh refinement with MMG](../../user-guide/numerical-controls/mmg.md)
@@ -102,21 +103,16 @@ next tutorial, [Coupling with GoSPL](../advanced/couplinggospl.md), adds surface
 to models like these.
 
 :::caution A default build is not enough
-A plain `make` builds the 3D executable without MMG, and that is what the
-build instructions and the first tutorial leave you with. This tutorial needs
-the 2D MMG build, `make ndims=2 usemmg=1`, which takes a few minutes on a
-laptop and leaves the 3D executable in place. Check it with
-`./dynearthsol2d --help | grep -c mmg`, which must print a number above zero.
-Part 2 also needs a source tree from after 30 October 2026; see its note.
+A plain `make` builds the 3D executable, and that is what the build
+instructions and the first tutorial leave you with. This tutorial needs the 2D
+executable, `make ndims=2`, which takes a few minutes on a laptop and leaves
+the 3D executable in place. Part 2 also needs a source tree from after
+30 October 2026; see its note.
 :::
 
 :::tip Which build?
 Both examples are 2D; a 3D build (`make`) runs the same physics at a much
-higher cost. Part 1 runs on either build: a plain Triangle build
-(`make ndims=2`) remeshes uniformly, an MMG build refines along the fault,
-and the MMG box in Part 1 says what changes. Part 2 needs the MMG build,
-because its restored side walls (`remeshing_option = 13`) are only available
-with MMG. If you build once, build with `usemmg=1`.
+higher cost.
 :::
 
 ## How the model works
@@ -345,29 +341,18 @@ model time and `dt`, and a `remeshing` notice whenever the mesh is rebuilt.
 Output goes to `result3.save.*` and `result3.info` in the working directory.
 
 Cost on a laptop: the stock 50 kyr run takes a few minutes. To 100 kyr the
-MMG build took 12 minutes on 6 threads while another run shared the machine,
-6.2 million steps, 23 remeshes, 720 to about 1300 elements. The Triangle build
-needs about the same number of steps and ends with about 1800 elements. It
-remeshes some 20 times for the usual reasons, but twice in the run a surface
-element at the fault scarp, x = 53 km, sits just below `min_quality` after
-each rebuild, so every quality
-check remeshes again, over 1100 times in all. Remeshing is still about 1 % of
-the wall time with Triangle and 0.03 % with MMG; the time step, not the mesh,
-is the cost.
+run took 12 minutes on 6 threads while another run shared the machine,
+6.2 million steps, 23 remeshes, 720 to about 1300 elements. Remeshing is about
+0.03 % of the wall time; the time step, not the mesh, is the cost.
 
-:::tip With and without MMG
-The runs shown below use the MMG build from the prerequisites. The same file
-also runs on a plain Triangle build (`make ndims=2`); nothing in the config
-changes. The difference is in how the mesh is rebuilt. MMG sizes elements
+:::tip How MMG remeshes
+MMG sizes elements
 from accumulated plastic strain, within a band set by two parameters the file
 already has: the largest edge is `resolution × largest_size^(1/2)` and the
 smallest `resolution × (smallest_size × mmg_remesh_defensive_tiny_ratio)^(1/2)`,
 3.2 km and 0.12 km here, and it is conservative, freezing elements that are
 not yielding, distorted or tiny so that each remesh touches mainly the fault
-band. Triangle rebuilds the whole mesh at the initial sizes. To 100 kyr the
-MMG run ends with about 1300 elements after 23 remeshes, the Triangle run
-with about 1800 after over 1100, nearly all of them repeats on a surface
-element at the fault scarp that a rebuild does not improve.
+band. To 100 kyr the run ends with about 1300 elements after 23 remeshes.
 
 The build is described in [Adaptive mesh refinement with MMG](../../user-guide/numerical-controls/mmg.md).
 The full parameter list, with a one-line tuning rule for each, is in the
@@ -449,7 +434,7 @@ the horizons are worth drawing. Each run took 4 to 12 minutes on 6 threads.
 
 ### Exercise 2: change how small the elements may get
 
-Requires the MMG build (`make ndims=2 usemmg=1`). Two parameters decide how
+Two parameters decide how
 fine the mesh becomes along the fault. `smallest_size` is the area of the
 smallest allowed element relative to one of edge `resolution`: with MMG it
 sets the floor of the refinement band,
@@ -527,7 +512,7 @@ uses (`phase_change_option = 3` on a virtual-topology marker grid) reached
 DynEarthSol `master` on 30 October 2026 with
 [pull request #110](https://github.com/GeoFLAC/DynEarthSol/pull/110). A clone
 or build from before that date does not have them: `git pull` and rebuild
-with `make ndims=2 usemmg=1` first. A quick check is
+with `make ndims=2` first. A quick check is
 `./dynearthsol2d --help | grep -c serpentinization`, which must print a
 number above zero.
 :::
@@ -752,8 +737,7 @@ The parameters you will change most often:
 
 ### Step 3: Run
 
-Run from `examples/tectonics/` so the `.poly` path resolves. The MMG build from the
-prerequisites is required here, since the restored side walls need it:
+Run from `examples/tectonics/` so the `.poly` path resolves:
 
 ```bash
 cd DynEarthSol/examples/tectonics
@@ -951,7 +935,6 @@ others are the usual causes.
 | Time step shrinks and the run slows | both | `dt` follows the smallest element; the mesh has refined more than you want. Raise `smallest_size` or lower `mmg_metric_refine_coeff` (observed: 0.017 yr at the stock 0.01 against 0.11 yr at 1) |
 | Stops at input with a `mattype_*` message | 2 | Each active rule needs its source and target set to distinct, valid materials; check the `mattype_*` lines against `num_materials` |
 | Stops at input: `serpentinization_thickness` too small | 2 | It must be at least one grid cell, `resolution × vt_size` |
-| `remeshing_option 13` refused | 2 | Restored side walls need an MMG build: `make ndims=2 usemmg=1` |
 | Serpentinite appears far from the slab | 2 | The rule has no temperature gate below 150 km; a slab bend can make a whole grid column crust-dominant. Set `serpentinization_wet_crust_margin >= 0` to confine it |
 | Slab stalls, plates thicken and buckle | 2 | The interface is too strong: this is the `has_serpentinization = no` case of Exercise 3. Check `mattype_serpentinite` is set and the sediment and serpentinite friction angles are low. Such a run also piles up bottom-drift remeshes and can end in `[DES exit 41]`; to carry it on, restart from the last checkpoint with `max_boundary_distortion` halved to 0.5 |
 

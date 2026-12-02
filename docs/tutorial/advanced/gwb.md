@@ -56,7 +56,7 @@ such as ASPECT.
   which adds option 936, built with `usegwb=1` (and `GWB_DIR` if GWB is not in
   `~/opt/WorldBuilder`); see [Build](../../getting-started/installation.md):
   ```bash
-  make ndims=2 usemmg=1 usegwb=1 GWB_DIR=$HOME/opt/WorldBuilder
+  make ndims=2 usegwb=1 GWB_DIR=$HOME/opt/WorldBuilder
   ```
 - ✅ For the figures: Python 3 with `numpy` and `matplotlib`
 

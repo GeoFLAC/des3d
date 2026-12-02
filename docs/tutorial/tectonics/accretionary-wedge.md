@@ -22,7 +22,7 @@ Lee, Tan & Chang (2024), cut down so that each run takes about 5 minutes on
 | | |
 | --- | --- |
 | Dimension | 2D |
-| Build | `make ndims=2 usemmg=1` |
+| Build | `make ndims=2` |
 | Run time | about 5 minutes per run on 4 threads |
 | Inputs | the wedge and ramp `.cfg`/`.poly` downloads and `wedge_figures.py` |
 | Checked with | DynEarthSol `68cc2a0`: widths and heights within 0.3 km of the table below |
@@ -48,7 +48,8 @@ Lee, Tan & Chang (2024), cut down so that each run takes about 5 minutes on
 
 ## Prerequisites
 
-- ✅ DynEarthSol compiled in 2D with MMG, `make ndims=2 usemmg=1`; see
+- ✅ DynEarthSol compiled in 2D, `make ndims=2` (a source tree from before
+  late November 2026 needs `make ndims=2 usemmg=1`); see
   [Build](../../getting-started/installation.md), [Running DES3D](../../getting-started/run.md) and
   [Adaptive mesh refinement with MMG](../../user-guide/numerical-controls/mmg.md). MMG refines the mesh
   along the faults as they form
@@ -373,15 +374,6 @@ each took 5.5 minutes. On a 4-core laptop, run them one after the
 other, or both at once with `OMP_NUM_THREADS=2`. The log prints a line every
 100 000 steps, an `Output #` line every 10 kyr, and a `Remeshing starts` line
 at every remesh. Output goes to `wedge-phi1.save.*` and `wedge-phi5.save.*`.
-
-:::tip Without MMG
-The same configs run on a plain Triangle build (`make ndims=2`). Triangle
-remeshing does not refine, so the faults stay as wide as the initial elements
-and the run is about 15 % faster. The wedges come out alike: at 200 kyr,
-24.4 km wide and 2.0 km high at 1°, 15.7 km and 2.7 km at 5°, against 26.0
-and 2.2, 15.6 and 2.8 with MMG. The third thrust at 1° breaks at 180 kyr
-instead of 200.
-:::
 
 ## Step 3: What to look for
 

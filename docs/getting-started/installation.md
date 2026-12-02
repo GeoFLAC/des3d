@@ -9,7 +9,7 @@ slug: /usage
 
 If you would rather not install the dependencies yourself, build a Docker
 image from the repository root. `build.sh` sets the dimension (`NDIMS=2`) and
-the compiler (`gcc-11`; also `gcc-8` and `clang-14`) at its top: edit them
+the compiler (`gcc-11`, or `clang-14`) at its top: edit them
 there or pass them in the environment.
 
 ```console
@@ -26,30 +26,51 @@ The rest of this page covers building from source.
 
 ## Requirements
 
-1. A C++17 compiler: GNU g++ 8 or newer, NVIDIA nvc++ 25.7 or newer,
-   or Clang 5 or newer. Apple Clang is also supported. The Intel classic
-   `icpc` and PGI `pgc++` compilers are no longer supported: `make
-   CXX=icpc` (or `CXX=pgc++`) now stops at `check-deps` instead of
-   building.
-2. Make and Git. The CLI11 config parser is vendored in the source tree.
-3. Python 3 with NumPy and SciPy for the Python tools. Add `h5py` to read
+1. A C++17 compiler: GNU g++ 8 or newer, NVIDIA nvc++ 25.7 or newer, or
+   Clang (CI builds with Clang 14 and 18 and with Apple Clang). Intel's
+   compilers are not supported, neither the classic `icpc` nor the oneAPI
+   `icpx`, and neither is PGI's `pgc++`: `make` with any of them stops at
+   `check-deps`.
+2. Make, Git (`make` fetches the submodules with it) and CMake 3.5 or newer,
+   which configures the bundled MMG.
+3. [HDF5](https://www.hdfgroup.org/solutions/hdf5/): DES writes its results
+   in the HDF5-based VTKHDF format, so HDF5 is required. `make` locates it
+   itself (see [HDF5](#hdf5) below).
+4. On macOS, the Xcode Command Line Tools and an OpenMP runtime such as
+   Homebrew's `libomp`.
+5. Python 3 with NumPy and SciPy for the Python tools. Add `h5py` to read
    VTKHDF output and Matplotlib for the PT tutorial figures.
-4. On macOS, an OpenMP runtime such as Homebrew's `libomp`.
-5. Optional libraries: [MMG](https://github.com/MmgTools/mmg) for adaptive
-   remeshing (bundled as a submodule), ExodusII from
-   [SEACAS](https://github.com/sandialabs/seacas) for 3D mesh import, and
-   HDF5 for VTKHDF output.
+6. Optional: MPI and METIS 5 for `usempi=1`, ExodusII from
+   [SEACAS](https://github.com/sandialabs/seacas) for 3D mesh import,
+   [Geodynamic World Builder](https://geodynamicworldbuilder.github.io/) for
+   `usegwb=1`, GoSPL for `usegospl=1`, and the NVIDIA HPC SDK for
+   `openacc=1`.
+
+Install the required packages with your package manager; the build finds them
+on its own, with no paths to edit:
+
+```console
+# macOS (Homebrew)
+brew install libomp cmake hdf5
+
+# Debian / Ubuntu
+sudo apt install git g++ make cmake libhdf5-dev
+
+# Fedora / RHEL
+sudo dnf install git gcc-c++ make cmake hdf5-devel
+```
 
 These requirements describe Latest. For an older release, select its
-manual version and use the dependencies in that release's README. See the
+manual version and use the dependencies in that release's README. The
 [current solver README](https://github.com/GeoFLAC/DynEarthSol#building-des)
-for platform package commands.
+has the details of every dependency.
 
 ### Submodules (mmg, nanoflann, knn-bvh)
 
-`mmg`, `nanoflann`, and `knn-bvh` are bundled as git submodules and
-built automatically by `make`; no separate installation or path
-configuration is required. After cloning, initialize them once:
+`mmg` and `nanoflann` are always needed, and `knn-bvh` with `openacc=1`.
+They are bundled as git submodules and built automatically by `make`; no
+separate installation or path configuration is required. After cloning,
+initialize them once:
 
 ```console
 git submodule update --init --recursive
@@ -71,26 +92,44 @@ command above explicitly after cloning is recommended.
 | `openmp`       | `0`, `1`        | Disable (`0`) or enable (`1`) OpenMP build. |
 | `nprof`       | `0`, `1`        | Disable (`0`) or enable (`1`) profiling with nprof. |
 | `gprof`       | `0`, `1`        | Disable (`0`) or enable (`1`) profiling with gprof. |
-| `usemmg`       | `0`, `1`        | Disable (`0`) or enable (`1`) mesh optimization during remeshing with mmg. |
 | `usegwb`       | `0`, `1`        | Disable (`0`) or enable (`1`) initial conditions from a [Geodynamic World Builder](../tutorial/advanced/gwb.md) world. Needs an installed GWB; `GWB_DIR` names it (default `~/opt/WorldBuilder`). |
 | `useexo`       | `0`, `1`        | Disable (`0`) or enable (`1`) import of an .exo mesh, usually created with the meshing software, CUBIT. Note: Only a 3D mesh can be imported currently.|
-| `hdf5`         | `0`, `1`        | Enable HDF5-based VTKHDF output (see [Visualizing outputs](./visualize.md)). Paths are auto-detected on Linux and macOS via `pkg-config` and the usual install layouts; override with `HDF5_INCLUDE_DIR` / `HDF5_LIB_DIR` if the wrong install is picked up or the build stops with install advice. |
+| `usempi`       | `0`, `1`        | Build the experimental MPI executable (`dynearthsol2d.mpi`, `dynearthsol3d.mpi`). Needs an MPI C++ wrapper and METIS 5 (`METIS_INCLUDE_DIR`, `METIS_LIB_DIR`); see the solver's [MPI quick start](https://github.com/GeoFLAC/DynEarthSol/blob/master/doc/mpi-quickstart.md). |
+| `usegospl`     | `0`, `1`        | Couple the surface processes with GoSPL; see [Coupling with GoSPL](../tutorial/advanced/couplinggospl.md). Not with `usempi=1`. |
+
+### Required libraries
+
+#### `HDF5`
+DES writes its results in the HDF5-based VTKHDF format (compressed, often
+~50% smaller, and viewable directly in ParaView without conversion), so every
+build needs HDF5:
+
+- install HDF5 with your package manager (`brew install hdf5` on macOS,
+  `apt install libhdf5-dev` on Debian/Ubuntu, `dnf install hdf5-devel` on
+  Fedora/RHEL); it is commonly pre-installed already.
+- `make` locates the include and library paths itself via `pkg-config` and
+  the usual install layouts. To force one specific install (an HPC module, a
+  conda environment), set both `HDF5_INCLUDE_DIR` and `HDF5_LIB_DIR`; with
+  only one set, detection fills neither. `make check-deps` stops with install
+  advice when HDF5 is missing.
+
+See [Visualizing outputs](./visualize.md) for the VTKHDF file format and the
+`2vtk.py --update-vtkhdf` workflow.
+
+#### `MMG`
+MMG, the remesher, is bundled as a git submodule and built by every `make`
+with CMake; there is nothing to enable or configure. See
+[Adaptive mesh refinement with MMG](../user-guide/numerical-controls/mmg.md).
 
 ### Optional external libraries
 
 #### `ExodusII`
 If you want to import an `ExodusII` mesh (.exo), 
-- install [SEACAS](https://github.com/sandialabs/seacas) enabling exodus support
+- build the Exodus library of [SEACAS](https://github.com/sandialabs/seacas)
+  on the same HDF5 that DES links, following the procedure in the
+  [solver README](https://github.com/GeoFLAC/DynEarthSol#optional-packages),
+  which installs it where `make` looks for it.
 - set `useexo = 1` and `ndims = 3`. Only 3D exodus mesh can be imported. 
-- set `EXO_INCLUDE` and `EXO_LIB_DIR` in `Makefile` based on the SEACAS installation path.
-
-#### `MMG`
-MMG is bundled as a git submodule and built automatically; no manual
-installation or path configuration is needed. To enable it:
-
-- set `usemmg = 1` (both `ndims=2` and `ndims=3` are supported).
-
-For further information, see [Adaptive mesh refinement with MMG](../user-guide/numerical-controls/mmg.md).
 
 #### `Geodynamic World Builder`
 To set the initial temperature, marker materials or weak zone from a
@@ -112,20 +151,6 @@ To set the initial temperature, marker materials or weak zone from a
 
 See [Initial conditions from Geodynamic World Builder](../tutorial/advanced/gwb.md).
 
-#### `HDF5`
-For outputting model results in the HDF5-based VTKHDF format (compressed,
-often ~50% smaller, and viewable directly in ParaView without conversion):
-
-- install HDF5 with your package manager (`brew install hdf5` on macOS,
-  `apt install libhdf5-dev` on Debian/Ubuntu, `dnf install hdf5-devel` on
-  Fedora/RHEL); it is commonly pre-installed already.
-- set `hdf5 = 1`. `make` locates the include/lib paths itself via
-  `pkg-config` and standard install layouts; set `HDF5_INCLUDE_DIR` and
-  `HDF5_LIB_DIR` to override.
-
-See [Visualizing outputs](./visualize.md) for the VTKHDF file format and the
-`2vtk.py --update-vtkhdf` workflow.
-
 ## Building
 
 ```BASH
@@ -142,10 +167,10 @@ Build options can be set on the command line without editing `Makefile`: e.g.,
 ### macOS (Apple Silicon)
 
 Apple's built-in Clang supports OpenMP compilation but ships no OpenMP
-runtime. Install the runtime with Homebrew:
+runtime. Install the runtime with Homebrew, together with CMake and HDF5:
 
 ```console
-brew install libomp
+brew install libomp cmake hdf5
 ```
 
 Then a plain build finds everything on its own, no paths to edit and none
@@ -163,7 +188,7 @@ up something unexpected:
 
 ```console
 make config       # prints the compiler and every resolved dependency path
-make check-deps   # validates dependencies (fatal on macOS) without building
+make check-deps   # validates dependencies without building
 ```
 
 `OPENMP_ROOT_DIR` can be set on the command line to force

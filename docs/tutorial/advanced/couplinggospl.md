@@ -16,7 +16,7 @@ This tutorial explains how to run DynEarthSol coupled with **GoSPL** (Global Sca
 | | |
 | --- | --- |
 | Dimension | 3D |
-| Build | `make ndims=3 usegospl=1 usemmg=1`, with GoSPL installed |
+| Build | `make ndims=3 usegospl=1`, with GoSPL installed |
 | Run time | depends on domain size; see the tips on shrinking the domain |
 | Inputs | `gospl_driver/examples/` in the DynEarthSol repository |
 | Checked with | revision not recorded on this page |
@@ -40,10 +40,11 @@ Before starting, ensure you have:
 - ✅ GoSPL 2026.6.30 or later installed through conda (earlier releases do not
   read the letter boundary codes used below)
 - ✅ `gospl_extensions`
-- ✅ DynEarthSol compiled with GoSPL support **and MMG** (`ndims=3
-  usegospl=1 usemmg=1`; the source tree must include the `gospl_driver`
-  directory), which needs a C++ toolchain and `make` — MMG isn't optional
-  here, see [below](#build-dynearthsol-with-gospl-support)
+- ✅ DynEarthSol compiled in 3D with GoSPL support (`ndims=3
+  usegospl=1`; the source tree must include the `gospl_driver`
+  directory), which needs the toolchain of
+  [Installation](../../getting-started/installation.md); see
+  [below](#build-dynearthsol-with-gospl-support)
 
 :::tip Skip the setup with Docker
 Everything from here through [Build DynEarthSol with GoSPL
@@ -123,7 +124,7 @@ Installing locally for DynEarthSol integration...
 
 ### Build DynEarthSol with GoSPL support
 
-The build itself just needs `usegospl=1` (plus `ndims=3` and `usemmg=1`,
+The build itself just needs `usegospl=1` (plus `ndims=3`,
 below) — set the two paths first, if yours aren't at their defaults, so the
 build command stays copy-pasteable either way:
 
@@ -162,12 +163,10 @@ build command stays copy-pasteable either way:
    `make config` prints what was actually picked up:
    ```bash
    make clean
-   make -j4 usegospl=1 ndims=3 usemmg=1
+   make -j4 usegospl=1 ndims=3
    ```
-   `ndims=3` and `usemmg=1` are both **required** for the GoSPL coupling —
-   not just recommended. Plain TetGen remeshing (`usemmg=0`) doesn't fail at
-   startup; it lets a coupled run start and then fails partway through, at
-   the first remesh, which wastes far more time than it saves. See
+   `ndims=3` is **required** for the GoSPL coupling. MMG, which its
+   remeshing needs, is part of every build. See
    [Adaptive mesh refinement with MMG](./usingmmg) and
    [Known limitations](#known-limitations) below.
 
@@ -284,12 +283,6 @@ readable.
 
 ### Known limitations
 
-- **MMG is effectively required (`usemmg=1`), not just recommended.**
-  Nothing stops you from building and starting a coupled run with plain
-  TetGen remeshing (`usemmg=0`); it simply fails partway through, at the
-  first remesh, rather than at startup or at input validation. A coupled
-  run that gets to run for a while before failing isn't a meaningful
-  result, so treat `usemmg=1` as a hard requirement alongside `ndims=3`.
 - **The coupling interval is a trigger, not a clamp.** In `time` mode,
   `gospl_coupling_interval_in_yr` only decides *when* coupling fires. The
   `dt` handed to GoSPL is the time accumulated since the last event, so if
