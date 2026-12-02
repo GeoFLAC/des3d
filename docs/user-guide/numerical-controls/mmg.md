@@ -122,54 +122,33 @@ and `2` in 2D) are regenerated instead.
 
 ### `optimize_mesh()`
 
-#### Options for the bottom boundary
+#### Options for the boundaries
 
-The option `param.mesh.remeshing_option` determines what to do to the bottom boundary during remeshing. However, it does not directly control how MMG performs mesh optimization. 
+`mesh.remeshing_option` decides which boundaries are put back in place before MMG
+adapts the mesh; it does not change how MMG sizes the elements.
 
-```C++
-/* choosing which way to remesh the boundary */
-    switch (param.mesh.remeshing_option) {
-    case 0:
-        // DO NOT change the boundary
-        excl_func = &is_boundary;
-        break;
-    case 1:
-        excl_func = &is_boundary;
-        flatten_bottom(old_bcflag, qcoord, -param.mesh.zlength,
-                       points_to_delete, min_dist);
-        break;
-    case 2:
-        excl_func = &is_boundary;
-        new_bottom(old_bcflag, qcoord, -param.mesh.zlength,
-                   points_to_delete, min_dist, qsegment, qsegflag, old_nseg);
-        break;
-    case 10:
-        excl_func = &is_corner;
-        break;
-    case 11:
-        excl_func = &is_corner;
-        flatten_bottom(old_bcflag, qcoord, -param.mesh.zlength,
-                       points_to_delete, min_dist);
-        break;
-    case 12:
-        flatten_x0(old_bcflag, qcoord, points_to_delete);
-        break;
-    default:
-        std::cerr << "Error: unknown remeshing_option: " << param.mesh.remeshing_option << '\n';
-        std::exit(1);
-    }
-```
+| `remeshing_option` | Before MMG runs |
+|---|---|
+| `0` (default) | No boundary is modified. |
+| `1` | The bottom nodes move back to the initial depth (`flatten_bottom`), and side-wall nodes left just above or below it are deleted. |
+| `12` | 2D only: the x0 wall nodes move to the x of the wall's top corner (`flatten_x0`), and nodes left outside are deleted. For a wall pushed over a fixed bottom whose foot lags its top. |
+| `13` | The bottom and the side walls (x0 and x1; y0 and y1 in 3D) move back to their initial positions, and material entering through a side wall takes the structure recorded at that wall. `--help` gives the details. |
 
 #### Workflow during remeshing with MMG
 
-1. Initialization
-2. Mesh building in MMG5 format
-3. Metric field building: each node's target element size comes from the
-   freeze/required policy described in
-   [Conservative remeshing](#conservative-remeshing-freeze--required-policy) above,
-   not a single global formula.
-4. Mesh optimization
-5. Mesh-related data update using the optimized MMG5 mesh
+1. Put back the boundaries the option selects (`flatten_*`), marking the nodes past or
+   within reach of a restored plane.
+2. Compute each node's target element size on the current mesh (`compute_metric_field`).
+3. Remove the material left outside a restored boundary (`collapse_outside_nodes`), which
+   would otherwise leave inverted elements.
+4. Decide which nodes and elements MMG may change (`detect_flatten_broken`,
+   `mark_quiet_required`), following the
+   [conservative policy](#conservative-remeshing-freeze--required-policy) above.
+5. With `remeshing_option = 13` and `mmg_aniso_wall_ratio > 0`, build the anisotropic
+   metric at the restored walls.
+6. Run MMG under the quality gate (`mmg_adapt_quality_gated`), which frees more of the mesh
+   and retries when the result is not good enough.
+7. Update the mesh-related data from the adapted mesh.
 
 ---
 
