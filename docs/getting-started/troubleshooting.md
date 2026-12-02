@@ -16,8 +16,11 @@ full table is in [exit codes](../user-guide/running/diagnostics.md#exit-codes).
 
 | Symptom | Check |
 | --- | --- |
-| HDF5 headers or library not found | Install the development package (`libhdf5-dev` on Ubuntu, `hdf5` with Homebrew). Python's `h5py` does not provide it. Set `HDF5_INCLUDE_DIR` and `HDF5_LIB_DIR` only if the wrong installation is picked up. Or build without it: `make hdf5=0`. |
+| HDF5 headers or library not found | Install the development package (`libhdf5-dev` on Ubuntu, `hdf5` with Homebrew). Python's `h5py` does not provide it. Set both `HDF5_INCLUDE_DIR` and `HDF5_LIB_DIR` only if the wrong installation is picked up. HDF5 is required: there is no build without it. |
 | `omp.h` or `libomp` not found on macOS | `brew install libomp`, then rebuild. |
+| `cmake` not found while building MMG | Install CMake 3.5 or newer (`apt install cmake`, `brew install cmake`). Every build configures the bundled MMG with it. |
+| `unknown make variable(s): usemmg` (or `hdf5`) | Drop the variable: MMG and HDF5 are now part of every build, and `make` refuses variables it does not know. |
+| `Unsupported compiler` from `check-deps` | Use g++, clang++ or nvc++. Intel's `icpc` and `icpx` and PGI's `pgc++` are not supported. |
 | Missing `nanoflann`, `knn-bvh` or `mmg` sources | The repository uses submodules: clone with `--recursive`, or run `git submodule update --init`. |
 | An option a page uses is not recognized | The executable is from an older revision. Check `./dynearthsol2d -h` and the revision a tutorial was checked with (its *At a glance* box). |
 
@@ -31,7 +34,7 @@ See [Installation](./installation.md) for dependencies and build options.
 | Exit `12` | The `.poly` or `.exo` mesh file is malformed. See [making a mesh with a `.poly` file](../user-guide/model-setup/poly-meshes.md). |
 | `.poly` file not found | Run from the directory that holds both the input file and the `.poly` file, or give its path in `mesh.poly_filename`. |
 | Exit `21` or `22` when restarting | The checkpoint does not match this executable: it was written by an older file-format revision or lacks records this version needs. See [checkpointing and restart](../user-guide/running/restart.md). |
-| Exit `30` or `31` | The feature is not available in this dimension, or the executable was built without the library it needs (for example MMG or GoSPL). |
+| Exit `30` or `31` | The feature is not available in this dimension, or the executable was built without the library it needs (for example GoSPL, Exodus or World Builder). |
 
 ## During a run
 
@@ -47,7 +50,7 @@ See [Installation](./installation.md) for dependencies and build options.
 
 | Symptom | Check |
 | --- | --- |
-| No `.vtkhdf` files | VTKHDF needs an HDF5 build (`hdf5=1`). Otherwise convert the binary frames with `2vtk.py`. |
+| No `.vtkhdf` files | Every output frame is a `.vtkhdf` file. If none appear, the run stopped before its first output: check the log and the exit code. |
 | `2vtk.py` skips frames of a restarted run | Convert with `2vtk.py -g <restarted modelname>` to include the parent run's frames. See [visualizing outputs](./visualize.md#restarted-models). |
 | Lost `.info` file | `utils/recreate_info.py` rebuilds it from the frame files. |
 

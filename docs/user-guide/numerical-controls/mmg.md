@@ -7,8 +7,9 @@ slug: /tutorial/usingmmg
 
 ## In a nutshell,
 
-- With `usemmg = 1` in `Makefile`, MMG is pulled in as a git submodule and built
-  automatically; no separate MMG install or `MMG_INCLUDE`/`MMG_LIB_DIR` setup is needed.
+- MMG is part of every build: `make` pulls it in as a git submodule and builds it;
+  no separate MMG install or `MMG_INCLUDE`/`MMG_LIB_DIR` setup is needed. Every remesh
+  of an unstructured mesh (`meshing_elem_shape = 0`) uses it.
 - `mesh.smallest_size` and `mesh.largest_size` set MMG's minimum and maximum element
   edge length, as a multiple of `mesh.resolution` (the same two parameters also bound
   `meshing_option = 2`'s coarse zone):
@@ -73,7 +74,7 @@ mmg_hausd_factor = 0.01
 
 ### Conservative remeshing (freeze / required policy)
 
-With `usemmg = 1`, every remesh now defaults to **conservative**: it starts by
+Every MMG remesh defaults to **conservative**: it starts by
 assuming every element is frozen (kept exactly as it is) and only refines, repairs,
 or frees the elements a specific rule flags. This replaces an earlier scheme that
 rebuilt the whole mesh from a plastic-strain-scaled size field at every remesh,
@@ -113,57 +114,11 @@ Finish or discard runs on the old binary before upgrading.
 
 ### Using MMG for remeshing
 
-One needs to set `usemmg` to `1` in `Makefile`:
-```Makefile
-usemmg = 1
-```
-
-`make prepare` then pulls MMG in as a git submodule and builds it under `mmg/build`
-automatically, no manual MMG install or path configuration needed. `Makefile` points
-the build at that submodule:
-```Makefile
-ifeq ($(usemmg), 1)
-        # path to MMG3D header files
-        MMG_INCLUDE = ./mmg/build/include
-
-        # path of MMG3D library files
-        MMG_LIB_DIR = ./mmg/build/lib
-
-        MMG_CXXFLAGS = -I$(MMG_INCLUDE) -DUSEMMG
-        ifeq ($(ndims), 3)
-                MMG_LDFLAGS = -L$(MMG_LIB_DIR) -lmmg3d
-        else
-                MMG_LDFLAGS = -L$(MMG_LIB_DIR) -lmmg2d
-        endif
-        ifneq ($(OSNAME), Darwin)  # Apple's ld doesn't support -rpath
-                MMG_LDFLAGS += -Wl,-rpath=$(MMG_LIB_DIR)
-        endif
-endif
-```
-
-```Makefile
-ifeq ($(usemmg), 1)
-        CXXFLAGS += $(MMG_CXXFLAGS)
-        LDFLAGS += $(MMG_LDFLAGS)
-endif
-```
-
-When `USEMMG` is defined during the build process with `-DUSEMMG`, `remesh()` function calls `optimize_mesh()`, not `new_mesh()`.
-
-```C++ {6} showLineNumbers
-void remesh(const Param &param, Variables &var, int bad_quality)
-{
-...
-#ifdef THREED
-#if defined ADAPT || defined USEMMG
-        optimize_mesh(param, var, bad_quality, old_coord, old_connectivity,
-                 old_segment, old_segflag);
-#else
-        new_mesh(param, var, bad_quality, old_coord, old_connectivity,
-                 old_segment, old_segflag);
-#endif
-...
-```
+MMG is built with every DES3D executable: `make` pulls it in as a git submodule and
+builds it under `mmg/build` with CMake, with no manual install or path configuration.
+`remesh()` calls `optimize_mesh()` (`optimize_mesh_2d()` in 2D) for an unstructured
+mesh, `mesh.meshing_elem_shape = 0`; the structured meshes (`meshing_elem_shape = 1`,
+and `2` in 2D) are regenerated instead.
 
 ### `optimize_mesh()`
 
@@ -232,13 +187,10 @@ use_mmg_init = 1
 mmg_init_coarsening_factor = 10.0   # TetGen seed element volumes scaled by factor^NDIMS
 ```
 
-`use_mmg_init` is only effective when DES3D is compiled with `usemmg = 1`.
-If MMG support is absent, the parameter is silently ignored and the standard
-TetGen path is used.
 
 | Parameter | Default | Description |
 |-----------|---------|-------------|
-| `use_mmg_init` | `0` | Set to `1` to enable two-stage MMG initialization (requires `usemmg = 1`) |
+| `use_mmg_init` | `0` | Set to `1` to enable two-stage MMG initialization |
 | `mmg_init_coarsening_factor` | `10.0` | TetGen builds its coarse seed mesh with element volumes scaled by `factor^NDIMS`; MMG then refines it to the target resolution. Higher = smaller coarse mesh = faster TetGen but more MMG work. |
 
 :::tip When to use
