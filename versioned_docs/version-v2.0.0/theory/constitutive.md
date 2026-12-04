@@ -247,13 +247,26 @@ $$
   x_j}-\dfrac{\partial u_j}{\partial x_i}\right).
 $$
 
-Based on this definition, the new objective stress
-($\check{\boldsymbol{\sigma}}^{t+\Delta t}$) is,
+Integrating this rate over a step, the rotated stress
+($\tilde{\boldsymbol{\sigma}}^{t+\Delta t}$) is,
 
 $$
-\check{\boldsymbol{\sigma}}^{t+\Delta t} = \boldsymbol{\sigma}^{t+\Delta t} + \Delta t(\boldsymbol{\sigma}^{t+\Delta t}\cdot\boldsymbol{w}^{t+\Delta t} - \boldsymbol{w}^{t+\Delta t}\cdot\boldsymbol{\sigma}^{t+\Delta t}),
+\tilde{\boldsymbol{\sigma}}^{t+\Delta t} = \boldsymbol{\sigma}^{t+\Delta t} + \Delta t(\boldsymbol{\omega}^{t+\Delta t}\cdot\boldsymbol{\sigma}^{t+\Delta t} - \boldsymbol{\sigma}^{t+\Delta t}\cdot\boldsymbol{\omega}^{t+\Delta t}),
 $$
 
 where $\boldsymbol{\sigma}^{t+\Delta t}$ is the updated stress equal to
 either $\boldsymbol{\sigma}_{ve}$ or $\boldsymbol{\sigma}_{ep}$,
-depending on which has a lower value of $J_2$.
+depending on which has a lower value of $J_2$. The strain is rotated in
+the same way. A material that only rotates thus carries its stress with
+it: a uniaxial stress along $x$ turned by $+45^\circ$ toward $z$ gains
+$\sigma_{xz} = +1/2$.
+
+:::note Erratum
+Equation (35) of [Choi et al. (2013)](https://doi.org/10.1002/jgrb.50148), and earlier versions of this page, print this
+update with the opposite sign,
+$\Delta t(\boldsymbol{\sigma}\cdot\boldsymbol{\omega} - \boldsymbol{\omega}\cdot\boldsymbol{\sigma})$,
+which contradicts the Jaumann rate above and turns the stress against the
+material spin. In v2.0.0, 2D runs rotate correctly, but 3D runs follow the
+printed sign and rotate stress and strain against the spin. Versions after
+v2.0.2 use the update above.
+:::
