@@ -6,7 +6,8 @@ import rehypeKatex from 'rehype-katex';
 
 // Maintainer sync record: general baseline DynEarthSol #114 (2026-10-31);
 // PT mechanics #106, build requirements #122/#125, and the macOS GoSPL
-// build fix #121 are also documented.
+// build fix #121 are also documented. The 3D Jaumann sign fix #173 is in the
+// constitutive-update erratum.
 // RSF theory and tutorials cover #91; tutorial figures come from master 68cc2a0.
 
 
