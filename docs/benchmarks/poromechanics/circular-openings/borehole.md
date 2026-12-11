@@ -13,7 +13,7 @@ Fluid at pressure $p_w$ enters a borehole wall: it loads the wall and diffuses i
 | | |
 | --- | --- |
 | Dimension | 2D |
-| Build | `make ndims=2` from the poromechanics source (not yet merged; [DynEarthSol #134](https://github.com/GeoFLAC/DynEarthSol/pull/134)) |
+| Build | `make ndims=2` from [DynEarthSol master](https://github.com/GeoFLAC/DynEarthSol) |
 | Inputs | [borehole.zip](/downloads/poromechanics/borehole.zip) |
 | Figure source | DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) |
 
@@ -59,7 +59,7 @@ dynearthsol2d input.cfg
 | `mat.bulk_modulus` | `[200000000.0]` | K = 200 MPa (shear modulus 100 MPa); together they give diffusivity c = 0.25 m²/s |
 | `sim.output_step_interval` | `36` | 36 steps: frames at 9, 18, 27 and 36 s, the four compared times |
 
-[input.cfg](/downloads/poromechanics/borehole/input.cfg) holds all 57 settings that differ from DES’s defaults; `dynearthsol2d -h` lists every option with its default.
+[input.cfg](/downloads/poromechanics/borehole/input.cfg) holds all 54 settings that differ from DES’s defaults; `dynearthsol2d -h` lists every option with its default.
 
 ## Output
 

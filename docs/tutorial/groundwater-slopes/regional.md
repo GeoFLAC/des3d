@@ -13,7 +13,7 @@ A well field pumps a soft confined aquifer for six months, rests for six months 
 | | |
 | --- | --- |
 | Dimension | 3D |
-| Build | `make ndims=3` from the poromechanics source (not yet merged; [DynEarthSol #134](https://github.com/GeoFLAC/DynEarthSol/pull/134)) |
+| Build | `make ndims=3` from [DynEarthSol master](https://github.com/GeoFLAC/DynEarthSol) |
 | Inputs | [regional.zip](/downloads/poromechanics/regional.zip) |
 | Figure source | DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) |
 
@@ -57,7 +57,7 @@ dynearthsol3d input.cfg
 | `mat.bulk_modulus` | `[5000000.0]` | drained bulk modulus of the soft basin sediment |
 | `mat.hydraulic_perm` | `[1e-12]` | aquifer permeability; with the storage it sets how far the drawdown spreads in a season |
 
-[input.cfg](/downloads/poromechanics/regional/input.cfg) holds all 53 settings that differ from DES’s defaults; `dynearthsol3d -h` lists every option with its default.
+[input.cfg](/downloads/poromechanics/regional/input.cfg) holds all 52 settings that differ from DES’s defaults; `dynearthsol3d -h` lists every option with its default.
 
 ## Output
 

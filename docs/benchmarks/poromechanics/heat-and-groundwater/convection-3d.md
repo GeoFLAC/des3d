@@ -12,6 +12,7 @@ title: "Three-dimensional porous convection cells"
 | | |
 | --- | --- |
 | Dimension | 3D |
+| Build | `make ndims=3` at DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) (thermal coupling is not yet merged into DynEarthSol) |
 | Inputs | [convection-3d.zip](/downloads/poromechanics/convection-3d.zip) |
 | Reproduce with | DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) |
 

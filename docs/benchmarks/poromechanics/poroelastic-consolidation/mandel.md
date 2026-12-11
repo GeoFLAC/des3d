@@ -13,7 +13,7 @@ Rigid frictionless plates squeeze a drained poroelastic strip. The edges drain f
 | | |
 | --- | --- |
 | Dimension | 2D |
-| Build | `make ndims=2` from the poromechanics source (not yet merged; [DynEarthSol #134](https://github.com/GeoFLAC/DynEarthSol/pull/134)) |
+| Build | `make ndims=2` from [DynEarthSol master](https://github.com/GeoFLAC/DynEarthSol) |
 | Inputs | [mandel.zip](/downloads/poromechanics/mandel.zip) |
 | Figure source | DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) |
 
@@ -57,7 +57,7 @@ dynearthsol2d input.cfg
 | `mat.bulk_modulus` | `[10000000.0]` | drained bulk modulus K (with G it sets the Poisson ratio and p0) |
 | `mat.hydraulic_perm` | `[1.03e-12]` | intrinsic permeability; with storage and stiffness it sets the consolidation coefficient c |
 
-[input.cfg](/downloads/poromechanics/mandel/input.cfg) holds all 46 settings that differ from DES’s defaults; `dynearthsol2d -h` lists every option with its default.
+[input.cfg](/downloads/poromechanics/mandel/input.cfg) holds all 47 settings that differ from DES’s defaults; `dynearthsol2d -h` lists every option with its default.
 
 ## Output
 

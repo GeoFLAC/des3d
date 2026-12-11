@@ -13,7 +13,7 @@ Water enters a laterally confined elastic column through its base and leaves thr
 | | |
 | --- | --- |
 | Dimension | 2D |
-| Build | `make ndims=2` from the poromechanics source (not yet merged; [DynEarthSol #134](https://github.com/GeoFLAC/DynEarthSol/pull/134)) |
+| Build | `make ndims=2` from [DynEarthSol master](https://github.com/GeoFLAC/DynEarthSol) |
 | Inputs | [content.zip](/downloads/poromechanics/content.zip) |
 | Figure source | DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) |
 
@@ -34,7 +34,7 @@ Water enters a laterally confined elastic column through its base and leaves thr
 Every file this example needs is in [content.zip](/downloads/poromechanics/content.zip). Run from that folder:
 
 ```bash
-# Runs the 2D column on a 0.05 m mesh for 800 steps of 0.005 s (4 s) and writes column.save.* and column.chkpt.* at every step, with column.info listing the frames.
+# Runs the 2D column on a 0.05 m mesh for 800 steps of 0.005 s (4 s) and writes column.save.* frames, each with its checkpoint, at every step, with column.info listing the frames.
 dynearthsol2d input.cfg
 ```
 
@@ -60,7 +60,7 @@ theory section.
 | `mat.fluid_bulk_modulus` | `[100000000.0]` | water bulk modulus K_f, part of the storage S |
 | `mat.hydraulic_perm` | `[1e-11]` | intrinsic permeability k; with the viscosity it sets the mobility k/mu and the 100 Pa steady base pressure |
 
-[input.cfg](/downloads/poromechanics/content/input.cfg) holds all 58 settings that differ from DES’s defaults; `dynearthsol2d -h` lists every option with its default.
+[input.cfg](/downloads/poromechanics/content/input.cfg) holds all 56 settings that differ from DES’s defaults; `dynearthsol2d -h` lists every option with its default.
 
 ## Output
 

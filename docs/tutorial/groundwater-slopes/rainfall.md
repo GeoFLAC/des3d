@@ -13,9 +13,9 @@ Rain falls on a partly saturated soil layer over impermeable bedrock. The water 
 | | |
 | --- | --- |
 | Dimension | 2D |
-| Build | `make ndims=2` from the poromechanics source (not yet merged; [DynEarthSol #134](https://github.com/GeoFLAC/DynEarthSol/pull/134)) |
+| Build | `make ndims=2` from the partly saturated flow source (under review; [DynEarthSol #182](https://github.com/GeoFLAC/DynEarthSol/pull/182)) |
 | Inputs | [rainfall.zip](/downloads/poromechanics/rainfall.zip) |
-| Reproduce with | DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) |
+| Figure source | DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) |
 
 :::
 
@@ -34,7 +34,7 @@ Rain falls on a partly saturated soil layer over impermeable bedrock. The water 
 Every file this example needs is in [rainfall.zip](/downloads/poromechanics/rainfall.zip). Run from that folder:
 
 ```bash
-# Optional. Meshes the slope from slope.poly and writes the checkpoint seed at frame 0: no gravity, no stress, uniform initial suction (zero steps). The shipped seed.chkpt.000000, seed.save.000000 and seed.info are this output, so you can skip this step.
+# Optional. Meshes the slope from slope.poly and writes the checkpoint seed at frame 0: no gravity, no stress, uniform initial suction (zero steps). The shipped seed.save.000000.vtkhdf and seed.info hold this state, so you can skip this step.
 dynearthsol2d seed.cfg
 # Restarts from seed frame 0 with gravity on and rain entering through the surface; 125 s steps, saved every fourth step as slope.*. The run ends with exit code 54 (mechanical solve did not converge) once the accelerating basal slip outruns PT, well before max_steps; that is the expected end of this example.
 dynearthsol2d input.cfg
@@ -46,12 +46,12 @@ dynearthsol2d input.cfg
 | --- | --- | --- |
 | `sim.is_restarting` | `yes` | starts from the seed checkpoint, so gravity is applied as a load to the unstressed slope |
 | `control.gravity` | `9.81` | gravity is on in this run; seed.cfg has it at 0 |
-| `mat.retention_model` | `[3, 3]` | Gardner exponential retention: the soil is partly saturated where the pore pressure is negative, with Bishop effective stress chi = S_e |
-| `mat.retention_alpha` | `[0.00024, 0.00024]` | Gardner alpha: how quickly saturation and relative permeability fall with suction |
+| `mat.pore_saturation_option` | `[3, 3]` | Gardner exponential law: the soil is partly saturated where the pore pressure is negative, with Bishop effective stress chi = S_e |
+| `mat.pore_saturation_alpha` | `[0.00024, 0.00024]` | Gardner alpha: how quickly saturation and relative permeability fall with suction |
 | `ic.pore_pressure_option` | `2` | uniform initial pore pressure, given by pore_pressure_value |
 | `ic.pore_pressure_value` | `-5000.0` | initial suction of 5 kPa (negative pressure) everywhere |
-| `bc.hbc_z1` | `3` | the surface takes a prescribed Darcy flux (hbc_flux): the rain |
-| `bc.hbc_flux` | `[0,0,0,0,0,-1e-05]` | rain rate: the z1 entry is the outward flux, negative for inflow (1e-5 m/s, 36 mm/h) |
+| `bc.hbc_z1` | `3` | the surface takes a prescribed Darcy flux (hbc_val_z1): the rain |
+| `bc.hbc_val_z1` | `-1e-05` | rain rate: the outward flux, negative for inflow (1e-5 m/s, 36 mm/h) |
 | `bc.hbc_x1` | `2` | the downslope end (toe) drains: pore pressure held at 0; the bedrock and crest end keep the default, sealed |
 | `bc.vbc_z0` | `3` | fixes the bedrock (base): normal and tangential velocity zero, no slip |
 | `mat.cohesion0` | `[1000.0, 1e7]` | soil cohesion (weaker than the pressure-driven slope) and the high cohesion of the strong end blocks |
@@ -59,7 +59,7 @@ dynearthsol2d input.cfg
 | `mat.num_materials` | `2` | soil (0) and strong end blocks (1), assigned by the regions of slope.poly |
 | `control.fixed_dt` | `125.0` | 125 s time step |
 
-[input.cfg](/downloads/poromechanics/rainfall/input.cfg) holds all 68 settings that differ from DES’s defaults; `dynearthsol2d -h` lists every option with its default.
+[input.cfg](/downloads/poromechanics/rainfall/input.cfg) holds all 66 settings that differ from DES’s defaults; `dynearthsol2d -h` lists every option with its default.
 
 ## Output
 

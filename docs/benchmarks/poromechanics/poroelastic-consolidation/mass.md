@@ -12,6 +12,7 @@ title: "Finite-density water in a sealed cell"
 | | |
 | --- | --- |
 | Dimension | 2D |
+| Build | `make ndims=2` at DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) (thermal coupling is not yet merged into DynEarthSol) |
 | Inputs | [mass.zip](/downloads/poromechanics/mass.zip) |
 | Reproduce with | DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) |
 

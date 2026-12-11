@@ -12,6 +12,7 @@ title: "Heating a drained cell with changing water mass"
 | | |
 | --- | --- |
 | Dimension | 2D |
+| Build | `make ndims=2` at DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) (thermal coupling is not yet merged into DynEarthSol) |
 | Inputs | [drained-heat.zip](/downloads/poromechanics/drained-heat.zip) |
 | Reproduce with | DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) |
 

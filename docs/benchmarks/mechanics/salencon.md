@@ -13,9 +13,9 @@ A circular tunnel is excavated in rock under uniform in-situ stress: the support
 | | |
 | --- | --- |
 | Dimension | 2D |
-| Build | `make ndims=2` from the poromechanics source (not yet merged; [DynEarthSol #134](https://github.com/GeoFLAC/DynEarthSol/pull/134)) |
+| Build | `make ndims=2` from [DynEarthSol master](https://github.com/GeoFLAC/DynEarthSol) |
 | Inputs | [salencon.zip](/downloads/poromechanics/salencon.zip) |
-| Reproduce with | DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) |
+| Figure source | DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) |
 
 :::
 
@@ -72,7 +72,7 @@ See [Running the examples](../poromechanics/running.md) for output files, the Py
 | Field | What to look at |
 | --- | --- |
 | `stress` | radial and hoop stress at element centres, rotated to polar components (panel a) |
-| `stressyy` | out-of-plane stress; written in the checkpoint (salencon.chkpt.*), not the .save frame (panel a) |
+| `stressyy` | out-of-plane stress; held with the frame's checkpoint records in salencon.save.*, not among its output fields (panel a) |
 | `velocity` | times the 1 s step and summed over every step, it gives the radial displacement (panel b) |
 | `strain` | total strain from the initially compressed state, compared as radial and hoop strain |
 | `plastic strain` | marks the yielded ring; its outer edge is the plastic radius |

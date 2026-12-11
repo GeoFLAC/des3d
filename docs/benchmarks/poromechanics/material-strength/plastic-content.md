@@ -13,7 +13,7 @@ A sealed porous column is compressed through Mohr–Coulomb yield. Total volume 
 | | |
 | --- | --- |
 | Dimension | 2D |
-| Build | `make ndims=2` from the poromechanics source (not yet merged; [DynEarthSol #134](https://github.com/GeoFLAC/DynEarthSol/pull/134)) |
+| Build | `make ndims=2` from [DynEarthSol master](https://github.com/GeoFLAC/DynEarthSol) |
 | Inputs | [plastic-content.zip](/downloads/poromechanics/plastic-content.zip) |
 | Figure source | DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) |
 
@@ -34,7 +34,7 @@ A sealed porous column is compressed through Mohr–Coulomb yield. Total volume 
 Every file this example needs is in [plastic-content.zip](/downloads/poromechanics/plastic-content.zip). Run from that folder:
 
 ```bash
-# Compresses the 2D column for 100 steps of 0.01 s (1 s) and writes column.save.* and column.chkpt.* at every step, with column.info listing the frames.
+# Compresses the 2D column for 100 steps of 0.01 s (1 s) and writes column.save.* frames, each with its checkpoint, at every step, with column.info listing the frames.
 dynearthsol2d input.cfg
 ```
 
@@ -57,7 +57,7 @@ dynearthsol2d input.cfg
 | `control.fixed_dt` | `0.01` | 0.01 s step; 100 steps to 1 s |
 | `mat.is_plane_strain` | `true` | 2D plane strain, including the out-of-plane plastic strain |
 
-[input.cfg](/downloads/poromechanics/plastic-content/input.cfg) holds all 62 settings that differ from DES’s defaults; `dynearthsol2d -h` lists every option with its default.
+[input.cfg](/downloads/poromechanics/plastic-content/input.cfg) holds all 60 settings that differ from DES’s defaults; `dynearthsol2d -h` lists every option with its default.
 
 ## Output
 

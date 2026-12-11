@@ -13,7 +13,7 @@ Water is injected at a constant rate at a point. Pressure diffuses outward and t
 | | |
 | --- | --- |
 | Dimension | 3D |
-| Build | `make ndims=3` from the poromechanics source (not yet merged; [DynEarthSol #134](https://github.com/GeoFLAC/DynEarthSol/pull/134)) |
+| Build | `make ndims=3` from [DynEarthSol master](https://github.com/GeoFLAC/DynEarthSol) |
 | Inputs | [rudnicki.zip](/downloads/poromechanics/rudnicki.zip) |
 | Figure source | DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) |
 
@@ -57,7 +57,7 @@ dynearthsol3d input.cfg
 | `mat.bulk_modulus_s` | `[1000000000.0]` | grain bulk modulus, entering the storage 1/M |
 | `control.fixed_dt` | `5.0` | 5 s time step |
 
-[input.cfg](/downloads/poromechanics/rudnicki/input.cfg) holds all 57 settings that differ from DES’s defaults; `dynearthsol3d -h` lists every option with its default.
+[input.cfg](/downloads/poromechanics/rudnicki/input.cfg) holds all 55 settings that differ from DES’s defaults; `dynearthsol3d -h` lists every option with its default.
 
 ## Output
 

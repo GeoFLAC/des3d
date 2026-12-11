@@ -13,7 +13,7 @@ A smooth pressure pulse drains through two zero-pressure ends while the side fac
 | | |
 | --- | --- |
 | Dimension | 3D |
-| Build | `make ndims=3` from the poromechanics source (not yet merged; [DynEarthSol #134](https://github.com/GeoFLAC/DynEarthSol/pull/134)) |
+| Build | `make ndims=3` from [DynEarthSol master](https://github.com/GeoFLAC/DynEarthSol) |
 | Inputs | [open-flow.zip](/downloads/poromechanics/open-flow.zip) |
 | Figure source | DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) |
 
@@ -35,7 +35,7 @@ Every file this example needs is in [open-flow.zip](/downloads/poromechanics/ope
 
 ```bash
 # Frame 0 contains the sine pulse in seed.save.000000.vtkhdf.
-# The paired seed.chkpt.000000.vtkhdf and seed.info complete the restart.
+# seed.info completes the restart.
 dynearthsol3d input.cfg
 ```
 
@@ -58,7 +58,7 @@ dynearthsol3d input.cfg
 | `mat.hydraulic_perm` | `[1.1463636364386364e-13]` | chosen so that the diffusivity is 1 m²/s |
 | `mat.bulk_modulus` | `[1000000000000.0]` | very stiff skeleton (1e12 Pa), so the solid barely moves |
 
-[input.cfg](/downloads/poromechanics/open-flow/input.cfg) holds all 46 settings that differ from DES’s defaults; `dynearthsol3d -h` lists every option with its default.
+[input.cfg](/downloads/poromechanics/open-flow/input.cfg) holds all 44 settings that differ from DES’s defaults; `dynearthsol3d -h` lists every option with its default.
 
 ## Output
 

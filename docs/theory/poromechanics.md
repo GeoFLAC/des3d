@@ -13,6 +13,10 @@ pressurization, evolving porosity and permeability, and an immobile matrix
 reservoir. Fluid and heat transport use explicit substeps. The mechanical
 solver can use ordinary explicit stepping, GVS or PT relaxation; local
 pressure/content conversions do not introduce a global implicit flow solve.
+The saturated model is in DynEarthSol master. Partly saturated flow is under
+review in [DynEarthSol #182](https://github.com/GeoFLAC/DynEarthSol/pull/182);
+heat transport and thermal pressurization, evolving porosity and
+permeability, matrix storage and finite-density water are not yet merged.
 
 Hydraulics is enabled with `control.has_hydraulic_diffusion = yes`.
 
@@ -185,7 +189,7 @@ This timing check does not replace the three-principal material return
 checks. Hydraulic subcycling does not remove the mechanical lag.
 
 The [Bishop cell](../benchmarks/poromechanics/unsaturated-flow/bishop-cell.md)
-checks the rate equation and stabilization with retention.
+checks the rate equation and stabilization with partial saturation.
 
 ### Hydraulic substeps
 
@@ -250,27 +254,37 @@ the same order when restarting from a checkpoint.
 
 ## Partly saturated flow
 
-Setting `mat.retention_model` to a nonzero value per material enables
+Setting `mat.pore_saturation_option` to a nonzero value per material enables
 Richards flow ([Richards, 1931](https://doi.org/10.1063/1.1745010)) with
 the gas phase at zero gauge pressure. With suction $s=\max(-p,0)$, effective
 saturation $S_e$ and residual saturation $S_r$
-(`mat.residual_saturation`), the saturation is
+(`mat.pore_saturation_residual`), the saturation is
 $S = S_r + (1-S_r)\,S_e$:
 
-| `retention_model` | $S_e$ | $k_r$ |
+| `pore_saturation_option` | $S_e$ | $k_r$ |
 | --- | --- | --- |
 | `0` | 1 (saturated) | 1 |
 | `1` van Genuchten–Mualem | $\left[1+(a s)^n\right]^{-m}$, $m=1-1/n$ | $S_e^{1/2}\left[1-\left(1-S_e^{1/m}\right)^m\right]^2$ |
 | `2` Brooks–Corey–Burdine | $(a s)^{-n}$ for $a s>1$, else 1 | $S_e^{3+2/n}$ |
 | `3` Gardner | $e^{-a s}$ | $S_e$ |
 
-Here $a$ is `mat.retention_alpha` (1/Pa) and $n$ is `mat.retention_n`
+Here $a$ is `mat.pore_saturation_alpha` (1/Pa; an $a$ per metre of
+pressure head converts as $a/(\rho_f g)$) and $n$ is
+`mat.pore_saturation_n`
 ([van Genuchten, 1980](https://doi.org/10.2136/sssaj1980.03615995004400050002x);
 [Mualem, 1976](https://doi.org/10.1029/WR012i003p00513)). For Brooks–Corey,
-$1/a$ is the air-entry pressure and $n$ the pore-size index.
+$1/a$ is the air-entry pressure and $n$ the pore-size index. Gardner uses
+one $a$ for both $S_e$ and $k_r$. An element with several materials takes
+the harmonic mean of $k\,k_r$ over that of $k$ at each node, so its materials
+pass water in series, and the element $k_r$ is the mean of its nodal values.
 
 The pressure-dependent nodal content is $\phi S(p)+s p$, where $s$ is
-$1/M$ in the strain-driven form or $S_\sigma$ in the fixed-stress form.
+$1/M$ in the strain-driven form or $S_\sigma$ in the fixed-stress form. The
+experimental `mat.pore_saturation_storage_option = 1` keeps the fluid part
+$\phi_0/K_f$ of $1/M$ only in the water, so the content becomes
+$(\alpha-\phi_0)p/K_s+\phi S+\phi_0 S p/K_f$ plus the fixed-stress terms; it
+requires $(\alpha-\phi)/K_s+\phi S_r/K_f>0$ and shortens the explicit step by
+the ratio of that storage to the saturated one.
 Mechanical source increments are assembled separately. DES3D updates this
 content explicitly and inverts it for pressure node by node. Its positive
 capacity gives one local root. Effective stress uses Bishop's form with $\chi = S_e$
@@ -281,14 +295,30 @@ $$
 $$
 
 Suction therefore adds apparent cohesion to a partly saturated slope.
+$S_e p$ is the equivalent pore pressure ([Coussy, 2004](https://doi.org/10.1002/0470092718)),
+with $\chi = S_e$ as its current law.
+
+The stress takes $\alpha\,d(S_e p) = \alpha\,(S_e + p\,dS_e/dp)\,dp$,
+while the water content takes $\alpha\,S_e\,d\varepsilon_v$. The two
+coupling coefficients differ by $\alpha\,p\,dS_e/dp$, so the coupled system
+has no stored-energy potential. This is the form of
+Lewis and Schrefler (1998) with $\chi = S_e$, and a wetting
+and drying cycle under load need not return the work put in. For the same
+reason the remesh correction of the pressure holds the strain, so the
+Bishop-weighted dilatation keeps its remapped value and the corrected
+content rises with pressure.
 `dppressure` remains the raw $p_{old}-p_{new}$. Each element evaluates its
 own Bishop increment $S_e(p_{old})p_{old}-S_e(p_{new})p_{new}$ with its own
-retention law, averaging the nodal products over the element. This differs
+saturation law, averaging the nodal products over the element. This differs
 from multiplying an averaged saturation by an averaged pressure. Matching
 fixed-stress terms use the same element law. Elements
 saturated at both states keep the saturated arithmetic.
-Retention cannot yet be combined with evolving porosity or permeability, thermal
-pressurization, fluid heat advection or matrix exchange.
+With physical inertia (`control.is_quasi_static = no`) the nodal mass carries
+the pore water at the element saturation, rebuilt after each pressure update,
+and the wave-speed step uses the residual-saturation density with the
+saturated undrained modulus, which bounds the speed at every saturation.
+Partly saturated flow cannot yet be combined with evolving porosity or
+permeability, thermal pressurization, fluid heat advection or matrix exchange.
 
 ## Evolving porosity and permeability
 
@@ -436,7 +466,7 @@ adjustment. The optional inventory model has its own remap, below.
 It requires pressure feedback, `mat.porosity_model = 1`, an elastic bulk
 response and `control.is_quasi_static = yes`; ordinary explicit mechanics,
 GVS and PT are available, but unscaled physical inertia is excluded.
-Retention, matrix exchange, surface processes and material phase conversion
+Partial saturation, matrix exchange, surface processes and material phase conversion
 are outside this mode. All solid materials must share one fluid law.
 
 Constant compressibility and expansivity give
@@ -506,7 +536,7 @@ mass and energy diagnostics are distinct from the default five-entry
 | --- | --- | --- |
 | `control.has_hydraulic_diffusion` | `no` | Enable pore-pressure transport |
 | `control.has_poroelastic_pressure_feedback` | `yes` | Let deformation drive pore pressure |
-| `control.hydraulic_content_model` | `0` | `0` linear Biot/retention, `1` saturated finite-density inventory |
+| `control.hydraulic_content_model` | `0` | `0` linear Biot/pore saturation, `1` saturated finite-density inventory |
 | `ic.porosity` | `[0.0]` | Initial element porosity $\phi_0$. `mat.porosity` is accepted as an alias. |
 | `mat.hydraulic_perm` | `[1e-14]` | Intrinsic permeability $k_0$ (m²) |
 | `mat.permeability_tensor` | `[1,1,1,0,0,0]` | Dimensionless anisotropy tensor |
@@ -518,10 +548,11 @@ mass and energy diagnostics are distinct from the default five-entry
 | `mat.biot_coeff` | Derived from $K_s$, or `[1.0]` if both are omitted | Biot–Willis coefficient $\alpha$ in porous material |
 | `mat.bulk_modulus_s` | Derived from $\alpha$, or incompressible grains if both are omitted | Grain bulk modulus $K_s$ (Pa) |
 | `mat.failure_pressure_coeff` | `[1.0]` | Pore-pressure coefficient in the yield and friction laws |
-| `mat.retention_model` | `[0]` | `0` saturated, `1` van Genuchten–Mualem, `2` Brooks–Corey, `3` Gardner |
-| `mat.retention_alpha` | `[1e-4]` | Retention parameter $a$ (1/Pa) |
-| `mat.retention_n` | `[2]` | Retention exponent $n$ |
-| `mat.residual_saturation` | `[0]` | Residual saturation $S_r$ |
+| `mat.pore_saturation_option` | `[0]` | `0` saturated, `1` van Genuchten–Mualem, `2` Brooks–Corey, `3` Gardner |
+| `mat.pore_saturation_alpha` | `[1e-4]` | Saturation-law parameter $a$ (1/Pa) |
+| `mat.pore_saturation_n` | `[2]` | Saturation-law exponent $n$ |
+| `mat.pore_saturation_residual` | `[0]` | Residual saturation $S_r$ |
+| `mat.pore_saturation_storage_option` | `0` | `1` (experimental) keeps the fluid storage $\phi_0/K_f$ only in the water |
 | `mat.porosity_model` | `0` | `0` fixed, `1` evolving with deformation |
 | `mat.permeability_model` | `0` | `0` fixed, `1` Kozeny–Carman, `2` power law |
 | `mat.permeability_exponent` | `[3]` | Power-law exponent $n$ |
@@ -542,6 +573,8 @@ mass and energy diagnostics are distinct from the default five-entry
 - Biot, M. A., and Willis, D. G. (1957). The elastic coefficients of the
   theory of consolidation. *Journal of Applied Mechanics*, 24, 594–601.
   https://doi.org/10.1115/1.4011606
+- Coussy, O. (2004). *Poromechanics*. John Wiley & Sons, Chichester.
+  https://doi.org/10.1002/0470092718
 - Costa, A. (2006). Permeability-porosity relationship: A reexamination of
   the Kozeny-Carman equation based on a fractal pore-space geometry
   assumption. *Geophysical Research Letters*, 33, L02318.
@@ -551,6 +584,9 @@ mass and energy diagnostics are distinct from the default five-entry
   Fixed-stress and fixed-strain splits. *Computer Methods in Applied
   Mechanics and Engineering*, 200, 1591–1606.
   https://doi.org/10.1016/j.cma.2010.12.022
+- Lewis, R. W., and Schrefler, B. A. (1998). *The Finite Element Method in
+  the Static and Dynamic Deformation and Consolidation of Porous Media*, 2nd
+  ed. John Wiley & Sons, Chichester.
 - Lu, N., Godt, J. W., and Wu, D. T. (2010). A closed-form equation for
   effective stress in unsaturated soil. *Water Resources Research*, 46,
   W05515. https://doi.org/10.1029/2009WR008646

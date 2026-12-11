@@ -13,7 +13,7 @@ A drained poroelastic sphere is suddenly loaded on its surface. The shell drains
 | | |
 | --- | --- |
 | Dimension | 3D |
-| Build | `make ndims=3` from the poromechanics source (not yet merged; [DynEarthSol #134](https://github.com/GeoFLAC/DynEarthSol/pull/134)) |
+| Build | `make ndims=3` from [DynEarthSol master](https://github.com/GeoFLAC/DynEarthSol) |
 | Inputs | [cryer.zip](/downloads/poromechanics/cryer.zip) |
 | Figure source | DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) |
 
@@ -57,7 +57,7 @@ dynearthsol3d input.cfg
 | `bc.stress_val_z1` | `-100000.0` | the surface pressure; negative is compression (100 kPa) |
 | `mat.hydraulic_perm` | `[1.03e-12]` | intrinsic permeability; with storage and stiffness it sets the consolidation coefficient c |
 
-[input.cfg](/downloads/poromechanics/cryer/input.cfg) holds all 41 settings that differ from DES’s defaults; `dynearthsol3d -h` lists every option with its default.
+[input.cfg](/downloads/poromechanics/cryer/input.cfg) holds all 42 settings that differ from DES’s defaults; `dynearthsol3d -h` lists every option with its default.
 
 ## Output
 

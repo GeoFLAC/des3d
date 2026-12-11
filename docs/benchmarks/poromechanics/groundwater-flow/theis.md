@@ -13,7 +13,7 @@ A well pumps a confined aquifer and then shuts in. The drawdown spreads radially
 | | |
 | --- | --- |
 | Dimension | 3D |
-| Build | `make ndims=3` from the poromechanics source (not yet merged; [DynEarthSol #134](https://github.com/GeoFLAC/DynEarthSol/pull/134)) |
+| Build | `make ndims=3` from [DynEarthSol master](https://github.com/GeoFLAC/DynEarthSol) |
 | Inputs | [theis.zip](/downloads/poromechanics/theis.zip) |
 | Figure source | DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) |
 
@@ -57,7 +57,7 @@ dynearthsol3d input.cfg
 | `mat.porosity` | `[0.25]` | with the fluid bulk modulus, sets the pressure storage φ/K_f of the aquifer |
 | `mat.hydraulic_perm` | `[1.1463636364386364e-13]` | chosen so that the pressure diffusivity κ/(μS_B) is 1 m²/s |
 
-[input.cfg](/downloads/poromechanics/theis/input.cfg) holds all 50 settings that differ from DES’s defaults; `dynearthsol3d -h` lists every option with its default.
+[input.cfg](/downloads/poromechanics/theis/input.cfg) holds all 48 settings that differ from DES’s defaults; `dynearthsol3d -h` lists every option with its default.
 
 ## Output
 

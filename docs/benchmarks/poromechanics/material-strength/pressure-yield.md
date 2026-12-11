@@ -13,7 +13,7 @@ Rising pore pressure lowers the effective stress until the ground yields, the me
 | | |
 | --- | --- |
 | Dimension | 2D |
-| Build | `make ndims=2` from the poromechanics source (not yet merged; [DynEarthSol #134](https://github.com/GeoFLAC/DynEarthSol/pull/134)) |
+| Build | `make ndims=2` from [DynEarthSol master](https://github.com/GeoFLAC/DynEarthSol) |
 | Inputs | [pressure-yield.zip](/downloads/poromechanics/pressure-yield.zip) |
 | Figure source | DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) |
 
@@ -59,7 +59,7 @@ dynearthsol2d input.cfg
 | `ic.has_body_force_adjustment` | `true` | brings the initial stress into equilibrium with gravity before loading |
 | `control.fixed_dt` | `0.3125` | 0.3125 s; 6400 steps reach 2000 s |
 
-[input.cfg](/downloads/poromechanics/pressure-yield/input.cfg) holds all 62 settings that differ from DES’s defaults; `dynearthsol2d -h` lists every option with its default.
+[input.cfg](/downloads/poromechanics/pressure-yield/input.cfg) holds all 59 settings that differ from DES’s defaults; `dynearthsol2d -h` lists every option with its default.
 
 ## Output
 

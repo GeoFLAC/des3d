@@ -13,9 +13,9 @@ A pressurized cell sheared at yield sees its loading rate rise tenfold. Rate-and
 | | |
 | --- | --- |
 | Dimension | 2D |
-| Build | `make ndims=2` from the poromechanics source (not yet merged; [DynEarthSol #134](https://github.com/GeoFLAC/DynEarthSol/pull/134)) |
+| Build | `make ndims=2` from [DynEarthSol master](https://github.com/GeoFLAC/DynEarthSol) |
 | Inputs | [rsf.zip](/downloads/poromechanics/rsf.zip) |
-| Reproduce with | DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) |
+| Figure source | DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) |
 
 :::
 
@@ -36,7 +36,7 @@ A pressurized cell sheared at yield sees its loading rate rise tenfold. Rate-and
 Every file this example needs is in [rsf.zip](/downloads/poromechanics/rsf.zip). Run from that folder:
 
 ```bash
-# Loads the 2D cell at the slow rate for 512 steps of 0.125 s (64 s) and writes cell.save.* and cell.chkpt.* at every step; the last checkpoint (frame 512) is the starting point of the second stage.
+# Loads the 2D cell at the slow rate for 512 steps of 0.125 s (64 s) and writes cell.save.* frames, each with its checkpoint, at every step; the last checkpoint (frame 512) is the starting point of the second stage.
 dynearthsol2d input.cfg
 # Restarts from cell frame 512 with ten times the boundary velocity and runs to step 1024 (another 64 s), writing step.save.*; no checkpoint is shipped, so the first stage must be run first.
 dynearthsol2d step.cfg
@@ -59,9 +59,8 @@ dynearthsol2d step.cfg
 | `ic.pore_pressure_value` | `800000.0` | fixed pore pressure 0.8 MPa (uniform, pore_pressure_option 2) |
 | `ic.initial_stress` | `[-1000000.0, -1000000.0, 0.0]` | isotropic total stress of −1 MPa |
 | `control.fixed_dt` | `0.125` | time step 0.125 s, the finest step of the study |
-| `sim.checkpoint_frame_interval` | `1` | 1: a checkpoint at every frame, so the rate step can restart from the last one |
 
-[input.cfg](/downloads/poromechanics/rsf/input.cfg) holds all 70 settings that differ from DES’s defaults; `dynearthsol2d -h` lists every option with its default.
+[input.cfg](/downloads/poromechanics/rsf/input.cfg) holds all 66 settings that differ from DES’s defaults; `dynearthsol2d -h` lists every option with its default.
 
 ## Output
 
