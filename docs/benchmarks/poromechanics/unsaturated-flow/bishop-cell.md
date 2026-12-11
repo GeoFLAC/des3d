@@ -13,9 +13,9 @@ A sealed, partly saturated soil cell is compressed slowly. Without drainage, the
 | | |
 | --- | --- |
 | Dimension | 2D |
-| Build | `make ndims=2` from the poromechanics source (not yet merged; [DynEarthSol #134](https://github.com/GeoFLAC/DynEarthSol/pull/134)) |
+| Build | `make ndims=2` from the partly saturated flow source (under review; [DynEarthSol #182](https://github.com/GeoFLAC/DynEarthSol/pull/182)) |
 | Inputs | [bishop-cell.zip](/downloads/poromechanics/bishop-cell.zip) |
-| Reproduce with | DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) |
+| Figure source | DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) |
 
 :::
 
@@ -34,7 +34,7 @@ A sealed, partly saturated soil cell is compressed slowly. Without drainage, the
 Every file this example needs is in [bishop-cell.zip](/downloads/poromechanics/bishop-cell.zip). Run from that folder:
 
 ```bash
-# Runs the moderate-suction cell: 320 PT steps of 3.125 s compress the top by 1 mm over 1000 s. DES writes cell.save.* every 32 steps. For the strong-suction state set ic.pore_pressure_value = -2000 and mat.retention_alpha = [1e-3].
+# Runs the moderate-suction cell: 320 PT steps of 3.125 s compress the top by 1 mm over 1000 s. DES writes cell.save.* every 32 steps. For the strong-suction state set ic.pore_pressure_value = -2000 and mat.pore_saturation_alpha = [1e-3].
 dynearthsol2d input.cfg
 ```
 
@@ -51,13 +51,13 @@ dynearthsol2d input.cfg
 | `bc.vbc_val_z1` | `-1e-06` | −1e-6 m/s: the top moves down 1 mm in 1000 s, a vertical strain of −1e-3; the other faces are held in their normal direction |
 | `ic.pore_pressure_option` | `2` | 2: uniform initial pressure |
 | `ic.pore_pressure_value` | `-5000.0` | initial pressure −5000 Pa (5 kPa suction) |
-| `mat.retention_model` | `[3]` | 3: Gardner exponential law (retention_alpha 1e-4 1/Pa, the default); Bishop χ = S_e |
-| `mat.residual_saturation` | `[0.1]` | residual saturation S_r = 0.1 |
+| `mat.pore_saturation_option` | `[3]` | 3: Gardner exponential law (pore_saturation_alpha 1e-4 1/Pa, the default); Bishop χ = S_e |
+| `mat.pore_saturation_residual` | `[0.1]` | residual saturation S_r = 0.1 |
 | `mat.hydraulic_perm` | `[1e-30]` | negligible permeability (1e-30 m²): no water moves, so the cell is undrained |
 | `mat.bulk_modulus` | `[10000.0]` | soft skeleton, K = 1e4 Pa, so the fixed-stress stabilising storage is large |
 | `mat.shear_modulus` | `[10000.0]` | G = 1e4 Pa |
 
-[input.cfg](/downloads/poromechanics/bishop-cell/input.cfg) holds all 53 settings that differ from DES’s defaults; `dynearthsol2d -h` lists every option with its default.
+[input.cfg](/downloads/poromechanics/bishop-cell/input.cfg) holds all 51 settings that differ from DES’s defaults; `dynearthsol2d -h` lists every option with its default.
 
 ## Output
 

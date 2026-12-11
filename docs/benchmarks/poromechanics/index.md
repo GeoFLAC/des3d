@@ -7,7 +7,7 @@ title: Overview
 # Poromechanics benchmarks
 
 :::note
-Poromechanics is not yet merged into DynEarthSol. It is under review in [GeoFLAC/DynEarthSol#134](https://github.com/GeoFLAC/DynEarthSol/pull/134) and is being merged in parts. Until then, build DES from the source revision named on each page.
+Saturated poromechanics is part of DynEarthSol since [GeoFLAC/DynEarthSol#134](https://github.com/GeoFLAC/DynEarthSol/pull/134). Partly saturated flow is under review in [#182](https://github.com/GeoFLAC/DynEarthSol/pull/182), and thermal coupling and nonlinear hydraulic properties are not yet merged. Each page names the DES source that reads its inputs.
 :::
 
 Benchmarks of coupled fluid flow, heat and deformation in DES. Each page sets up one problem, gives the input file and the commands to run it, says which output to look at, and compares the result with an analytical or independent reference solution, with the limits of that comparison.
@@ -20,7 +20,7 @@ Terms: DES is DynEarthSol. PT is its pseudo-transient solver, which iterates eac
 
 Pressure is compression-positive; stress and volumetric strain are tension/expansion-positive.
 
-These examples need DynEarthSol built from the poromechanics source.
+Build DES as each page's *At a glance* box says: DynEarthSol master for the saturated examples, #182 for the partly saturated ones.
 
 ## Water and energy inventories
 
@@ -29,6 +29,6 @@ These examples need DynEarthSol built from the poromechanics source.
 - [Injection and mixing in a storing cell](./heat-and-groundwater/mixing.md).
 - [Three-dimensional convection cells](./heat-and-groundwater/convection-3d.md).
 
-The figures use recorded runs. Each download keeps its executable and data hashes; `reproduction_revision` names the public source to build for reproducing the example.
+The figures use recorded runs. Each download keeps the recorded executable and data hashes. The `reproduction_revision` identifies the checkout for the figure's study script. See the [run instructions](./running.md) for the source that reads the downloadable inputs.
 
 [Version and file hashes](/downloads/poromechanics/manifest.json).

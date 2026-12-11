@@ -13,9 +13,9 @@ A 2 m soil layer on 20° bedrock is loaded by its own weight and then by pore pr
 | | |
 | --- | --- |
 | Dimension | 2D |
-| Build | `make ndims=2` from the poromechanics source (not yet merged; [DynEarthSol #134](https://github.com/GeoFLAC/DynEarthSol/pull/134)) |
+| Build | `make ndims=2` from [DynEarthSol master](https://github.com/GeoFLAC/DynEarthSol) |
 | Inputs | [slope.zip](/downloads/poromechanics/slope.zip) |
-| Reproduce with | DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) |
+| Figure source | DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) |
 
 :::
 
@@ -36,7 +36,7 @@ A 2 m soil layer on 20° bedrock is loaded by its own weight and then by pore pr
 Every file this example needs is in [slope.zip](/downloads/poromechanics/slope.zip). Run from that folder:
 
 ```bash
-# Optional. Meshes the slope from slope.poly and writes the checkpoint seed at frame 0 without gravity and without stress (zero steps). The shipped seed.chkpt.000000, seed.save.000000 and seed.info are this output, so you can skip this step.
+# Optional. Meshes the slope from slope.poly and writes the checkpoint seed at frame 0 without gravity and without stress (zero steps). The shipped seed.save.000000.vtkhdf and seed.info hold this state, so you can skip this step.
 dynearthsol2d seed.cfg
 # Restarts from seed frame 0 with gravity switched on, so the first step finds the gravitational equilibrium of the slope; after 20 s the bedrock pressure starts to rise. Saves every 5 s step as slope.*. The run ends with exit code 54 (mechanical solve did not converge) once the accelerating basal slip outruns PT, before max_steps is reached; that is the expected end of this example.
 dynearthsol2d input.cfg
@@ -56,10 +56,10 @@ dynearthsol2d input.cfg
 | `mat.shear_modulus` | `[5170000.0, 5170000.0]` | with bulk_modulus sets Poisson's ratio 0.45, which fixes the slope-parallel stress K0 in the pointwise estimate |
 | `mat.hydraulic_perm` | `[1e-11, 1e-11]` | high permeability, so the seepage stays quasi-steady while the pressure rises |
 | `bc.vbc_z0` | `3` | fixes the bedrock (base): normal and tangential velocity zero, no slip |
-| `bc.hbc_z0` | `2` | bedrock pressure prescribed from hbc_pressure: water is supplied from below |
+| `bc.hbc_z0` | `2` | bedrock pressure prescribed by hbc_val_z0: water is supplied from below |
 | `bc.hbc_z1` | `2` | drained surface: pore pressure held at 0 |
-| `bc.hbc_pressure` | `[0,0,0,0,31176.76475321268,0]` | the bedrock pressure at schedule ratio 1 (fifth entry, z0) |
-| `bc.hbc_schedule_ratio` | `[0, 0, 1]` | with hbc_schedule_time_in_yr: no bedrock pressure for the first 20 s, then a linear rise to the full value at the end time |
+| `bc.hbc_val_z0` | `31176.76475321268` | the bedrock pressure at period ratio 1 |
+| `bc.hbc_period_z0_ratio` | `[0, 0, 1]` | with hbc_period_z0_time_in_yr: no bedrock pressure for the first 20 s, then a linear rise to the full value at the end time |
 
 [input.cfg](/downloads/poromechanics/slope/input.cfg) holds all 67 settings that differ from DES’s defaults; `dynearthsol2d -h` lists every option with its default.
 

@@ -13,9 +13,9 @@ A circular opening concentrates stress in an elastic solid under isotropic compr
 | | |
 | --- | --- |
 | Dimension | 2D |
-| Build | `make ndims=2` from the poromechanics source (not yet merged; [DynEarthSol #134](https://github.com/GeoFLAC/DynEarthSol/pull/134)) |
+| Build | `make ndims=2` from [DynEarthSol master](https://github.com/GeoFLAC/DynEarthSol) |
 | Inputs | [kirsch.zip](/downloads/poromechanics/kirsch.zip) |
-| Reproduce with | DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) |
+| Figure source | DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) |
 
 :::
 
@@ -34,7 +34,7 @@ A circular opening concentrates stress in an elastic solid under isotropic compr
 Every file this example needs is in [kirsch.zip](/downloads/poromechanics/kirsch.zip). Run from that folder:
 
 ```bash
-# Meshes the quarter annulus from annulus.poly (shipped alongside) at 0.025 m inner spacing, solves one quasi-static step to equilibrium and writes kirsch.save.* and kirsch.chkpt.*, with kirsch.info listing the frames.
+# Meshes the quarter annulus from annulus.poly (shipped alongside) at 0.025 m inner spacing, solves one quasi-static step to equilibrium and writes kirsch.save.* frames, each with its checkpoint,, with kirsch.info listing the frames.
 dynearthsol2d input.cfg
 ```
 

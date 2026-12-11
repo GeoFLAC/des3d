@@ -10,13 +10,39 @@ toc_max_heading_level: 2
 
 # Configuration parameters
 
-All parameters accepted by DynEarthSol at source revision `2916cc1`, as printed by
+All parameters accepted by DynEarthSol at source revision `a71be6ebe904457a6b42f9499f44e17f1e498df1`, as printed by
 `dynearthsol2d -h` and `dynearthsol3d -h`. A parameter is written in its section
 of the input file; see [Configuration file](./configuration.md). Defaults that
 differ between 2D and 3D are shown for both.
 
 Types: *integer*, *real*, *yes/no*, *text*, and *list* (bracketed values, one per
 material where the parameter is per material; a single value applies to all).
+
+## `[fluid_source]`
+
+Fluid supplied or extracted by wells and point sources. Positive rates supply fluid.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `num_wells` | integer | 0 | Number of vertical rate-controlled wells. Requires control.has\_hydraulic\_diffusion. |
+| `well_x` | list | [] | x coordinate of each well (in m). |
+| `well_y` | list | [] | y coordinate of each well (in m, 3D only). |
+| `well_screen_top` | list | [] | Top of each well screen (in m). |
+| `well_screen_bottom` | list | [] | Bottom of each well screen (in m), below its top. |
+| `well_rate` | list | [] | Supply rate of each well at period ratio 1, distributed over the screen (m^3/s in 3D, m^2/s per unit out-of-plane length in 2D). Positive injects, negative extracts. |
+| `num_well_period` | integer | 1 | Number of entries in the period table shared by all wells. |
+| `well_period_time_in_yr` | list | [0] | Non-decreasing times of the shared well period table (in yr). Repeated times are steps. |
+| `well_period_ratio` | list | [1] | Multiplier applied to every well rate, linear between the period times and held outside them. Each hydraulic substep uses its exact time average. |
+| `num_points` | integer | 0 | Number of fluid point sources. Zero disables them. |
+| `point_x` | list | [] | x coordinate of each point in metres. |
+| `point_y` | list | [] | y coordinate of each point in metres (3D only). |
+| `point_z` | list | [] | z coordinate of each point in metres. |
+| `point_rate_model` | text | constant\_rate | Source schedule: constant\_rate or total\_amount. |
+| `point_rate` | list | [0] | Positive rates supply fluid volume and negative rates extract it. |
+| `point_total_amount` | list | [0] | Signed fluid volume over the scheduled interval (positive supplies fluid). |
+| `point_start_time_in_yr` | list | [0] | Source start time in years. |
+| `point_end_time_in_yr` | list | [] | Finite end times in years; alternative to duration. |
+| `point_duration_in_yr` | list | [] | Positive schedule durations in years. |
 
 ## `[sim]`
 
@@ -25,24 +51,26 @@ Model name, run length, output, checkpoints and restart.
 | Parameter | Type | Default | Description |
 | --- | --- | --- | --- |
 | `modelname` | text | – | Prefix for the output files |
-| `max_steps` | integer | – | Max. number of time steps |
-| `max_time_in_yr` | real | – | Max. time (in years) |
-| `output_step_interval` | integer | – | Output step interval |
+| `max_steps` | integer | – | Max. number of time steps. The run ends on this step and writes a frame of its last step (see sim.is\_waiting\_for\_full\_window). |
+| `max_time_in_yr` | real | – | Max. time (in years). The run ends on the first step past it and writes a frame of its last step (see sim.is\_waiting\_for\_full\_window). |
+| `output_step_interval` | integer | – | Output step interval; 0 writes no frames by step, as when unset |
 | `output_time_interval_in_yr` | real | – | Output time interval (in years) |
 | `info_display_step_interval` | integer | 0 | Step interval for showing model status on screen. 0: use default (= 100 \* mesh.quality\_check\_step\_interval). &gt;0: rounded up to a multiple of mesh.quality\_check\_step\_interval. |
 | `has_runtime_info_display` | yes/no | yes | Print the .manifest's sections on screen at run start, one line each, [build] then [runtime]. On by default: it is the start-of-run report every run printed before this option. The .manifest is written regardless. |
-| `checkpoint_frame_interval` | integer | 10 | How frequent to write checkpoint file (used for restarting simulation)? |
-| `restarting_from_modelname` | text | – | Prefix for the checkpoint and save files for restarting. |
-| `restarting_from_frame` | integer | – | Which output frame to read for restarting? |
-| `is_restarting` | yes/no | no | Restarting from previous checkpoint file? |
-| `has_initial_checkpoint` | yes/no | yes | Output checkpoint file at 0th step? |
-| `has_marker_output` | yes/no | yes | Output marker coordinate and material? |
-| `has_output_during_remeshing` | yes/no | no | Output immediately before and after remeshing? |
-| `is_outputting_averaged_fields` | yes/no | yes | Output time-averaged (smoothed) field variables or not. These fields are: velocity, strain rate, and stress. no: output instantaneous fields. The velocity and strain-rate might oscillate temporally. yes: output field variables averaged over mesh.quality\_check\_step\_interval time steps. |
+| `restarting_from_modelname` | text | – | Prefix of the frame files to restart from. |
+| `restarting_from_frame` | integer | – | Which frame to restart from? Every frame holds the checkpoint data a restart needs. |
+| `is_restarting` | yes/no | no | Restart from a frame? |
+| `has_marker_output` | yes/no | yes | Output the markers in every frame? With no, no frame holds them, so the run cannot restart. |
+| `has_separate_marker_file` | yes/no | no | Write the markers of a frame into their own file, modelname.marker.NNNNNN.vtkhdf, beside the mesh in modelname.save.NNNNNN.vtkhdf? With no, the frame holds them. A restart reads the markers from the frame that holds them or from its marker file, whatever this switch is. Every frame holds a random id of its write, and its marker file the same, so a restart refuses a marker file of any other write; the marker properties may be edited before a restart. |
+| `has_derived_fields` | yes/no | no | Output the fields that sim.derived\_fields lists? With no, a frame holds none of them, and 2vtk.py -u can add them later. |
+| `derived_fields` | list | [initial-position, invariants, tensor-components] | Fields calculated from the frame's other fields, to output with them when sim.has\_derived\_fields = yes: a list '[name, name, ...]', '[]' for none. The names take hyphens. The default is what 2vtk.py calculates without -p or -melt. initial-position: horizon (each node's initial depth coordinate), location\_x and, in 3D, location\_y. invariants: strain I and II, stress I and II, strain-rate II log10, and effective viscosity (stress II / strain-rate II, twice the viscosity of a viscous element). tensor-components: each component of strain-rate, strain and stress as a scalar field ("stress XX", ...). principal-stress: s1 and s3, the principal vectors of the deviatoric stress. heat-flux: "heat flux", the conductive heat flux vector of each element, -k grad(T), in W/m^2. Where a frame holds averaged fields, these fields use the averaged stress and strain rate. The initial position and the components are HDF5 virtual datasets of a column of coord0 or of the tensor, which add no data to the frame. |
+| `has_output_during_remeshing` | yes/no | no | Output immediately before and after remeshing? A run restarts from these frames too. |
+| `is_outputting_averaged_fields` | yes/no | yes | Output time-averaged (smoothed) field variables or not. These fields are: velocity, strain rate, plastic strain rate and stress. no: output instantaneous fields only. The velocity and strain-rate might oscillate temporally. yes: also output them averaged over mesh.quality\_check\_step\_interval time steps, as "velocity averaged", "strain-rate averaged", "plastic strain-rate averaged" and "stress averaged". The frame before a remesh holds the averages of the window that ends on its step, the frame after it those averages carried to the new mesh as the fields are, and a restart's first frame those of the frame it read. A frame with none (a run's first frame, a remesh's frames without them, a frame that no full window precedes) holds the step's own fields under these names. With mesh.quality\_check\_step\_interval = 1, no frame holds them. Regular frames come only on mesh checks (see sim.is\_waiting\_for\_full\_window). |
+| `is_waiting_for_full_window` | yes/no | no | With averaged fields, whether frames wait for a mesh check that ends a full averaging window. no: the regular frames come on schedule, and the run ends at sim.max\_steps or on the first step past sim.max\_time\_in\_yr. A frame that no full window precedes (after a restart between mesh checks, or a run's last frame between mesh checks) holds the step's own fields under the averaged names. yes: a regular frame due before the first full window after a restart between mesh checks waits for it, and the run goes on past its limit to the first mesh check that ends a full window, which may be a window or more later. Every regular frame then holds averages. A restart with the same limits from the last frame of a run with this switch on runs no step. No effect without averaged fields. |
 | `earthquake_output_step_interval` | integer | 50 | Output step interval while earthquake mode is active. |
 | `earthquake_start_factor` | real | 5 | Earthquake start threshold factor: vmax &gt; factor \* max\_vbc\_val. |
 | `earthquake_end_factor` | real | 2 | Earthquake end threshold factor: vmax &lt; factor \* max\_vbc\_val. |
-| `seismic_moment_calculate_output` | yes/no | no | If true, seismic moment and magnitude are accumulated during earthquake mode. |
+| `seismic_moment_calculate_output` | yes/no | no | If true, the seismic moment, sum of 2 G V times the plastic-strain increment over all elements, is accumulated during earthquake mode and written with Mw at its end. In 2D V is the element area and M0 is per unit length out of the plane, without Mw. |
 | `hdf5_compression_level` | integer | 4 | HDF5 compression level (0-9). 0: no compression; 9: max. compression. A higher compression level could slow down the output speed. |
 
 ## `[monitor]`
@@ -88,7 +116,7 @@ Domain size, mesh generation, resolution, quality checks and remeshing.
 | Parameter | Type | Default | Description |
 | --- | --- | --- | --- |
 | `meshing_option` | integer | 1 | How to create the new mesh? 1: rectangular box with roughly uniform resolution 2: rectangular box with rectangular zone of refined resolution 90: read the bounding polygon from a .poly file 91: same as 90, but the max. element size is normalized with resolution. 95: read the mesh from from a .exo file |
-| `meshing_elem_shape` | integer | 0 | Element shape for meshing. 0: tetrahedra; 1: hexahedra.; 2: equilateral tetrahedra. |
+| `meshing_elem_shape` | integer | 0 | Mesh layout. 0: unstructured triangles (2D) or tetrahedra (3D); 1: regular rectangular cells split into triangles/tetrahedra; 2: equilateral triangles (2D) or a regular tetrahedral layout (3D). All solver elements are simplices. |
 | `meshing_verbosity` | integer | -1 | Screen output of meshing and remeshing. -1: no stage log (default). 0: the stage log ([metric], [collapse], [freeze], [unfreeze], [require], [corner], [mmg], [restore], [GPU mem] lines: what a remesh re-sized, collapsed, froze, freed and restored) and the mesher's standard report. 1-3: Triangle/TetGen -V levels on top, for the initial mesh. Warnings print at every level. |
 | `tetgen_optlevel` | integer | 3 | Optimization level for tetgen. 0: no optimization; 1: multiple edge filps; 2: 1 & free vertex deletion; 3: 2 & new vertex insertion. High optimization level could slow down the speed of mesh generation. For the 3D initial mesh only. |
 | `xlength` | real | required | Length of x (in meters) |
@@ -97,14 +125,14 @@ Domain size, mesh generation, resolution, quality checks and remeshing.
 | `resolution` | real | required | Spatial resolution (in meters) |
 | `smallest_size` | real | 0.01 | The size of smallest element relative to an element with typical resolution. It sets the tiny-element remesh trigger smallest\_vol = smallest\_size \* sizefactor \* resolution^NDIMS (sizefactor 0.433 in 2D, 0.118 in 3D: a unit-edge equilateral element's measure) and two lengths, hmin = smallest\_size^(1/NDIMS) \* resolution and min\_dist = (smallest\_size \* sizefactor)^(1/NDIMS) \* resolution. hmin is, with MMG in 2D, the boundary-segment length below which a remesh merges the segment's two nodes (never a domain corner), and the necking-stop distance of remeshing\_option 1 and 13 (see remeshing\_option). With options 1 and 13 a remesh removes the nodes off a restored boundary that lie past it or within min\_dist of it; at a receiving wall, option 13 gives the side profile to new material up to min\_dist inland of the old wall. It also sets MMG's size floors (see mmg\_remesh\_defensive\_tiny\_ratio). |
 | `largest_size` | real | 30 | The size of largest element relative to an element with typical resolution, which also caps the coarse zone of a meshing\_option = 2 mesh. It also sets MMG's maximum edge length, hmax = largest\_size^(1/NDIMS) \* resolution |
-| `min_angle` | real | 32 | Min. angle of the initial mesh's triangles (in degrees), for 2D only |
+| `min_angle` | real | 32 | Min. angle of the initial mesh's triangles (in degrees), for 2D only. Finite and at most 34: above it Triangle's refinement need not end. A nonpositive value turns the bound off. |
 | `max_steiner_factor` | real | 30 | Cap on the number of Steiner points Triangle may insert while meshing the initial mesh, expressed as a multiple of the number of input nodes (2D only). This bounds the pathological, non-terminating segment splitting that Triangle can enter when two boundary segments meet at a very small angle, which would otherwise spin forever and exhaust memory. The cap is far above any healthy mesh, so normal meshing is unaffected. Set &lt;= 0 to disable the cap (Triangle default: unlimited). |
-| `min_tet_angle` | real | 22 | Min. dihedral angle of the initial mesh's tetrahedra (in degrees), for 3D only |
-| `max_ratio` | real | 2 | Max. radius / length ratio of the initial mesh's tetrahedra, for 3D only |
+| `min_tet_angle` | real | 22 | Min. dihedral angle of the initial mesh's tetrahedra (in degrees), 3D only. Must be finite. With mesh.max\_ratio &gt; 0, the angle must be in [0, 45). |
+| `max_ratio` | real | 2 | Max. radius / length ratio of the initial mesh's tetrahedra, for 3D only. A finite nonpositive value turns the bound off. A positive value must be finite and at least 1.2. |
 | `refined_zonex` | list | [0.4, 0.6] | Refining portion of xlength ([d0,d1]; 0&lt;=d0&lt;=d1&lt;=1), for meshing\_option=2 only |
 | `refined_zoney` | list | [0.4, 0.6] | Refining portion of ylength ([d0,d1]; 0&lt;=d0&lt;=d1&lt;=1), for meshing\_option=2 only, for 3D only |
-| `refined_zonez` | list | [0.8, 1] | Refining portion of zlength ([d0,d1]; 0&lt;=d0&lt;=d1&lt;=1), for meshing\_option=2 only |
-| `poly_filename` | text | mesh.poly | Filename of the input polygon, for meshing\_option=90 or 91 only. The file format is described in http://www.cs.cmu.edu/~quake/triangle.poly.html (2D) and http://wias-berlin.de/software/tetgen/fformats.poly.html (3D). Limitation: no point attributes, no boundary marker for points, no holes, and no regional attributes. Users still need to provide these parameters: mesh.xlength, mesh.ylength, and mesh.zlength. |
+| `refined_zonez` | list | [0.8, 1] | Refined depth interval [d0,d1] as fractions of zlength measured downward from the top (0 &lt;= d0 &lt;= d1 &lt;= 1); meshing\_option=2 only. |
+| `poly_filename` | text | mesh.poly | Input polygon filename for meshing\_option=90 or 91. Triangle .poly format in 2D; TetGen .poly format in 3D. Region attributes select materials when ic.mattype\_option=0. Point attributes, point boundary markers and holes are not supported. Also supply mesh.xlength, mesh.ylength and mesh.zlength. |
 | `exo_filename` | text | mesh.exo | Filename of the input polygon, for meshing\_option=95 only. Meshing software like Trelis is supposed to be used for creating a mesh in the ExodusII format. Limitation: Only box-like domains with six sides are supported. Users still need to provide these parameters: mesh.xlength, mesh.ylength, and mesh.zlength. |
 | `quality_check_step_interval` | integer | 100 | How often to check mesh quality? |
 | `min_quality` | real | 0.4 | Min. mesh quality before remeshing (between 0 and 1) |
@@ -112,14 +140,14 @@ Domain size, mesh generation, resolution, quality checks and remeshing.
 | `remeshing_option` | integer | 0 | How to deal with the boundaries during remeshing? 0: no modification on any boundary. 1: move all bottom nodes to initial depth and delete the side-wall nodes left just above or below it; other boundaries are intact. 12: move all x0 (left) wall nodes to the x of the wall's top corner and delete the nodes left outside, other boundaries are intact. For a wall pushed over a fixed bottom with its push tapered toward it (vbc\_x0 = 3 with bottom\_shear\_zone\_thickness), whose foot lags its top. 2D only on an unstructured mesh (meshing\_elem\_shape = 0); a uniform mesh treats it as 0. 13: move all bottom and side-wall nodes (left/right; also front/back in 3D) to initial dimensions, and give material entering through a side wall the structure recorded at that wall (its side profile). A wall receives while its nodes drift inward between remeshes (by any amount when its vbc at the remesh is inflow, else by more than min(1e-3, max\_boundary\_distortion) \* resolution). It keeps the column (2D) or wall face (3D) recorded when it started receiving (at run start when its vbc is inflow, else at the first remesh at which it receives), and drops it when it neither receives nor has an inflow vbc. Incoming material gets the recorded temperature, layering, radiogenic source, coord0 reference and zero strain at its depth below the wall's top point less the rise surface processes gave it, and in 3D at its along-strike position (a point off the recorded face takes the values of the face's nearest point). A deposit on the wall top gets the profile top's values. Markers a remesh creates in an element at the wall take the layering at the element's centroid and time 0; in an element centred in the deposit, mattype\_sediment and the time of a sediment marker of the element, else the remesh time. Temperatures are not re-conducted under a risen surface, so they can differ from the domain beside the wall by up to the near-surface temperature gradient times the rise. On an unstructured mesh, a Triangle/TetGen initial mesh first gets its restored-wall elements refined to ~resolution, whatever use\_mmg\_init says (in 3D under mattype\_option 0 this can move a regional-attribute boundary inside the wall band), and every remesh caps the size target at every restored-wall node at resolution (see mmg\_aniso\_wall\_ratio), so the walls can carry more elements than the cfg's sizes give. On an unstructured mesh (meshing\_elem\_shape = 0), options 1 and 13 stop the run at a remesh (exit 42) when a top-surface node is within smallest\_size^(1/NDIMS) \* resolution of the restored bottom, or below it: the domain has necked through. |
 | `mmg_remesh_active_plstrain` | real | 0.01 | Conservative MMG remeshing (always on): a remesh keeps quiet elements as they are (frozen) and rebuilds the rest. This key is the plastic-strain increment since the last remesh above which an element is refined: MMG may split it (not along an edge it shares with a frozen, MMG-required element) but keeps its existing nodes, so the band's plastic strain is carried verbatim. Distorted or tiny elements are repaired with node motion (see mmg\_remesh\_defensive\_quality\_ratio and mmg\_remesh\_defensive\_tiny\_ratio), and so is the mesh that restoring a boundary squashed or collapsed or that merging a short boundary segment (see smallest\_size) reshaped. Elements far from their size target are freed (see mmg\_remesh\_size\_recovery\_ratio), as is the band beside a receiving or outward-drifting restored wall (remeshing\_option 13). Boundary nodes stay pinned except the free-surface nodes a surface process moves by more than 1% of resolution per remesh interval (2D only, surface\_process\_option 1 or 102), the off-bottom nodes of unrestored side walls and slant boundaries, the nodes of repaired elements and the band nodes off an outward-drifting restored wall. Keep it &gt; 0: at 0, incidental yielding makes quiet far-field elements splittable at every remesh. Default 0.01, heuristic: above the increment of incidental yielding, below a localizing band's increment over a remesh interval. |
 | `mmg_remesh_defensive_tiny_ratio` | real | 1.5 | Gap, in element measure, between the tiny-element remesh trigger smallest\_vol (see smallest\_size) and the smallest elements MMG builds (meshing\_elem\_shape = 0; remeshing and MMG-built initial meshes). MMG's minimum edge length is hmin \* ratio^(1/NDIMS) (hmin: see smallest\_size), so MMG aims to build every element at smallest\_vol \* ratio or more, which must shrink by this factor before it re-triggers, and a remesh rebuilds any element below smallest\_vol \* ratio. The ratio also sets MMG's metric floor one step higher, hmin \* ratio^(2/NDIMS) (at most MMG's hmax), and the post-remesh quality gate at smallest\_vol \* sqrt(ratio). Must be &gt;= 1 (at 1 a just-remeshed element re-triggers under any compression); a ratio at or above largest\_size / smallest\_size is capped just below it, with a warning. Default 1.5 (a 2/3 measure gap), heuristic. |
-| `mmg_remesh_defensive_quality_ratio` | real | 1.5 | MMG remeshing repairs (unfreezes, with its nodes movable except where disjoint material bodies meet) every element of quality below min\_quality \* this ratio, so a marginal element is rebuilt before it crosses the min\_quality remesh trigger instead of triggering another remesh a few steps later. The trigger itself stays at min\_quality. Must be &gt;= 1 (1: repair only below the trigger). Default 1.5, heuristic. |
-| `mmg_remesh_size_recovery_ratio` | real | 1.4 | Size recovery in MMG remeshing. A quiet element (e.g. one that entered at ~resolution through a restored inflow wall and advected inland) is freed to coarsen when it is finer by more than this factor than the gradation envelope, the smallest size MMG's gradation (hgrad) allows there given every intentionally fine size target; an element at least 2x its own plastic-strain size target is freed to split. Neither frees an element refined for plastic-strain growth (mmg\_remesh\_active\_plstrain), one on the top surface, one at a material interface (by its own and its neighbours' markers) or one within 4 rings of a restored wall that receives no material, and neither unpins a restored-wall or bottom node; the remesh log's '[unfreeze] size recovery' line counts the top-surface, interface and wall-band skips. On a moving mesh, a Triangle/TetGen initial mesh also gets the 2x split in its weak zone before any field exists, except on a top-surface node or a region boundary ('[weakzone]' log lines). 0 disables all three; otherwise must be &gt; 1 (a margin against re-freeing the legal size transition). Default 1.4 ~ sqrt(2) in edge length (one 2D bisection level), heuristic. |
+| `mmg_remesh_defensive_quality_ratio` | real | 1.5 | MMG remeshing repairs (unfreezes, with its nodes movable except where disjoint material bodies meet) every element of quality below min\_quality \* this ratio, so a marginal element is rebuilt before it crosses the min\_quality remesh trigger instead of triggering another remesh a few steps later. The trigger itself stays at min\_quality. Must be finite and &gt;= 1 (1: repair only below the trigger). Default 1.5, heuristic. |
+| `mmg_remesh_size_recovery_ratio` | real | 1.4 | Size recovery in MMG remeshing. A quiet element (e.g. one that entered at ~resolution through a restored inflow wall and advected inland) is freed to coarsen when it is finer by more than this factor than the gradation envelope, the smallest size MMG's gradation (hgrad) allows there given every intentionally fine size target; an element at least 2x its own plastic-strain size target is freed to split. Neither frees an element refined for plastic-strain growth (mmg\_remesh\_active\_plstrain), one on the top surface, one at a material interface (by its own and its neighbours' markers) or one within 4 rings of a restored wall that receives no material, and neither unpins a restored-wall or bottom node; the remesh log's '[unfreeze] size recovery' line counts the top-surface, interface and wall-band skips. On a moving mesh, a Triangle/TetGen initial mesh also gets the 2x split in its weak zone before any field exists, except on a top-surface node or a region boundary ('[weakzone]' log lines). 0 disables all three; otherwise must be finite and &gt; 1 (a margin against re-freeing the legal size transition). Default 1.4 ~ sqrt(2) in edge length (one 2D bisection level), heuristic. |
 | `remesh_deborah_min` | real | 1 | During remeshing the element stress is a Deborah-number-weighted blend of the NN-remapped stress and the SPR recovery, De = Maxwell time / time since the last remesh. The weight is a smoothstep -- the cubic 3t^2 - 2t^3, flat at both ends -- in log10(De): high-De (cold, effectively elastic) elements keep the NN stress, preserving elastic stress memory; low-De (weak, viscous) elements take the SPR average, which suppresses element-scale noise. This sets the De at or below which the remeshed stress is purely the SPR recovery. |
-| `remesh_deborah_max` | real | 100 | De at or above which the remeshed stress is purely the NN-remapped stress. The default puts the two limits two decades apart, which keeps them clear of the De = 1 crossover while remesh intervals themselves vary by a factor of a few between events; widen it to blend more of the domain, narrow it to make the switch sharper. The window width is otherwise untuned. |
+| `remesh_deborah_max` | real | 100 | Finite De at or above which the remeshed stress is purely the NN-remapped stress. The default puts the two limits two decades apart, which keeps them clear of the De = 1 crossover while remesh intervals themselves vary by a factor of a few between events; widen it to blend more of the domain, narrow it to make the switch sharper. The window width is otherwise untuned. |
 | `mmg_debug` | integer | 0 | Run MMG remesher in debug mode? No:0; Yes:1 |
 | `mmg_verbose` | integer | 0 | Verbosity level of MMG remesher. For debugging, set a value greater than 4. |
 | `mmg_hausd_factor` | real | 0.01 | Factor multiplied to param.mesh.resolution to set the Hausdorff distance between original and remeshed surfaces. At 0.01 MMG refines a sharply bent free surface down to its size floor and builds elements below the tiny-element trigger there, so the trigger fires at nearly every quality check: use 0.02-0.05 along a 3D fault scarp and 0.1 on the top/wall ridges next to restored side walls. MMG3D does not bound its top-surface edge swaps between pinned nodes by this distance. |
-| `mmg_init_coarsening_factor` | real | 10 | Coarsening factor for the two-stage TetGen+MMG init mesh. TetGen creates a mesh with element volumes scaled by factor^NDIMS; MMG then refines to target resolution. Higher values = smaller coarse mesh = faster TetGen but more MMG work. Default: 10. |
+| `mmg_init_coarsening_factor` | real | 10 | Coarsening factor for the two-stage TetGen+MMG init mesh. TetGen creates a mesh with element volumes scaled by factor^NDIMS; MMG then refines to target resolution. Higher values = smaller coarse mesh = faster TetGen but more MMG work. At least 1. Default: 10. |
 | `use_mmg_init` | yes/no | no | Use two-stage TetGen+MMG initialization? Set to yes for metric-aware refinement; no (default) uses plain triangle/tetgen init (MMG still refines its restored walls under remeshing\_option 13 and, on a moving mesh, its weak zone: see mmg\_remesh\_size\_recovery\_ratio). Under mattype\_option 0, which reads the regional attributes as mattypes, a boundary between them stays on the .poly line in 2D and can move by up to about half a coarse element in 3D (see mmg\_init\_coarsening\_factor). |
 | `mmg_metric_refine_coeff` | real | 5 | Plastic-strain sensitivity of the MMG remeshing metric: the target element volume is scaled by 1/(1 + coeff\*plastic\_strain), so the target edge length by that ratio^(1/NDIMS) (whether a node keeps its finest target: see mmg\_metric\_refine\_recover). 0 disables plastic refinement from a fresh start (the metric floor, the surface-motion inflation of shrinking top elements and the option-13 restored-wall cap still apply). MMG starts from this target except at a node on a required edge (an edge of a frozen element or, in 2D, an option-13 material-interface edge) that belongs to no refined element (see mmg\_remesh\_active\_plstrain): there it starts from the mean length of the required edges through the node, MMG's own rule. Larger values mesh a plastically strained zone finer, down to the metric floor (see mmg\_remesh\_defensive\_tiny\_ratio): a shear band can localize narrower, at more elements and, where an elastic, advection or diffusion limit sets dt, a shorter time step. Default 5. |
 | `mmg_metric_refine_recover` | yes/no | no | no (default): each node keeps the finest plastic-strain size target (see mmg\_metric\_refine\_coeff) it has had at a remesh, so a refined zone stays refined where the target coarsens, chiefly where plastic strain drops (the remap of rebuilt elements, the 2D top-element plastic-strain decay, a growing top element); the mesh can then hold more elements. Size recovery (mmg\_remesh\_size\_recovery\_ratio) measures against the kept size, and material entering through a restored side wall starts unrefined. yes: the target follows the current plastic strain. The record is checkpointed: with no, a restart that lowers mmg\_metric\_refine\_coeff (even to 0) keeps the sizes recorded before it, and a restart that switches from yes to no holds from the last remesh's targets. |
@@ -160,7 +188,7 @@ Gravity, time stepping, mass scaling, damping, the PT solver, and heat and fluid
 | `surface_diffusivity` | real | 1e-06 | Standard diffusition coefficient of surface topography (m^2/s) |
 | `surf_diff_ratio_terrig` | real | 1 | Ratio between terrigenous and standard Diffusition coefficients. |
 | `surf_diff_ratio_marine` | real | 1 | Ratio between marine and standard Diffusition coefficients. |
-| `surf_base_level` | real | 0 | Base level of surface processes. |
+| `surf_base_level` | real | 0 | Base level of surface processes (m); also the sea level used by bc.has\_water\_loading. |
 | `surface_process_gospl_config_file` | text |  | Configuration file path for GoSPL surface processes (used with surface\_process\_option = 11). |
 | `gospl_coupling_frequency` | integer | 1 | Run GoSPL coupling every N DES steps (used when gospl\_coupling\_mode = steps). |
 | `gospl_coupling_interval_in_yr` | real | 1000 | Run GoSPL coupling every T years (used when gospl\_coupling\_mode = time). E.g. 1000 = couple once per 1000 yr. |
@@ -179,8 +207,9 @@ Gravity, time stepping, mass scaling, damping, the PT solver, and heat and fluid
 | `pelagic_increasing_width` | real | 30 | Width of the suface increasing zone (m) |
 | `terrig_sediment_volume` | real | 1 | The volume of the sediment bring from continent source (in m^3/s). 5e7 ton/yr ~= 1 m^3/s |
 | `terrig_sediment_area` | real | 3.17e-07 | The are of the sediment bring from continent source (=10 m^2/yr) (in m^2/s). Assuming the width of the channel is 50 km, 5e7 ton/yr ~= 2.e-5 m^2/s |
+| `has_poroelastic_pressure_feedback` | yes/no | yes | Include mechanical changes in the hydraulic source. With false, use the constant mean total stress capacity 1/M + alpha^2/K, with K + G/3 for the in-plane mean in 2D. |
 | `has_thermal_diffusion` | yes/no | yes | Does the model have thermal diffusion? If not, temperature is advected, but not diffused. |
-| `has_hydraulic_diffusion` | yes/no | no | Does the model have hydraulic diffusion? If not, pore pressure is advected, but not diffused. |
+| `has_hydraulic_diffusion` | yes/no | no | Does the model have hydraulic diffusion? If not, pore pressure is advected, but not diffused. The third entry (index 2) of 'fluid balance' is net extraction by wells and point sources. Positive values count fluid removed. |
 | `has_PT` | yes/no | no | Does the model have Pseudo-transient (PT) loop? |
 | `PT_use_running_scale` | yes/no | no | Use running physical initial-residual scale with a roundoff floor (epsilon=1e-6, C=1000) |
 | `PT_max_iter` | integer | 5000 | Maximum iteration for PT loop |
@@ -204,80 +233,104 @@ Velocity, traction, thermal and hydraulic boundary conditions, and surface proce
 | --- | --- | --- | --- |
 | `surface_temperature` | real | 273 | Surface temperature (in Kelvin) |
 | `mantle_temperature` | real | 1600 | Mantle temperature (in Kelvin) |
-| `has_winkler_foundation` | yes/no | yes | Using Winkler foundation for the bottom boundary? |
+| `has_winkler_foundation` | yes/no | yes | Using Winkler foundation for the bottom boundary? It carries a free z0 normal: an integer code becomes 0, and letters must give the normal as f. |
 | `winkler_delta_rho` | real | 0 | Excess density of the bottom Winkler foundation (in kg/m^3) |
 | `has_elastic_foundation` | yes/no | no | Using elastic foundation for the bottom boundary? |
 | `elastic_foundation_constant` | real | 1e+11 | Elastic constant for elastic foundation. |
-| `has_water_loading` | yes/no | yes | Applying water loading for top boundary that is below sea level? |
+| `has_water_loading` | yes/no | yes | Applying water loading for top boundary that is below sea level? It carries a free z1 normal: an integer code becomes 0, and letters must give the normal as f. |
 | `sea_water_density` | real | 1030 | Density of the loading water (in kg/m^3). Used for the top-boundary water load and for the free-surface stress pin that must match it. |
-| `hbc_x0` | integer | 0 | Type of boundary condition for the left/western side0 indicates no flow boundary condition.1 indicates initial pore pressure is fixed. |
-| `hbc_x1` | integer | 0 | Type of boundary condition for the right/eastern side |
-| `hbc_y0` | integer | 0 | Type of boundary condition for the front/southern side |
-| `hbc_y1` | integer | 0 | Type of boundary condition for the back/northern side |
-| `hbc_z0` | integer | 0 | Type of boundary condition for the bottom side |
-| `hbc_z1` | integer | 0 | Type of boundary condition for the top side |
-| `stress_bc_x0` | integer | 0 | Type of boundary condition for the left/western side. 0: no traction boundary condition, 1: traction in the x direction, 2: traction in the y direction, 3: traction in the z direction. |
-| `stress_bc_x1` | integer | 0 | Type of boundary condition for the right/eastern side |
-| `stress_bc_y0` | integer | 0 | Type of boundary condition for the front/southern side |
-| `stress_bc_y1` | integer | 0 | Type of boundary condition for the back/northern side |
-| `stress_bc_z0` | integer | 0 | Type of boundary condition for the bottom side |
-| `stress_bc_z1` | integer | 0 | Type of boundary condition for the top side |
-| `stress_val_x0` | real | 0 | Magnitude of stress at the left/western side (in Pa). |
-| `stress_val_x1` | real | 0 | Magnitude of stress at the right/eastern side (in Pa). |
-| `stress_val_y0` | real | 0 | Magnitude of stress at the front/southern side (in Pa). |
-| `stress_val_y1` | real | 0 | Magnitude of stress at the back/northern side (in Pa). |
-| `stress_val_z0` | real | 0 | Magnitude of stress at the bottom side (in Pa). |
-| `stress_val_z1` | real | 0 | Magnitude of stress at the top side (in Pa). |
-| `vbc_x0` | integer | 1 | Type of velocity boundary condition for the left/western side. Odd number indicates the normal component of the velocity is fixed. Possible type is 0: all velocity components free; 1: normal component fixed, shear components free; 2: normal component free, shear components fixed at 0; 3: normal component fixed, shear components fixed at 0; 4: normal component free, shear component (not z) fixed, z component fixed at 0, only in 3D; 5: normal component fixed at 0, shear component (not z) fixed, z component fixed at 0, only in 3D; 6: normal component fixed (bc.vbc\_val\_\*), shear component (not z) fixed (bc.vbc\_val\_\*\_l), z component free; 7: normal component fixed, shear component (not z) fixed at 0, z component free, only in 3D; 11: horizontal normal component fixed, z component and horizontal shear component free, only in 3D; 13: horizontal normal component fixed, z component and horizontal shear component fixed at 0, only in 3D; |
-| `vbc_x1` | integer | 1 | Type of boundary condition for the right/eastern side |
-| `vbc_val_x0` | real | -1e-09 | Value of boundary condition for left/western side (if velocity, unit is m/s; if stress, unit is Pa) |
-| `vbc_val_x0_l` | real | 0 | Lateral shear velocity for left/western side (used with bc type 6, unit is m/s) |
-| `vbc_val_division_x0_min` | real | 1 | Ratio of first rate change division from the top to the right boundary width (for option = 8) |
-| `vbc_val_division_x0_max` | real | 1 | Ratio of second rate change division from the top to the right boundary width (for option = 8) |
-| `vbc_val_x0_ratio0` | real | 1 | Ratio of the velocity at the surface of the left boundary width (for option = 1 and 3) |
-| `vbc_val_x0_ratio1` | real | 1 | Ratio of the velocity at the vbc\_val\_division\_x0\_min of the left boundary width (for option = 1 and 3) |
-| `vbc_val_x0_ratio2` | real | 1 | Ratio of the velocity at the vbc\_val\_division\_x1\_max of the left boundary width (for option = 1 and 3) |
-| `vbc_val_x0_ratio3` | real | 1 | Ratio of the velocity at the bottom of the left boundary width (for option = 1 and 3) |
+| `hbc_x0` | integer | 0 | Hydraulic boundary type. 0: no normal flow; 1: hold the initial nodal pressure; 2: prescribed pressure; 3: prescribed Darcy flux. Types 2 and 3 use the face's value and period table. Y faces apply only in 3D. |
+| `hbc_val_x0` | real | 0 | Face value at ratio 1: pressure in Pa for type 2 or outward Darcy flux in m/s for type 3. |
+| `num_hbc_period_x0` | integer | 1 | Number of entries in the face's period table. |
+| `hbc_period_x0_time_in_yr` | list | [0] | Non-decreasing times in years. Repeated times give a step. |
+| `hbc_period_x0_ratio` | list | [1] | Multipliers of the face value, linear between times and held outside them. Pressure uses the end of each substep and flux uses the exact time average. |
+| `hbc_x1` | integer | 0 | Hydraulic boundary type. 0: no normal flow; 1: hold the initial nodal pressure; 2: prescribed pressure; 3: prescribed Darcy flux. Types 2 and 3 use the face's value and period table. Y faces apply only in 3D. |
+| `hbc_val_x1` | real | 0 | Face value at ratio 1: pressure in Pa for type 2 or outward Darcy flux in m/s for type 3. |
+| `num_hbc_period_x1` | integer | 1 | Number of entries in the face's period table. |
+| `hbc_period_x1_time_in_yr` | list | [0] | Non-decreasing times in years. Repeated times give a step. |
+| `hbc_period_x1_ratio` | list | [1] | Multipliers of the face value, linear between times and held outside them. Pressure uses the end of each substep and flux uses the exact time average. |
+| `hbc_y0` | integer | 0 | Hydraulic boundary type. 0: no normal flow; 1: hold the initial nodal pressure; 2: prescribed pressure; 3: prescribed Darcy flux. Types 2 and 3 use the face's value and period table. Y faces apply only in 3D. |
+| `hbc_val_y0` | real | 0 | Face value at ratio 1: pressure in Pa for type 2 or outward Darcy flux in m/s for type 3. |
+| `num_hbc_period_y0` | integer | 1 | Number of entries in the face's period table. |
+| `hbc_period_y0_time_in_yr` | list | [0] | Non-decreasing times in years. Repeated times give a step. |
+| `hbc_period_y0_ratio` | list | [1] | Multipliers of the face value, linear between times and held outside them. Pressure uses the end of each substep and flux uses the exact time average. |
+| `hbc_y1` | integer | 0 | Hydraulic boundary type. 0: no normal flow; 1: hold the initial nodal pressure; 2: prescribed pressure; 3: prescribed Darcy flux. Types 2 and 3 use the face's value and period table. Y faces apply only in 3D. |
+| `hbc_val_y1` | real | 0 | Face value at ratio 1: pressure in Pa for type 2 or outward Darcy flux in m/s for type 3. |
+| `num_hbc_period_y1` | integer | 1 | Number of entries in the face's period table. |
+| `hbc_period_y1_time_in_yr` | list | [0] | Non-decreasing times in years. Repeated times give a step. |
+| `hbc_period_y1_ratio` | list | [1] | Multipliers of the face value, linear between times and held outside them. Pressure uses the end of each substep and flux uses the exact time average. |
+| `hbc_z0` | integer | 0 | Hydraulic boundary type. 0: no normal flow; 1: hold the initial nodal pressure; 2: prescribed pressure; 3: prescribed Darcy flux. Types 2 and 3 use the face's value and period table. Y faces apply only in 3D. |
+| `hbc_val_z0` | real | 0 | Face value at ratio 1: pressure in Pa for type 2 or outward Darcy flux in m/s for type 3. |
+| `num_hbc_period_z0` | integer | 1 | Number of entries in the face's period table. |
+| `hbc_period_z0_time_in_yr` | list | [0] | Non-decreasing times in years. Repeated times give a step. |
+| `hbc_period_z0_ratio` | list | [1] | Multipliers of the face value, linear between times and held outside them. Pressure uses the end of each substep and flux uses the exact time average. |
+| `hbc_z1` | integer | 0 | Hydraulic boundary type. 0: no normal flow; 1: hold the initial nodal pressure; 2: prescribed pressure; 3: prescribed Darcy flux. Types 2 and 3 use the face's value and period table. Y faces apply only in 3D. |
+| `hbc_val_z1` | real | 0 | Face value at ratio 1: pressure in Pa for type 2 or outward Darcy flux in m/s for type 3. |
+| `num_hbc_period_z1` | integer | 1 | Number of entries in the face's period table. |
+| `hbc_period_z1_time_in_yr` | list | [0] | Non-decreasing times in years. Repeated times give a step. |
+| `hbc_period_z1_ratio` | list | [1] | Multipliers of the face value, linear between times and held outside them. Pressure uses the end of each substep and flux uses the exact time average. |
+| `stress_bc_x0` | integer | 0 | Stress boundary condition for the left/western side, with an integer code in bc.vbc\_x0. 0: none; 1, 2 or 3: the normal stress xx, yy or zz given by bc.stress\_val\_x0 (2D: 1 or 3). Codes 1 to 3 load each facet along the selected axis with the stress times that component of the facet's area-weighted outward normal, so an axis along the side loads tilted facets only. Code 4 applies stress along the actual normal of each facet. With letters in bc.vbc\_x0, give a traction as t instead. |
+| `stress_bc_x1` | integer | 0 | Stress boundary condition for the right/eastern side, as for bc.stress\_bc\_x0 |
+| `stress_bc_y0` | integer | 0 | Stress boundary condition for the front/southern side, as for bc.stress\_bc\_x0 |
+| `stress_bc_y1` | integer | 0 | Stress boundary condition for the back/northern side, as for bc.stress\_bc\_x0 |
+| `stress_bc_z0` | integer | 0 | Stress boundary condition for the bottom side, as for bc.stress\_bc\_x0 |
+| `stress_bc_z1` | integer | 0 | Stress boundary condition for the top side, as for bc.stress\_bc\_x0 |
+| `stress_val_x0` | real | 0 | Stress at the left/western side for bc.stress\_bc\_\* (Pa, tension positive). |
+| `stress_val_x1` | real | 0 | Stress at the right/eastern side for bc.stress\_bc\_\* (Pa, tension positive). |
+| `stress_val_y0` | real | 0 | Stress at the front/southern side for bc.stress\_bc\_\* (Pa, tension positive). |
+| `stress_val_y1` | real | 0 | Stress at the back/northern side for bc.stress\_bc\_\* (Pa, tension positive). |
+| `stress_val_z0` | real | 0 | Stress at the bottom side for bc.stress\_bc\_\* (Pa, tension positive). |
+| `stress_val_z1` | real | 0 | Stress at the top side for bc.stress\_bc\_\* (Pa, tension positive). |
+| `vbc_x0` | text | 1 | Velocity boundary condition for the left/western side: an integer code or letters. A code holds these components, with values along the global axes: 0: all components free; 1: normal fixed at bc.vbc\_val\_x0, the others free; 2: normal free, the others fixed at 0; 3: normal fixed at bc.vbc\_val\_x0, the others fixed at 0; 4: 3D: normal free, horizontal shear fixed at bc.vbc\_val\_x0, z fixed at 0; 2D: normal fixed at 0, z fixed at bc.vbc\_val\_x0; 5: 3D only: normal fixed at 0, horizontal shear fixed at bc.vbc\_val\_x0, z fixed at 0; 6: normal fixed at bc.vbc\_val\_x0, horizontal shear fixed at bc.vbc\_val\_x0\_l, z free; 2D: normal fixed at bc.vbc\_val\_x0, z fixed at bc.vbc\_val\_x0\_l; 7: 3D only: normal fixed at bc.vbc\_val\_x0, horizontal shear fixed at 0, z free. Other codes set no component and are refused; 11 and 13 are for the n boundaries. On a side wall, a normal fixed at bc.vbc\_val\_x0 follows the period table and, in 2D, the depth profile; in 2D, code 3 on x0 also tapers it over the bottom shear zone. Or one letter per component of the side's frame (n, t\_h, t\_v): n is the outward normal, t\_h = up x n (+x on the top and bottom) and t\_v = n x t\_h; here (-x, -y, +z), in 2D (-x, +z). 'v' holds the component at its value in bc.vbc\_val\_x0, then a list such as '[1e-9, 0, 0]' (m/s along the frame axis, outward positive); 't' applies a traction of that value (Pa along the frame axis, outward and tension positive, per unit of the facet's actual area: on a facet tilted by a, 1/cos(a) times the vertical load of stress\_bc\_z1 = 3); 'f' leaves it free. A free normal carries the side's support: on a side wall the lithostatic pressure of the rock beyond it, on z0 the Winkler foundation and on z1 water loading. A normal traction is the whole normal traction, without the support. On a side wall, only a held normal value follows the period table and, in 2D, the depth profile; in 2D, a held x0 normal also tapers over the bottom shear zone. With letters, bc.stress\_bc\_\* is refused; give a traction as t. |
+| `vbc_x1` | text | 1 | Type of boundary condition for the right/eastern side, as for bc.vbc\_x0: an integer code or one letter per component of the frame (+x, +y, +z), in 2D (+x, +z) |
+| `vbc_val_x0` | text | -1e-9 | Value of boundary condition for the left/western side: with an integer code, one velocity (m/s) along the global axes; with letters, one value per letter along the frame axes (m/s for v, Pa for t, outward positive). |
+| `vbc_val_x0_l` | real | 0 | Horizontal shear velocity for the left/western side with code 6 (m/s, along the global axis; in 2D, the z velocity); with letters, give it in the side's list instead |
+| `vbc_val_division_x0_min` | real | 1 | Ratio of first rate change division from the top to the right boundary width (2D depth profile of a held normal) |
+| `vbc_val_division_x0_max` | real | 1 | Ratio of second rate change division from the top to the right boundary width (2D depth profile of a held normal) |
+| `vbc_val_x0_ratio0` | real | 1 | Ratio of the velocity at the surface of the left boundary width (2D depth profile of a held normal) |
+| `vbc_val_x0_ratio1` | real | 1 | Ratio of the velocity at the vbc\_val\_division\_x0\_min of the left boundary width (2D depth profile of a held normal) |
+| `vbc_val_x0_ratio2` | real | 1 | Ratio of the velocity at the vbc\_val\_division\_x1\_max of the left boundary width (2D depth profile of a held normal) |
+| `vbc_val_x0_ratio3` | real | 1 | Ratio of the velocity at the bottom of the left boundary width (2D depth profile of a held normal) |
 | `num_vbc_period_x0` | integer | 1 | Number of points in the x0 velocity period table |
 | `num_vbc_period_x1` | integer | 1 | Number of points in the x1 velocity period table |
 | `vbc_period_x0_time_in_yr` | list | [1.e6] | Times of the x0 velocity period table '[t0, t1, ...]' (num\_vbc\_period\_x0 of them, in yr, non-decreasing): the ratio is linear between them and constant outside; repeat a time for a step |
 | `vbc_period_x1_time_in_yr` | list | [1.e6] | Times of the x1 velocity period table (in yr), as for x0 |
 | `vbc_period_x0_ratio` | list | [1.] | Ratio of vbc\_val\_x0 at each time of the x0 period table '[r0, r1, r2, ...]'. It scales the normal velocity only: tangential values (types 4 and 5, vbc\_val\_x0\_l) stay constant |
 | `vbc_period_x1_ratio` | list | [1.] | Ratio of vbc\_val\_x1 at each time of the x1 period table, as for x0 |
-| `vbc_val_x1` | real | 1e-09 | Value of boundary condition for the right/eastern side (if velocity, unit is m/s; if stress, unit is Pa) |
-| `vbc_val_x1_l` | real | 0 | Lateral shear velocity for right/eastern side (used with bc type 6, unit is m/s) |
-| `vbc_val_division_x1_min` | real | 1 | Ratio of first rate change division from the top to the right boundary width (for option = 8) |
-| `vbc_val_division_x1_max` | real | 1 | Ratio of second rate change division from the top to the right boundary width (for option = 8) |
-| `vbc_val_x1_ratio0` | real | 1 | Ratio of the velocity at the surface of the right boundary width (for option = 1 and 3) |
-| `vbc_val_x1_ratio1` | real | 1 | Ratio of the velocity at the vbc\_val\_division\_x0\_min of the right boundary width (for option = 1 and 3) |
-| `vbc_val_x1_ratio2` | real | 1 | Ratio of the velocity at the vbc\_val\_division\_x1\_max of the right boundary width (for option = 1 and 3) |
-| `vbc_val_x1_ratio3` | real | 1 | Ratio of the velocity at the bottom of the right boundary width (for option = 1 and 3) |
-| `vbc_y0` | integer | 0 | Type of boundary condition for the southern side |
-| `vbc_y1` | integer | 0 | Type of boundary condition for the northern side |
-| `vbc_val_y0` | real | 0 | Value of boundary condition for the southern side (if velocity, unit is m/s; if stress, unit is Pa) |
-| `vbc_val_y0_l` | real | 0 | Lateral shear velocity for southern side (used with bc type 6, unit is m/s) |
-| `vbc_val_y1` | real | 0 | Value of boundary condition for the northern side (if velocity, unit is m/s; if stress, unit is Pa) |
-| `vbc_val_y1_l` | real | 0 | Lateral shear velocity for northern side (used with bc type 6, unit is m/s) |
+| `vbc_val_x1` | text | 1e-9 | Value of boundary condition for the right/eastern side: with an integer code, one velocity (m/s) along the global axes; with letters, one value per letter along the frame axes (m/s for v, Pa for t, outward positive). |
+| `vbc_val_x1_l` | real | 0 | Horizontal shear velocity for the right/eastern side with code 6 (m/s, along the global axis; in 2D, the z velocity); with letters, give it in the side's list instead |
+| `vbc_val_division_x1_min` | real | 1 | Ratio of first rate change division from the top to the right boundary width (2D depth profile of a held normal) |
+| `vbc_val_division_x1_max` | real | 1 | Ratio of second rate change division from the top to the right boundary width (2D depth profile of a held normal) |
+| `vbc_val_x1_ratio0` | real | 1 | Ratio of the velocity at the surface of the right boundary width (2D depth profile of a held normal) |
+| `vbc_val_x1_ratio1` | real | 1 | Ratio of the velocity at the vbc\_val\_division\_x0\_min of the right boundary width (2D depth profile of a held normal) |
+| `vbc_val_x1_ratio2` | real | 1 | Ratio of the velocity at the vbc\_val\_division\_x1\_max of the right boundary width (2D depth profile of a held normal) |
+| `vbc_val_x1_ratio3` | real | 1 | Ratio of the velocity at the bottom of the right boundary width (2D depth profile of a held normal) |
+| `vbc_y0` | text | 0 | Type of boundary condition for the southern side, as for bc.vbc\_x0: an integer code or one letter per component of the frame (-y, +x, +z) |
+| `vbc_y1` | text | 0 | Type of boundary condition for the northern side, as for bc.vbc\_x0: an integer code or one letter per component of the frame (+y, -x, +z) |
+| `vbc_val_y0` | text | 0 | Value of boundary condition for the southern side: with an integer code, one velocity (m/s) along the global axes; with letters, one value per letter along the frame axes (m/s for v, Pa for t, outward positive). |
+| `vbc_val_y0_l` | real | 0 | Horizontal shear velocity for the southern side with code 6 (m/s, along the global axis); with letters, give it in the side's list instead |
+| `vbc_val_y1` | text | 0 | Value of boundary condition for the northern side: with an integer code, one velocity (m/s) along the global axes; with letters, one value per letter along the frame axes (m/s for v, Pa for t, outward positive). |
+| `vbc_val_y1_l` | real | 0 | Horizontal shear velocity for the northern side with code 6 (m/s, along the global axis); with letters, give it in the side's list instead |
 | `num_vbc_period_y0` | integer | 1 | Number of points in the y0 velocity period table (3D only) |
 | `num_vbc_period_y1` | integer | 1 | Number of points in the y1 velocity period table (3D only) |
 | `vbc_period_y0_time_in_yr` | list | [1.e6] | Times of the y0 velocity period table (in yr, 3D only), as for x0 |
 | `vbc_period_y1_time_in_yr` | list | [1.e6] | Times of the y1 velocity period table (in yr, 3D only), as for x0 |
 | `vbc_period_y0_ratio` | list | [1.] | Ratio of vbc\_val\_y0 at each time of the y0 period table (3D only), as for x0 |
 | `vbc_period_y1_ratio` | list | [1.] | Ratio of vbc\_val\_y1 at each time of the y1 period table (3D only), as for x0 |
-| `vbc_z0` | integer | 0 | Type of boundary condition for the bottom side |
-| `vbc_z1` | integer | 0 | Type of boundary condition for the top side |
-| `vbc_val_z0` | real | 0 | Value of boundary condition for the bottom side (if velocity, unit is m/s; if stress, unit is Pa) |
-| `vbc_val_z1` | real | 0 | Value of boundary condition for the top side (if velocity, unit is m/s; if stress, unit is Pa) |
-| `vbc_val_z1_loading_period` | real | 1.79769e+308 | Loading period for the velocity on the top side |
-| `vbc_n0` | integer | 1 | Type of boundary condition for slant boundary #0 (only type 1, 3, 11, 13 are supported). |
-| `vbc_val_n0` | real | 0 | Value of boundary condition for slant boundary #0 (if velocity, unit is m/s, outward normal direction is positive; if stress, unit is Pa) |
-| `vbc_n1` | integer | 1 | Type of boundary condition for slant boundary #1 (only type 1, 3, 11, 13 are supported). |
-| `vbc_val_n1` | real | 0 | Value of boundary condition for slant boundary #1 (if velocity, unit is m/s, outward normal direction is positive; if stress, unit is Pa) |
-| `vbc_n2` | integer | 1 | Type of boundary condition for slant boundary #2 (only type 1, 3, 11, 13 are supported). |
-| `vbc_val_n2` | real | 0 | Value of boundary condition for slant boundary #2 (if velocity, unit is m/s, outward normal direction is positive; if stress, unit is Pa) |
-| `vbc_n3` | integer | 1 | Type of boundary condition for slant boundary #3 (only type 1, 3, 11, 13 are supported). |
-| `vbc_val_n3` | real | 0 | Value of boundary condition for slant boundary #3 (if velocity, unit is m/s, outward normal direction is positive; if stress, unit is Pa) |
-| `bottom_shear_zone_thickness` | real | 0 | Thickness of the bottom shear zone for bc\_x0 = 3 and ndims = 2, in m: the x0 wall velocity tapers linearly to 0 from this height above the bottom down to the bottom. 0 disables it. |
+| `vbc_z0` | text | 0 | Type of boundary condition for the bottom side, as for bc.vbc\_x0: an integer code or one letter per component of the frame (-z, +x, -y), in 2D (-z, +x) |
+| `vbc_z1` | text | 0 | Velocity boundary condition for the top side: an integer code or one letter per component of the frame (+z, +x, +y), in 2D (+z, +x). Code 8 is a rigid frictionless platen with one shared vertical velocity. Load it with bc.stress\_bc\_z1. |
+| `vbc_val_z0` | text | 0 | Value of boundary condition for the bottom side: with an integer code, one velocity (m/s) along the global axes; with letters, one value per letter along the frame axes (m/s for v, Pa for t, outward positive). |
+| `vbc_val_z1` | text | 0 | Value of boundary condition for the top side: with an integer code, one velocity (m/s) along the global axes; with letters, one value per letter along the frame axes (m/s for v, Pa for t, outward positive). |
+| `vbc_val_z1_loading_period` | real | 1.79769e+308 | Time (s) after which bc.vbc\_z1 no longer holds the velocity of the top side; a traction t stays. |
+| `vbc_n0` | text | 1 | Type of boundary condition for slant boundary #0: 1, 3, 11 or 13, or letters as for bc.vbc\_x0 in the frame of its normal in the starting mesh, which the run and its checkpoints keep: v on the normal with f or t on the tangents, v on every component with tangential values 0, or f or t on every component. |
+| `vbc_val_n0` | text | 0 | Value of boundary condition for slant boundary #0: with an integer code, one velocity (m/s) along the outward normal; with letters, one value per letter along the frame axes (m/s for v, Pa for t, outward positive) |
+| `vbc_n1` | text | 1 | Type of boundary condition for slant boundary #1: 1, 3, 11 or 13, or letters as for bc.vbc\_x0 in the frame of its normal in the starting mesh, which the run and its checkpoints keep: v on the normal with f or t on the tangents, v on every component with tangential values 0, or f or t on every component. |
+| `vbc_val_n1` | text | 0 | Value of boundary condition for slant boundary #1: with an integer code, one velocity (m/s) along the outward normal; with letters, one value per letter along the frame axes (m/s for v, Pa for t, outward positive) |
+| `vbc_n2` | text | 1 | Type of boundary condition for slant boundary #2: 1, 3, 11 or 13, or letters as for bc.vbc\_x0 in the frame of its normal in the starting mesh, which the run and its checkpoints keep: v on the normal with f or t on the tangents, v on every component with tangential values 0, or f or t on every component. |
+| `vbc_val_n2` | text | 0 | Value of boundary condition for slant boundary #2: with an integer code, one velocity (m/s) along the outward normal; with letters, one value per letter along the frame axes (m/s for v, Pa for t, outward positive) |
+| `vbc_n3` | text | 1 | Type of boundary condition for slant boundary #3: 1, 3, 11 or 13, or letters as for bc.vbc\_x0 in the frame of its normal in the starting mesh, which the run and its checkpoints keep: v on the normal with f or t on the tangents, v on every component with tangential values 0, or f or t on every component. |
+| `vbc_val_n3` | text | 0 | Value of boundary condition for slant boundary #3: with an integer code, one velocity (m/s) along the outward normal; with letters, one value per letter along the frame axes (m/s for v, Pa for t, outward positive) |
+| `bottom_shear_zone_thickness` | real | 0 | Thickness of the bottom shear zone for ndims = 2 and bc.vbc\_x0 = 3 or an x0 normal held by letters, in m: the x0 wall velocity tapers linearly to 0 from this height above the bottom down to the bottom. 0 disables it. |
 
 ## `[ic]`
 
@@ -343,8 +396,14 @@ Initial temperature, stress, weak zones and material layout.
 | `Nodes_filename` | text | Coord.dat | Filename of the mesh coordinates, for temperature\_option=90. The nodes may be ordered differently with the thermal file. The file format is: &lt;x-coord y-coord (if 3D) z-coord&gt;. Can be generated by COMSOL. |
 | `Connectivity_filename` | text | Connectivity.dat | Filename of the mesh connectivity, for temperature\_option = 90 only. The file format is: &lt;#ofnode0 #ofnode1 #ofnode2 #ofnode3 (if 3D)&gt;. Can be generated by COMSOL. |
 | `isostasy_adjustment_time_in_yr` | real | 0 | Time for spinning up isostasy adjustment. |
-| `excess_pore_pressure` | real | 0 | Initial excess\_pore\_pressure except for boundary. |
-| `has_body_force_adjustment` | yes/no | no | Conducting PT loop to get initial stress field from inital guess |
+| `undrained_uniaxial_load` | real | 0 | Compressive uniaxial load in Pa for pore\_pressure\_option=0. Initializes the uniform undrained pressure increment of a laterally confined column using a reference material. Set a top traction to load the solid. |
+| `excess_pore_pressure` | real | 0 | Legacy alias for ic.undrained\_uniaxial\_load. |
+| `pore_pressure_option` | integer | 0 | Initial pressure: 0 hydrostatic plus the undrained response to ic.undrained\_uniaxial\_load, 1 linear over the mesh x extent between prescribed face pressures, 2 uniform. |
+| `pore_pressure_value` | real | 0 | Uniform initial pressure in Pa for pore\_pressure\_option=2. |
+| `porosity_option` | integer | 0 | Porosity initialization: 0 by material type. |
+| `porosity_by_mattype` | list | [0.0] | Initial pore volume fraction, one value for all materials or one per material. |
+| `hydrostatic_head` | real | 0 | Hydrostatic zero-pressure elevation in m for pore\_pressure\_option=0. Pressure is rho\_f\*g\*(hydrostatic\_head - z). |
+| `has_body_force_adjustment` | yes/no | no | With control.has\_PT, solve for an initial stress in equilibrium before the first step. Boundary tractions (stress\_bc\_\* and t) are left out of that solve and apply from the first step. |
 | `initial_stress_option` | integer | 0 | How to initialize stress? 0: lithostatic stress and strain from gravity; zero stress when gravity = 0. 1: prescribe a homogeneous absolute Cauchy stress tensor; requires gravity=0. |
 | `initial_stress` | list | 2D: [0,0,0]<br/>3D: [0,0,0,0,0,0] | Homogeneous absolute Cauchy stress [sxx,szz,sxz] in Pa; compression is negative. Plane strain initializes syy=(sxx+szz)/2. |
 
@@ -387,14 +446,14 @@ Rheology and material properties. List values hold one entry per material.
 | `has_eclogitization` | yes/no | yes | mat.phase\_change\_option 3: enable oceanic crust-&gt;eclogite (Hacker 2003). Default on. Needs mattype\_oceanic\_crust and mattype\_eclogite set, distinct, and not mattype\_mantle, and mattype\_sediment different from mattype\_oceanic\_crust (deposits would turn into eclogite). Like every has\_\* switch, no two active rules may start from one material. |
 | `has_hydrous_mantle_dehydration` | yes/no | no | mat.phase\_change\_option 3: enable hydrous (chlorite) mantle-&gt;mantle dehydration (Grove 2009). Default off. Needs mattype\_hydrous\_mantle. |
 | `has_sediment_metamorphism` | yes/no | no | mat.phase\_change\_option 3: enable the sediment chain sediment-&gt;sedimentary rock-&gt;metasediment-&gt;schist (compaction uses geoflac's unsourced thresholds, the next step Montanez & Crossey 2017, the last Wei 2004). Default off. Needs mattype\_sediment\_rock / mattype\_metasediment / mattype\_schist. |
-| `rho0` | list | [3210] | Density of the materials at 0 Pa and 273 K '[d0, d1, d2, ...]' (in kg/m^3) |
+| `rho0` | list | [3210] | Material density at 0 Pa and 273 K '[d0, d1, d2, ...]' (kg/m^3). With hydraulics enabled this is the solid grain density used in the saturated mixture. |
 | `alpha` | list | [3e-5] | Volumetic thermal expansion of the materials '[d0, d1, d2, ...]' (in 1/Kelvin) |
 | `bulk_modulus` | list | [128.2e9] | Bulk modulus of the materials '[d0, d1, d2, ...]' (in Pa) |
 | `shear_modulus` | list | [80.5e9] | Shear modulus of the materials '[d0, d1, d2, ...]' (in Pa) |
 | `visc_exponent` | list | [3.05] | Exponents of non-linear viscosity of the materials'[d0, d1, d2, ...]' |
 | `visc_coefficient` | list | [1.25e-1] | Pre-exponent coefficient of non-linear viscosity of the materials '[d0, d1, d2, ...]' |
 | `visc_activation_energy` | list | [3.76e5] | Activation energy of non-linear viscosity of the materials '[d0, d1, d2, ...]' (in J/mol) |
-| `visc_activation_volume` | list | [0.e-6] | Activation volume of non-linear viscosity of the materials '[d0, d1, d2, ...]' (in m^3/mol) |
+| `visc_activation_volume` | list | [0.e-6] | Activation volume of non-linear viscosity of the materials '[d0, d1, d2, ...]' (in m^3/mol). The creep law uses E + P\*V, with P the pressure of the element, positive in compression. |
 | `heat_capacity` | list | [1e3] | Heat capacity (isobaric) of the materials '[d0, d1, d2, ...]' (in J/kg/Kelvin) |
 | `therm_cond` | list | [3] | Thermal conductivity of the materials '[d0, d1, d2, ...]' (in W/m/Kelvin) |
 | `radiogenic_heat_prod` | list | [0] | Radiogenic heat production rate of the materials '[d0, d1, d2, ...]' (in W/kg)Only for initial temperature condition |
@@ -406,19 +465,40 @@ Rheology and material properties. List values hold one entry per material.
 | `friction_angle1` | list | [5] | Friction angle of the materials when weakening saturates '[d0, d1, d2, ...]' (in degree) |
 | `dilation_angle0` | list | [0] | Dilation angle of the materials when weakening starts '[d0, d1, d2, ...]' (in degree) |
 | `dilation_angle1` | list | [0] | Dilation angle of the materials when weakening saturates '[d0, d1, d2, ...]' (in degree) |
-| `porosity` | list | [0.0] | Porosity of the materials '[d0, d1, d2, ...]' (no unit) |
-| `hydraulic_perm` | list | [1e-14] | Intrinsic permeability of the materials '[d0, d1, d2, ...]' (m^2) |
-| `fluid_rho0` | list | [1000] | Density of the fluids at 0 Pa and 273 K '[d0, d1, d2, ...]' (in kg/m^3) |
+| `porosity` | list | [0.0] | Legacy alias for ic.porosity\_by\_mattype. |
+| `hydraulic_perm` | list | [1e-14] | Isotropic intrinsic permeability '[d0, d1, d2, ...]' (m^2). Mixed elements use the harmonic mean over their markers. |
+| `fluid_rho0` | list | [1000] | Reference fluid density for Darcy gravity and saturated mixture weight '[d0, d1, d2, ...]' (kg/m^3) |
 | `fluid_alpha` | list | [2.07e-4] | Thermal expansivity of the fluids at 0 Pa and 293 K '[d0, d1, d2, ...]' (in K^-1) |
 | `fluid_bulk_modulus` | list | [2.17e9] | Bulk modulus of the fluids at 0 Pa and 293 K '[d0, d1, d2, ...]' (in Pa) |
-| `fluid_visc` | list | [1.002e-3] | Dynamic viscosity of the fluids at 0 Pa and 293 K '[d0, d1, d2, ...]' (in Pa) |
-| `biot_coeff` | list | [1.0] | Biot-Willis coefficient (HM coupling coeff) '[d0, d1, d2, ...]' (no unit) |
-| `bulk_modulus_s` | list | [37e9] | Bulk modulus of the solid grains or minerals '[d0, d1, d2, ...]' (Pa) |
+| `fluid_visc` | list | [1.002e-3] | Dynamic viscosity of the fluids at 0 Pa and 293 K '[d0, d1, d2, ...]' (in Pa s). |
+| `biot_coeff` | list | [1.0] | Biot-Willis coefficient '[d0, d1, ...]'. Optional alternative to specifying bulk\_modulus\_s. |
+| `failure_pressure_coeff` | list | [1.0] | Pore-pressure coefficient for the yield law '[d0, d1, ...]' (no unit). One gives Terzaghi effective stress. |
+| `bulk_modulus_s` | text | – | Bulk modulus of the solid grains '[d0, d1, ...]' (Pa). Omit both this and biot\_coeff for incompressible grains. |
 | `direct_a` | list | [0.020] | rate-and-state friction parameter a '[d0, d1, d2, ...]' (-) |
 | `evolution_b` | list | [0.025] | rate-and-state friction parameter b '[d0, d1, d2, ...]' (-) |
 | `characteristic_velocity` | list | [1e-6] | rate-and-state friction parameter V0 '[d0, d1, d2, ...]' (-) |
 | `characteristic_distance` | list | [4e-3] | rate-and-state friction parameter Dc '[d0, d1, d2, ...]' (-) |
 | `state_var_model` | integer | 0 | State variable evolution model for rate-and-state friction. 0: steady-state friction (no state evolution), 1: aging law, 2: slip law. |
+
+## `[slip_source]`
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `slip_option` | integer | 0 | Prescribed fault slip, applied as an eigenstrain in a band of elements around the fault. 0: none. 1: one rectangular patch (a segment in 2D) set by the slip\_source.patch\_\* parameters. 2: one patch from an earthquake: slip\_source.magnitude, slip\_source.hypocenter and the mechanism slip\_source.patch\_strike/dip/rake; slip\_source.scaling\_relation\_option sizes it, and the slip gives the moment with the band's shear modulus. 3: the patches listed in slip\_source.subfault\_filename (utils/slip\_source.py writes one from a finite-fault model). Coordinates: x east, y north, z up. In 2D only in-plane dip slip can be prescribed. |
+| `slip_start_time_in_yr` | real | 0 | Time when the slip starts (in years, &gt;= 0). |
+| `slip_duration_in_yr` | real | 0 | Duration of the linear ramp of the slip (in years). 0: all of it in the first step after the start. |
+| `band_halfwidth` | real | 1 | Half-width of the band of elements that carries the slip, as multiples of mesh.resolution. The elements whose centroids lie this close to the patch plane are selected, and the eigenstrain is scaled by their total volume, so the moment does not depend on the mesh. |
+| `patch_center` | list | [] | Center of the patch '[x, y, z]' (2D: '[x, z]'), in meters; z is negative below the surface. |
+| `patch_strike` | real | 0 | Strike of the patch (in degrees, clockwise from north, the +y direction). In 2D, 0 dips toward +x and 180 toward -x. |
+| `patch_dip` | real | 90 | Dip of the patch (in degrees from the horizontal, in (0, 90]). |
+| `patch_rake` | real | 0 | Rake of the slip (in degrees, Aki and Richards: 0 left-lateral, 90 thrust, -90 normal). In 2D it must be 90 or -90. |
+| `patch_length` | real | 0 | Length of the patch along strike (in meters). 3D only. |
+| `patch_width` | real | 0 | Width of the patch down dip (in meters). |
+| `patch_slip` | real | 0 | Slip of the hanging wall relative to the footwall (in meters). |
+| `magnitude` | real | 0 | Moment magnitude Mw of the earthquake (slip\_option 2). |
+| `hypocenter` | list | [] | Hypocenter '[x, y, z]' (2D: '[x, z]'), in meters (slip\_option 2). The patch is centered on it, or moved down dip until its top edge is at z = 0 if it would reach above. |
+| `scaling_relation_option` | integer | 1 | Size of the patch of slip\_option 2 from the magnitude. 1: Wells and Coppersmith (1994, table 2A): subsurface rupture length and down-dip width for strike-slip, reverse or normal faulting, by the rake. |
+| `subfault_filename` | text |  | Table of patches (slip\_option 3): one per line, 'x y z strike dip rake slip length width' in meters and degrees, (x, y, z) the patch center in the model; '#' starts a comment. In 2D y and length are ignored. |
 
 ## `[debug]`
 

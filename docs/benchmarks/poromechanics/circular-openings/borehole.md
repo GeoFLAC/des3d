@@ -13,9 +13,9 @@ Fluid at pressure $p_w$ enters a borehole wall: it loads the wall and diffuses i
 | | |
 | --- | --- |
 | Dimension | 2D |
-| Build | `make ndims=2` from the poromechanics source (not yet merged; [DynEarthSol #134](https://github.com/GeoFLAC/DynEarthSol/pull/134)) |
+| Build | `make ndims=2` from [DynEarthSol master](https://github.com/GeoFLAC/DynEarthSol) |
 | Inputs | [borehole.zip](/downloads/poromechanics/borehole.zip) |
-| Reproduce with | DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) |
+| Figure source | DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) |
 
 :::
 
@@ -47,19 +47,19 @@ dynearthsol2d input.cfg
 | `mesh.meshing_option` | `90` | 90: mesh the polygon read from poly_filename |
 | `mesh.poly_filename` | `annulus.poly` | annulus.poly: quarter annulus a = 1 m to R = 20 m with a refined ring to 5a; flags: vertical cut x0, borehole wall x1, horizontal cut z0, outer arc z1 |
 | `mesh.resolution` | `0.05` | 0.05 m element size near the wall, the finest mesh of the study |
-| `bc.hbc_x1` | `2` | type 2: pore pressure prescribed on the borehole wall from hbc_pressure |
-| `bc.hbc_pressure` | `[0,1000000.0,0,0,0,0]` | the x1 (wall) entry is the fluid pressure p_w = 1 MPa |
+| `bc.hbc_x1` | `2` | type 2: pore pressure prescribed on the borehole wall from `bc.hbc_val_x1` |
+| `bc.hbc_val_x1` | `1000000.0` | wall pressure p_w = 1 MPa at ratio 1 |
 | `bc.stress_bc_x1` | `4` | type 4: normal stress on the curved wall |
 | `bc.stress_val_x1` | `-1000000.0` | −p_w: the wall fluid pushes on the rock (tension positive) |
-| `bc.num_hbc_schedule` | `2` | two schedule points for the wall pressure |
-| `bc.hbc_schedule_time_in_yr` | `[0, 3.168876453507857e-11] yr = [0, 0.001] s` | 0 and 1 ms: the wall pressure ramps on almost instantly |
-| `bc.hbc_schedule_ratio` | `[0, 1]` | 0 to 1, then held at p_w |
+| `bc.num_hbc_period_x1` | `2` | two schedule points for the wall pressure |
+| `bc.hbc_period_x1_time_in_yr` | `[0, 3.168876453507857e-11] yr = [0, 0.001] s` | 0 and 1 ms: the wall pressure ramps on almost instantly |
+| `bc.hbc_period_x1_ratio` | `[0, 1]` | 0 to 1, then held at p_w |
 | `mat.hydraulic_perm` | `[1e-12]` | k = 1e-12 m²; with water viscosity 1e-3 Pa s the mobility k/μ is 1e-9 m²/(Pa s) |
 | `mat.fluid_bulk_modulus` | `[200000000.0]` | K_f = 200 MPa; with porosity 0.2 the storage 1/M = φ/K_f is 1e-9 /Pa |
 | `mat.bulk_modulus` | `[200000000.0]` | K = 200 MPa (shear modulus 100 MPa); together they give diffusivity c = 0.25 m²/s |
 | `sim.output_step_interval` | `36` | 36 steps: frames at 9, 18, 27 and 36 s, the four compared times |
 
-[input.cfg](/downloads/poromechanics/borehole/input.cfg) holds all 57 settings that differ from DES’s defaults; `dynearthsol2d -h` lists every option with its default.
+[input.cfg](/downloads/poromechanics/borehole/input.cfg) holds all 54 settings that differ from DES’s defaults; `dynearthsol2d -h` lists every option with its default.
 
 ## Output
 

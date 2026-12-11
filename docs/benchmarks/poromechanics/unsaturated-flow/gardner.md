@@ -13,9 +13,9 @@ Water infiltrates a partly saturated column from the top while the base stays at
 | | |
 | --- | --- |
 | Dimension | 3D |
-| Build | `make ndims=3` from the poromechanics source (not yet merged; [DynEarthSol #134](https://github.com/GeoFLAC/DynEarthSol/pull/134)) |
+| Build | `make ndims=3` from the partly saturated flow source (under review; [DynEarthSol #182](https://github.com/GeoFLAC/DynEarthSol/pull/182)) |
 | Inputs | [gardner.zip](/downloads/poromechanics/gardner.zip) |
-| Reproduce with | DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) |
+| Figure source | DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) |
 
 :::
 
@@ -46,18 +46,19 @@ dynearthsol3d input.cfg
 | `control.has_PT` | `true` | PT solver: mechanical equilibrium is reached by iteration within each step |
 | `control.gravity` | `9.81` | gravity drives the downward flow and sets the hydrostatic start |
 | `control.fixed_dt` | `30.0` | fixed 30 s steps |
+| `control.PT_max_iter` | `100000` | the first step needs more than the default 5000 PT iterations: the initial stress is lithostatic for saturated soil, and the drier soil above the water table weighs less |
 | `sim.max_time_in_yr` | `0.0002281591046525657 yr = 7200 s` | 7200 s (2 h) of infiltration |
 | `sim.output_time_interval_in_yr` | `5.703977616314142e-05 yr = 1800 s` | a frame every 1800 s (30 min) |
-| `bc.hbc_z0` | `2` | type 2: the base is held at the pressure in bc.hbc_pressure, here 0, the water table |
-| `bc.hbc_z1` | `3` | type 3: the top has the prescribed flux in bc.hbc_flux |
-| `bc.hbc_flux` | `[0,0,0,0,0,-2.5e-06]` | outward Darcy flux per face; the top value −2.5e-6 m/s is an inflow of 0.9 K_s, starting at t = 0 |
-| `ic.water_table_z` | `-1.0` | starts hydrostatic with the water table at the base (z = −1 m) |
-| `mat.retention_model` | `[3]` | 3: Gardner exponential law, S_e = k_r = exp(α_p p) |
-| `mat.retention_alpha` | `[0.0010193679918450561]` | α_p = 1.019e-3 1/Pa, i.e. 0.1 per cm of head |
+| `bc.hbc_z0` | `2` | type 2: the base is held at the pressure bc.hbc_val_z0, here 0, the water table |
+| `bc.hbc_z1` | `3` | type 3: the top has the prescribed flux bc.hbc_val_z1 |
+| `bc.hbc_val_z1` | `-2.5e-06` | outward Darcy flux on the top; −2.5e-6 m/s is an inflow of 0.9 K_s, starting at t = 0 |
+| `ic.hydrostatic_head` | `-1.0` | starts hydrostatic with the water table at the base (z = −1 m) |
+| `mat.pore_saturation_option` | `[3]` | 3: Gardner exponential law, S_e = k_r = exp(α_p p) |
+| `mat.pore_saturation_alpha` | `[0.0010193679918450561]` | α_p = 1.019e-3 1/Pa, i.e. 0.1 per cm of head |
 | `mat.porosity` | `[0.4]` | 0.4; with zero residual saturation the water content can change by Δθ = 0.4 |
 | `mat.hydraulic_perm` | `[2.8372409106354064e-13]` | gives saturated conductivity K_s = 2.78e-6 m/s (1 cm/h) |
 
-[input.cfg](/downloads/poromechanics/gardner/input.cfg) holds all 51 settings that differ from DES’s defaults; `dynearthsol3d -h` lists every option with its default.
+[input.cfg](/downloads/poromechanics/gardner/input.cfg) holds all 50 settings that differ from DES’s defaults; `dynearthsol3d -h` lists every option with its default.
 
 ## Output
 

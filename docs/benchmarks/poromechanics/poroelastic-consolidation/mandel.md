@@ -13,9 +13,9 @@ Rigid frictionless plates squeeze a drained poroelastic strip. The edges drain f
 | | |
 | --- | --- |
 | Dimension | 2D |
-| Build | `make ndims=2` from the poromechanics source (not yet merged; [DynEarthSol #134](https://github.com/GeoFLAC/DynEarthSol/pull/134)) |
+| Build | `make ndims=2` from [DynEarthSol master](https://github.com/GeoFLAC/DynEarthSol) |
 | Inputs | [mandel.zip](/downloads/poromechanics/mandel.zip) |
-| Reproduce with | DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) |
+| Figure source | DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) |
 
 :::
 
@@ -53,11 +53,11 @@ dynearthsol2d input.cfg
 | `bc.vbc_z1` | `8` | type 8: rigid frictionless platen; all top nodes share one vertical velocity and slide freely sideways |
 | `bc.stress_bc_z1` | `3` | type 3: the platen is pushed by a vertical traction |
 | `bc.stress_val_z1` | `-100000.0` | the plate pressure; negative is compression (100 kPa, total force F = Pa) |
-| `bc.hbc_x1` | `2` | type 2: the side x = a is drained, pore pressure held at its hbc_pressure entry (0 Pa); the other sides stay sealed |
+| `bc.hbc_x1` | `2` | type 2: the side x = a is drained, pore pressure held at `bc.hbc_val_x1` (0 Pa); the other sides stay sealed |
 | `mat.bulk_modulus` | `[10000000.0]` | drained bulk modulus K (with G it sets the Poisson ratio and p0) |
 | `mat.hydraulic_perm` | `[1.03e-12]` | intrinsic permeability; with storage and stiffness it sets the consolidation coefficient c |
 
-[input.cfg](/downloads/poromechanics/mandel/input.cfg) holds all 46 settings that differ from DES’s defaults; `dynearthsol2d -h` lists every option with its default.
+[input.cfg](/downloads/poromechanics/mandel/input.cfg) holds all 47 settings that differ from DES’s defaults; `dynearthsol2d -h` lists every option with its default.
 
 ## Output
 
@@ -119,7 +119,7 @@ $$
 \nu=\frac{3K-2G}{2(3K+G)},\quad\nu_u=\frac{3K_u-2G}{2(3K_u+G)}
 $$
 
-Here $a$ and $b$ are the half width and half height, $\nu$ and $\nu_u$ the drained and undrained Poisson ratios, $G$ the shear modulus, $\kappa$ the intrinsic permeability and $\mu$ the viscosity. The undrained pressure is $p_0=FB(1+\nu_u)/(3a)$. The runs use $a=b=1$ m, $F=Pa$ with $P=10^5$ Pa, $K=G=10^7$ Pa, $\phi=0.3$, $\alpha=1$, $K_f=2.17$ GPa, $K_s=37$ GPa and $\kappa=1.03\times10^{-12}\ \mathrm{m^2}$, so $c=0.0239\ \mathrm{m^2/s}$ and $a^2/c=41.8$ s.
+Here $a$ and $b$ are the half width and half height, $\nu$ and $\nu_u$ the drained and undrained Poisson ratios, $G$ the shear modulus, $\kappa$ the intrinsic permeability and $\mu$ the viscosity. The undrained pressure is $p_0=FB(1+\nu_u)/(3a)$. The archived runs use $a=b=1$ m, $F=Pa$ with $P=10^5$ Pa, $K=G=10^7$ Pa, $\phi=0.3$, $\alpha=1$, $K_f=2.17$ GPa, $K_s=37$ GPa and $\kappa=1.03\times10^{-12}\ \mathrm{m^2}$, so $c=0.0239\ \mathrm{m^2/s}$ and $a^2/c=41.8$ s. The download derives $\alpha=1-K/K_s$ from these moduli.
 
 ### Derivation
 

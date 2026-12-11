@@ -13,9 +13,9 @@ A drained poroelastic sphere is suddenly loaded on its surface. The shell drains
 | | |
 | --- | --- |
 | Dimension | 3D |
-| Build | `make ndims=3` from the poromechanics source (not yet merged; [DynEarthSol #134](https://github.com/GeoFLAC/DynEarthSol/pull/134)) |
+| Build | `make ndims=3` from [DynEarthSol master](https://github.com/GeoFLAC/DynEarthSol) |
 | Inputs | [cryer.zip](/downloads/poromechanics/cryer.zip) |
-| Reproduce with | DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) |
+| Figure source | DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) |
 
 :::
 
@@ -52,12 +52,12 @@ dynearthsol3d input.cfg
 | `sim.max_steps` | `800` | 800 steps; this, not max_time_in_yr, ends the run |
 | `bc.vbc_y0` | `1` | fixes normal motion on the symmetry plane y = 0 (x = 0 is fixed by the default vbc_x0) |
 | `bc.vbc_z0` | `1` | fixes normal motion on the symmetry plane z = 0, which carries the z0 flag in octant.poly |
-| `bc.hbc_z1` | `2` | type 2: the curved surface is drained, pore pressure held at its hbc_pressure entry (0 Pa); the symmetry planes stay sealed |
+| `bc.hbc_z1` | `2` | type 2: the curved surface is drained, pore pressure held at `bc.hbc_val_z1` (0 Pa); the symmetry planes stay sealed |
 | `bc.stress_bc_z1` | `4` | type 4: a normal stress on facets of any orientation, here the curved sphere surface |
 | `bc.stress_val_z1` | `-100000.0` | the surface pressure; negative is compression (100 kPa) |
 | `mat.hydraulic_perm` | `[1.03e-12]` | intrinsic permeability; with storage and stiffness it sets the consolidation coefficient c |
 
-[input.cfg](/downloads/poromechanics/cryer/input.cfg) holds all 41 settings that differ from DES’s defaults; `dynearthsol3d -h` lists every option with its default.
+[input.cfg](/downloads/poromechanics/cryer/input.cfg) holds all 42 settings that differ from DES’s defaults; `dynearthsol3d -h` lists every option with its default.
 
 ## Output
 
@@ -110,7 +110,7 @@ $$
 G(\xi)=3(1-\xi\cot\xi)/\xi^2,\quad w_n=-\frac{2(1+\beta)}{\beta\xi_nG^{\prime}(\xi_n)}
 $$
 
-Here $K$, $G$ are drained moduli, $\alpha$ the Biot coefficient, $1/M=\phi/K_f+(\alpha-\phi)/K_s$, $\kappa$ the intrinsic permeability and $\mu$ the viscosity. The runs use $R=1$ m, $P=10^5$ Pa and the material of the Mandel page, so $c=0.0239\ \mathrm{m^2/s}$, $R^2/c=41.8$ s and $\beta=1.33$.
+Here $K$, $G$ are drained moduli, $\alpha$ the Biot coefficient, $1/M=\phi/K_f+(\alpha-\phi)/K_s$, $\kappa$ the intrinsic permeability and $\mu$ the viscosity. The archived runs use $R=1$ m, $P=10^5$ Pa and the material of the Mandel page, so $c=0.0239\ \mathrm{m^2/s}$, $R^2/c=41.8$ s and $\beta=1.33$. The download derives $\alpha=1-K/K_s$ from the same moduli.
 
 ### Derivation
 

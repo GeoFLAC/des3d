@@ -13,9 +13,9 @@ Water enters a laterally confined elastic column through its base and leaves thr
 | | |
 | --- | --- |
 | Dimension | 2D |
-| Build | `make ndims=2` from the poromechanics source (not yet merged; [DynEarthSol #134](https://github.com/GeoFLAC/DynEarthSol/pull/134)) |
+| Build | `make ndims=2` from [DynEarthSol master](https://github.com/GeoFLAC/DynEarthSol) |
 | Inputs | [content.zip](/downloads/poromechanics/content.zip) |
-| Reproduce with | DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) |
+| Figure source | DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) |
 
 :::
 
@@ -34,7 +34,7 @@ Water enters a laterally confined elastic column through its base and leaves thr
 Every file this example needs is in [content.zip](/downloads/poromechanics/content.zip). Run from that folder:
 
 ```bash
-# Runs the 2D column on a 0.05 m mesh for 800 steps of 0.005 s (4 s) and writes column.save.* and column.chkpt.* at every step, with column.info listing the frames.
+# Runs the 2D column on a 0.05 m mesh for 800 steps of 0.005 s (4 s) and writes column.save.* frames, each with its checkpoint, at every step, with column.info listing the frames.
 dynearthsol2d input.cfg
 ```
 
@@ -46,18 +46,21 @@ dynearthsol2d input.cfg
 | `control.has_PT` | `true` | solves the mechanics to equilibrium at every step with the pseudo-transient (PT) iteration |
 | `control.fixed_dt` | `0.005` | physical time step; with max_steps it sets the 4 s simulated |
 | `control.gravity` | `0` | no gravity: all pressure comes from the water pumped in at the base |
-| `bc.hbc_z0` | `3` | type 3: the base is a prescribed-flux boundary, taking its value from hbc_flux |
-| `bc.hbc_flux` | `[0,0,0,0,-1e-06,0]` | the bottom (z0) entry is an outward flux; its negative value pumps water in through the base |
-| `bc.hbc_z1` | `2` | type 2: the top is drained, pore pressure held at its hbc_pressure entry (0 Pa) |
+| `bc.hbc_z0` | `3` | type 3: the base is a prescribed-flux boundary, taking its value from `bc.hbc_val_z0` |
+| `bc.hbc_val_z0` | `-1e-06` | the negative outward flux supplies water through the base |
+| `bc.hbc_z1` | `2` | type 2: the top is drained, pore pressure held at `bc.hbc_val_z1` (0 Pa) |
 | `bc.stress_bc_z1` | `3` | type 3: vertical traction on the top; with stress_val_z1 = 0 the top is traction-free and can rise as the column swells |
 | `sim.output_step_interval` | `1` | saves every step, so stored and drained water can be summed step by step |
 | `mat.porosity` | `[0.25]` | pore fraction; with the fluid and grain moduli it sets the pressure storage S |
 | `mat.biot_coeff` | `[0.8]` | Biot coefficient alpha: how strongly pore pressure and volume strain are coupled |
-| `mat.bulk_modulus_s` | `[1000000000.0]` | grain (solid) bulk modulus K_s, part of the storage S |
+
+The download derives $K_s=100$ MPa from its drained modulus and Biot
+coefficient. The archived figure run used the material listed in the
+theory section.
 | `mat.fluid_bulk_modulus` | `[100000000.0]` | water bulk modulus K_f, part of the storage S |
 | `mat.hydraulic_perm` | `[1e-11]` | intrinsic permeability k; with the viscosity it sets the mobility k/mu and the 100 Pa steady base pressure |
 
-[input.cfg](/downloads/poromechanics/content/input.cfg) holds all 58 settings that differ from DES’s defaults; `dynearthsol2d -h` lists every option with its default.
+[input.cfg](/downloads/poromechanics/content/input.cfg) holds all 56 settings that differ from DES’s defaults; `dynearthsol2d -h` lists every option with its default.
 
 ## Output
 

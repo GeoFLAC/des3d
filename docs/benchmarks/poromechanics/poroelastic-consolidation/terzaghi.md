@@ -13,9 +13,9 @@ A sudden load compresses a saturated column. Water drains through the top, the p
 | | |
 | --- | --- |
 | Dimension | 2D |
-| Build | `make ndims=2` from the poromechanics source (not yet merged; [DynEarthSol #134](https://github.com/GeoFLAC/DynEarthSol/pull/134)) |
+| Build | `make ndims=2` from [DynEarthSol master](https://github.com/GeoFLAC/DynEarthSol) |
 | Inputs | [terzaghi.zip](/downloads/poromechanics/terzaghi.zip) |
-| Reproduce with | DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) |
+| Figure source | DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) |
 
 :::
 
@@ -57,7 +57,7 @@ dynearthsol2d input.cfg
 | `mat.shear_modulus` | `[1e7]` | shear modulus G; with K it sets the constrained modulus K + 4G/3 |
 | `mat.hydraulic_perm` | `[1.03e-12]` | intrinsic permeability; with viscosity and storage it sets the consolidation coefficient c_v |
 
-[input.cfg](/downloads/poromechanics/terzaghi/input.cfg) holds all 39 settings that differ from DES’s defaults; `dynearthsol2d -h` lists every option with its default.
+[input.cfg](/downloads/poromechanics/terzaghi/input.cfg) holds all 40 settings that differ from DES’s defaults; `dynearthsol2d -h` lists every option with its default.
 
 ## Output
 

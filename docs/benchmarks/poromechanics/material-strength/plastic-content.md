@@ -13,9 +13,9 @@ A sealed porous column is compressed through Mohr–Coulomb yield. Total volume 
 | | |
 | --- | --- |
 | Dimension | 2D |
-| Build | `make ndims=2` from the poromechanics source (not yet merged; [DynEarthSol #134](https://github.com/GeoFLAC/DynEarthSol/pull/134)) |
+| Build | `make ndims=2` from [DynEarthSol master](https://github.com/GeoFLAC/DynEarthSol) |
 | Inputs | [plastic-content.zip](/downloads/poromechanics/plastic-content.zip) |
-| Reproduce with | DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) |
+| Figure source | DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) |
 
 :::
 
@@ -34,7 +34,7 @@ A sealed porous column is compressed through Mohr–Coulomb yield. Total volume 
 Every file this example needs is in [plastic-content.zip](/downloads/poromechanics/plastic-content.zip). Run from that folder:
 
 ```bash
-# Compresses the 2D column for 100 steps of 0.01 s (1 s) and writes column.save.* and column.chkpt.* at every step, with column.info listing the frames.
+# Compresses the 2D column for 100 steps of 0.01 s (1 s) and writes column.save.* frames, each with its checkpoint, at every step, with column.info listing the frames.
 dynearthsol2d input.cfg
 ```
 
@@ -50,14 +50,14 @@ dynearthsol2d input.cfg
 | `mat.hydraulic_perm` | `[0]` | zero permeability, and every hbc is 0 (no flow): the column is sealed |
 | `mat.fluid_bulk_modulus` | `[1000000.0]` | K_f = 1 MPa, a soft fluid, so the pressure stays small (4 kPa at 1 s) |
 | `mat.porosity` | `[0.25]` | φ = 0.25; with K_f it gives the storage φ/K_f |
-| `mat.bulk_modulus_s` | `[1e+20]` | grain modulus 1e20 Pa: incompressible grains, Biot coefficient 1 |
+| `mat.biot_coeff` | `[1]` | Incompressible grains with the grain modulus omitted |
 | `mat.bulk_modulus` | `[20000000.0]` | K = 20 MPa |
 | `mat.shear_modulus` | `[10000000.0]` | G = 10 MPa |
 | `control.has_PT` | `true` | PT solves the mechanics to equilibrium every step; the pressure increment it carries to the next step is counted separately |
 | `control.fixed_dt` | `0.01` | 0.01 s step; 100 steps to 1 s |
 | `mat.is_plane_strain` | `true` | 2D plane strain, including the out-of-plane plastic strain |
 
-[input.cfg](/downloads/poromechanics/plastic-content/input.cfg) holds all 62 settings that differ from DES’s defaults; `dynearthsol2d -h` lists every option with its default.
+[input.cfg](/downloads/poromechanics/plastic-content/input.cfg) holds all 60 settings that differ from DES’s defaults; `dynearthsol2d -h` lists every option with its default.
 
 ## Output
 
@@ -77,7 +77,7 @@ See [Running the examples](../running.md) for output files, the Python reader an
 
 (a) Mean pore pressure of the sealed column against time, through yield: line, the undrained reference set by the imposed volume loss; symbols, DES. (b) Volume balance: line, the imposed pore-volume loss; symbols, DES water stored by pressure plus the pressure increment still pending in the PT step.
 
-This checks that plastic yielding neither creates nor destroys pore water: the fluid source uses the accepted volume change, not an elastic estimate. Forty-eight cases cover 2D and 3D, negative, zero and positive dilation, hydraulic substeps, open drainage, Gardner suction, EP-RSF with evolving pressure and thermal expansion. Remeshing, porosity change from plastic strain and the general energy balance are not covered.
+The figure checks the fluid budget through plastic yielding using the accepted volume change. The recorded study also covers negative, zero and positive dilation, hydraulic substeps, open drainage, Gardner suction, EP-RSF with evolving pressure and thermal expansion. The saturated regression checks the same pressure recurrence and fluid budget for Maxwell and viscous materials in 2D and 3D.
 
 [History CSV](/downloads/poromechanics/plastic-content/history.csv) · `Control tables`
 

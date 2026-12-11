@@ -13,9 +13,9 @@ A constant inflow from the top produces a steady suction profile above a water t
 | | |
 | --- | --- |
 | Dimension | 2D |
-| Build | `make ndims=2` from the poromechanics source (not yet merged; [DynEarthSol #134](https://github.com/GeoFLAC/DynEarthSol/pull/134)) |
+| Build | `make ndims=2` from the partly saturated flow source (under review; [DynEarthSol #182](https://github.com/GeoFLAC/DynEarthSol/pull/182)) |
 | Inputs | [vg.zip](/downloads/poromechanics/vg.zip) |
-| Reproduce with | DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) |
+| Figure source | DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) |
 
 :::
 
@@ -47,17 +47,17 @@ dynearthsol2d input.cfg
 | `control.gravity` | `9.81` | gravity drives the downward flow and sets the hydrostatic start |
 | `sim.max_time_in_yr` | `0.06337752907015713 yr = 2e+06 s` | about 2e6 s in fixed 300 s steps, long enough for the column to reach steady state |
 | `sim.output_time_interval_in_yr` | `0.031688764535078566 yr = 1e+06 s` | a frame halfway and one at the end |
-| `bc.hbc_z0` | `2` | type 2: the base is held at the pressure in bc.hbc_pressure, here 0, the water table |
-| `bc.hbc_z1` | `3` | type 3: the top has the prescribed flux in bc.hbc_flux |
-| `bc.hbc_flux` | `[0,0,0,0,0,-1.388888888888889e-06]` | outward Darcy flux per face; the top value −1.389e-6 m/s is an inflow of half the saturated conductivity |
-| `ic.water_table_z` | `-1.0` | starts hydrostatic with the water table at the base (z = −1 m) |
-| `mat.retention_model` | `[1]` | 1: van Genuchten retention with Mualem relative permeability (n is retention_n, default 2) |
-| `mat.retention_alpha` | `[5e-4]` | pressure-based retention parameter α_p = 5e-4 1/Pa |
-| `mat.residual_saturation` | `[0.1]` | residual saturation S_r = 0.1 |
+| `bc.hbc_z0` | `2` | type 2: the base is held at the pressure bc.hbc_val_z0, here 0, the water table |
+| `bc.hbc_z1` | `3` | type 3: the top has the prescribed flux bc.hbc_val_z1 |
+| `bc.hbc_val_z1` | `-1.388888888888889e-06` | outward Darcy flux on the top; −1.389e-6 m/s is an inflow of half the saturated conductivity |
+| `ic.hydrostatic_head` | `-1.0` | starts hydrostatic with the water table at the base (z = −1 m) |
+| `mat.pore_saturation_option` | `[1]` | 1: van Genuchten law with Mualem relative permeability (n is pore_saturation_n, here 2) |
+| `mat.pore_saturation_alpha` | `[5e-4]` | pressure-based parameter α_p = 5e-4 1/Pa |
+| `mat.pore_saturation_residual` | `[0.1]` | residual saturation S_r = 0.1 |
 | `mat.fluid_bulk_modulus` | `[40000.0]` | deliberately small (4e4 Pa) to allow a larger stable flow step; storage does not affect the steady profile |
 | `mat.hydraulic_perm` | `[2.8372409106354064e-13]` | gives saturated conductivity K_s = 2.78e-6 m/s (1 cm/h) |
 
-[input.cfg](/downloads/poromechanics/vg/input.cfg) holds all 53 settings that differ from DES’s defaults; `dynearthsol2d -h` lists every option with its default.
+[input.cfg](/downloads/poromechanics/vg/input.cfg) holds all 52 settings that differ from DES’s defaults; `dynearthsol2d -h` lists every option with its default.
 
 ## Output
 

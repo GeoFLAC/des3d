@@ -13,9 +13,9 @@ A reservoir stands at the crest of the embankment and the slope is saturated. Wh
 | | |
 | --- | --- |
 | Dimension | 2D |
-| Build | `make ndims=2` from the poromechanics source (not yet merged; [DynEarthSol #134](https://github.com/GeoFLAC/DynEarthSol/pull/134)) |
+| Build | `make ndims=2` from the partly saturated flow source (under review; [DynEarthSol #182](https://github.com/GeoFLAC/DynEarthSol/pull/182)) |
 | Inputs | [drawdown.zip](/downloads/poromechanics/drawdown.zip) |
-| Reproduce with | DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) |
+| Figure source | DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) |
 
 :::
 
@@ -35,8 +35,7 @@ A reservoir stands at the crest of the embankment and the slope is saturated. Wh
 
 [drawdown.zip](/downloads/poromechanics/drawdown.zip) contains the selected
 0.5 m input, mesh and hydrostatic reservoir frame. Keep the supplied
-`reservoir.save.000100`, `reservoir.chkpt.000100` and `reservoir.info`
-together. Use the recorded 2D source revision for this checkpoint.
+`reservoir.save.000100.vtkhdf` and `reservoir.info` together.
 Run from the extracted `drawdown` folder:
 
 ```bash
@@ -65,7 +64,6 @@ Edit the following settings in `trial.cfg` for a trial factor $F$:
 | `sim.restarting_from_frame` | `101` (250 s after drawdown) |
 | `sim.max_time_in_yr` | that frame's saved time plus 2000 s, divided by 31556926 |
 | `sim.output_time_interval_in_yr` | `3.168876453507857e-7` (10 s) |
-| `sim.checkpoint_frame_interval` | `100000` |
 | `mat.rheology_type` | `elasto-plastic` |
 | `mat.hydraulic_perm` | `[1e-25]` |
 | `mat.fluid_bulk_modulus` | `[1000]` |
@@ -86,15 +84,13 @@ Repeat factors to bracket rest and sliding. Frames 104, 112, 124, 148 and
 | `sim.restarting_from_modelname` | `reservoir` | starts from the supplied filled-reservoir state |
 | `sim.restarting_from_frame` | `100` | uses reservoir frame 100, the slope with hydrostatic pore pressure under the full reservoir |
 | `sim.max_time_in_yr` | `0.001425994411974377` yr (about 45000 s) | end time counted from the start of the reservoir stage: 25000 s of filling plus 20000 s of drainage |
-| `sim.checkpoint_frame_interval` | `1` | writes a restart checkpoint with every frame, so a strength-reduction trial can start at any saved time |
 | `control.has_hydraulic_diffusion` | `true` | turns on Darcy flow, so the slope drains through the face after drawdown |
 | `bc.has_water_loading` | `no` | removes the reservoir's pressure on the face and toe platform (it is on in reservoir.cfg) |
 | `bc.hbc_z1` | `2` | drains the face and toe platform: pore pressure held at 0 (the crest is marked as a separate boundary in slope.poly and stays sealed) |
-| `mat.retention_model` | `[3]` | Gardner exponential retention, so the slope desaturates where the pressure turns negative |
-| `mat.retention_alpha` | `[0.00024]` | Gardner parameter: how quickly saturation falls with suction |
-| `mat.residual_saturation` | `[0.05]` | saturation left at high suction |
+| `mat.pore_saturation_option` | `[3]` | Gardner exponential law, so the slope desaturates where the pressure turns negative |
+| `mat.pore_saturation_alpha` | `[0.00024]` | Gardner parameter: how quickly saturation falls with suction |
+| `mat.pore_saturation_residual` | `[0.05]` | saturation left at high suction |
 | `mat.hydraulic_perm` | `[1e-13]` | permeability; drainage takes thousands of seconds, slow against the mass-scaled mechanics |
-| `mat.bulk_modulus_s` | `[1e20]` | incompressible grains (with Biot coefficient 1) |
 | `mat.rho0` | `[2483.9085481287316]` | grain density chosen so the saturated unit weight is 20 kN/m³ |
 | `mat.rheology_type` | `elastic` | elastic during drainage; each trial switches to Mohr–Coulomb elasto-plasticity |
 

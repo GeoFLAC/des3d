@@ -13,9 +13,9 @@ A well pumps a confined aquifer and then shuts in. The drawdown spreads radially
 | | |
 | --- | --- |
 | Dimension | 3D |
-| Build | `make ndims=3` from the poromechanics source (not yet merged; [DynEarthSol #134](https://github.com/GeoFLAC/DynEarthSol/pull/134)) |
+| Build | `make ndims=3` from [DynEarthSol master](https://github.com/GeoFLAC/DynEarthSol) |
 | Inputs | [theis.zip](/downloads/poromechanics/theis.zip) |
-| Reproduce with | DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) |
+| Figure source | DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) |
 
 :::
 
@@ -48,16 +48,16 @@ dynearthsol3d input.cfg
 | `control.fixed_dt` | `2.0` | physical step of 2 s; DES splits it into stable flow substeps by itself |
 | `sim.max_steps` | `80` | 80 steps of 2 s end the run at 160 s: 80 s of pumping and 80 s of recovery |
 | `sim.output_step_interval` | `10` | a frame every 10 steps (20 s), so eight frames are compared with Theis |
-| `bc.num_wells` | `1` | one rate-controlled vertical well |
-| `bc.well_x` | `[0.0]` | with bc.well_y, puts the well on the corner edge x = y = 0; the sealed symmetry planes make it one quarter of a full well |
-| `bc.well_rate` | `[2.5e-05]` | extraction rate of the quarter well, Q/4 with Q = 1e-4 m³/s, spread uniformly over the 5 m screen |
-| `bc.well_schedule_time_in_yr` | `[0.0, 2.5351011628062854e-06, 2.5351011628062854e-06] yr = [0, 80, 80] s` | schedule times 0, 80 s, 80 s (in years); the repeated time makes a step change at 80 s |
-| `bc.well_schedule_ratio` | `[1, 1, 0]` | rate multipliers 1, 1, 0: full rate until 80 s, then shut in |
+| `fluid_source.num_wells` | `1` | one rate-controlled vertical well |
+| `fluid_source.well_x` | `[0.0]` | with `well_y`, puts the well on the corner edge x = y = 0. The sealed symmetry planes make it one quarter of a full well |
+| `fluid_source.well_rate` | `[-2.5e-05]` | extraction rate of the quarter well, Q/4 with Q = 1e-4 m³/s, spread uniformly over the 5 m screen |
+| `fluid_source.well_period_time_in_yr` | `[0.0, 2.5351011628062854e-06, 2.5351011628062854e-06] yr = [0, 80, 80] s` | schedule times 0, 80 s, 80 s (in years); the repeated time makes a step change at 80 s |
+| `fluid_source.well_period_ratio` | `[1, 1, 0]` | rate multipliers 1, 1, 0: full rate until 80 s, then shut in |
 | `mat.bulk_modulus` | `[1000000000000.0]` | very stiff skeleton (1e12 Pa), so the mechanical storage α²/K is negligible and the solid barely moves |
 | `mat.porosity` | `[0.25]` | with the fluid bulk modulus, sets the pressure storage φ/K_f of the aquifer |
 | `mat.hydraulic_perm` | `[1.1463636364386364e-13]` | chosen so that the pressure diffusivity κ/(μS_B) is 1 m²/s |
 
-[input.cfg](/downloads/poromechanics/theis/input.cfg) holds all 50 settings that differ from DES’s defaults; `dynearthsol3d -h` lists every option with its default.
+[input.cfg](/downloads/poromechanics/theis/input.cfg) holds all 48 settings that differ from DES’s defaults; `dynearthsol3d -h` lists every option with its default.
 
 ## Output
 

@@ -13,9 +13,9 @@ A saturated sand column drains through its base: the top desaturates, pore press
 | | |
 | --- | --- |
 | Dimension | 2D |
-| Build | `make ndims=2` from the poromechanics source (not yet merged; [DynEarthSol #134](https://github.com/GeoFLAC/DynEarthSol/pull/134)) |
+| Build | `make ndims=2` from the partly saturated flow source (under review; [DynEarthSol #182](https://github.com/GeoFLAC/DynEarthSol/pull/182)) |
 | Inputs | [drainage.zip](/downloads/poromechanics/drainage.zip) |
-| Reproduce with | DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) |
+| Figure source | DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) |
 
 :::
 
@@ -48,18 +48,18 @@ dynearthsol2d input.cfg
 | `control.gravity` | `9.81` | gravity drives the drainage and sets the hydrostatic start |
 | `control.fixed_dt` | `15.0` | 15 s steps: 480 steps over 2 h |
 | `sim.output_step_interval` | `20` | a frame every 20 steps (5 min), which includes the compared times 5, 20, 60 and 120 min |
-| `bc.hbc_z0` | `2` | type 2: the base pressure is prescribed by bc.hbc_pressure and the schedule; the top and sides are sealed |
-| `bc.hbc_pressure` | `[0,0,0,0,9810.0,0]` | base pressure 9810 Pa, the hydrostatic value with the water table at the top (ic.water_table_z = 0, the default) |
-| `bc.hbc_schedule_time_in_yr` | `[0, 3.168876453507857e-11] yr = [0, 0.001] s` | schedule times 0 and 1 ms, in years |
-| `bc.hbc_schedule_ratio` | `[1, 0]` | multipliers 1 and 0: the base pressure ramps to 0 over the first millisecond, opening the base |
+| `bc.hbc_z0` | `2` | type 2: the base pressure is prescribed by bc.hbc_val_z0 and its period table; the top and sides are sealed |
+| `bc.hbc_val_z0` | `9810.0` | base pressure 9810 Pa, the hydrostatic value with the water table at the top (ic.hydrostatic_head = 0) |
+| `bc.hbc_period_z0_time_in_yr` | `[0, 3.168876453507857e-11] yr = [0, 0.001] s` | period times 0 and 1 ms, in years |
+| `bc.hbc_period_z0_ratio` | `[1, 0]` | multipliers 1 and 0: the base pressure ramps to 0 over the first millisecond, opening the base |
 | `ic.has_body_force_adjustment` | `true` | brings the column into mechanical equilibrium under gravity before the run |
 | `mat.bulk_modulus` | `[2166666.666666667]` | K = 2.17e6 Pa, from E = 1.3 MPa and ν = 0.4 |
 | `mat.shear_modulus` | `[464285.7142857143]` | G = 4.64e5 Pa, from E = 1.3 MPa and ν = 0.4 |
 | `mat.porosity` | `[0.2975]` | φ = 0.2975, the Liakopoulos sand |
 | `mat.hydraulic_perm` | `[4.5e-13]` | intrinsic permeability 4.5e-13 m² |
-| `mat.retention_model` | `[1]` | 1: van Genuchten–Mualem, with retention_alpha 1/3000 1/Pa, retention_n 1.8 and residual_saturation 0.1; Bishop χ = S_e |
+| `mat.pore_saturation_option` | `[1]` | 1: van Genuchten–Mualem, with pore_saturation_alpha 1/3000 1/Pa, pore_saturation_n 1.8 and pore_saturation_residual 0.1; Bishop χ = S_e |
 
-[input.cfg](/downloads/poromechanics/drainage/input.cfg) holds all 59 settings that differ from DES’s defaults; `dynearthsol2d -h` lists every option with its default.
+[input.cfg](/downloads/poromechanics/drainage/input.cfg) holds all 56 settings that differ from DES’s defaults; `dynearthsol2d -h` lists every option with its default.
 
 ## Output
 

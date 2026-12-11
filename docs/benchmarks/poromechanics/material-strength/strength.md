@@ -13,9 +13,9 @@ An affine material cell is extended in one direction and compressed equally in a
 | | |
 | --- | --- |
 | Dimension | 3D |
-| Build | `make ndims=3` from the poromechanics source (not yet merged; [DynEarthSol #134](https://github.com/GeoFLAC/DynEarthSol/pull/134)) |
+| Build | `make ndims=3` from [DynEarthSol master](https://github.com/GeoFLAC/DynEarthSol) |
 | Inputs | [strength.zip](/downloads/poromechanics/strength.zip) |
-| Reproduce with | DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) |
+| Figure source | DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) |
 
 :::
 
@@ -34,7 +34,7 @@ An affine material cell is extended in one direction and compressed equally in a
 Every file this example needs is in [strength.zip](/downloads/poromechanics/strength.zip). Run from that folder:
 
 ```bash
-# Runs the 3D unit cell for 64 steps of 1 s (the input is 3D: six initial-stress components) and writes cell.save.* and cell.chkpt.* every 4 steps, with cell.info listing the frames.
+# Runs the 3D unit cell for 64 steps of 1 s (the input is 3D: six initial-stress components) and writes cell.save.* frames, each with its checkpoint, every 4 steps, with cell.info listing the frames.
 dynearthsol3d input.cfg
 ```
 
@@ -57,7 +57,7 @@ dynearthsol3d input.cfg
 | `bc.vbc_val_z1` | `-7.8125e-06` | the top moves down at the same rate, shortening the cell in z; the y faces are held (vbc_y0, vbc_y1 = 1), so y strain is zero |
 | `control.gravity` | `0` | no gravity: stress and pressure are uniform |
 
-[input.cfg](/downloads/poromechanics/strength/input.cfg) holds all 65 settings that differ from DES’s defaults; `dynearthsol3d -h` lists every option with its default.
+[input.cfg](/downloads/poromechanics/strength/input.cfg) holds all 61 settings that differ from DES’s defaults; `dynearthsol3d -h` lists every option with its default.
 
 ## Output
 

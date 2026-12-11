@@ -13,9 +13,9 @@ The water table under a laterally confined elastic column drops. Above it the so
 | | |
 | --- | --- |
 | Dimension | 2D |
-| Build | `make ndims=2` from the poromechanics source (not yet merged; [DynEarthSol #134](https://github.com/GeoFLAC/DynEarthSol/pull/134)) |
+| Build | `make ndims=2` from the partly saturated flow source (under review; [DynEarthSol #182](https://github.com/GeoFLAC/DynEarthSol/pull/182)) |
 | Inputs | [bishop.zip](/downloads/poromechanics/bishop.zip) |
-| Reproduce with | DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) |
+| Figure source | DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) |
 
 :::
 
@@ -34,7 +34,7 @@ The water table under a laterally confined elastic column drops. Above it the so
 Every file this example needs is in [bishop.zip](/downloads/poromechanics/bishop.zip). Run from that folder:
 
 ```bash
-# Runs the 10 m column with the van Genuchten law: 40 steps of 1e4 s. The base pressure is lowered between steps 4 and 5 and the column then drains. DES writes bishop.save.* every 4 steps; the page compares frame 1 (drained start) with the last frame. For the other laws set mat.retention_model to 2 (retention_alpha 1e-4, retention_n 0.8, residual_saturation 0.05) or 3 (retention_alpha 5.097e-5, residual_saturation 0).
+# Runs the 10 m column with the van Genuchten law: 40 steps of 1e4 s. The base pressure is lowered between steps 4 and 5 and the column then drains. DES writes bishop.save.* every 4 steps; the page compares frame 1 (drained start) with the last frame. For the other laws set mat.pore_saturation_option to 2 (pore_saturation_alpha 1e-4, pore_saturation_n 0.8, pore_saturation_residual 0.05) or 3 (pore_saturation_alpha 5.097e-5, pore_saturation_residual 0).
 dynearthsol2d input.cfg
 ```
 
@@ -46,18 +46,18 @@ dynearthsol2d input.cfg
 | `control.gravity` | `9.81` | gravity acts on the partly saturated bulk weight and sets the hydrostatic water table |
 | `control.fixed_dt` | `10000.0` | steps of 1e4 s, long enough for the column to drain to the new state well within the run |
 | `sim.output_step_interval` | `4` | a frame every 4 steps; frame 1 is the drained start just before the base pressure drops |
-| `bc.hbc_z0` | `2` | type 2: the base pressure is prescribed by bc.hbc_pressure and the schedule; the other faces are sealed |
-| `bc.hbc_pressure` | `[0,0,0,0,88290.0,0]` | base pressure 88,290 Pa = ρ_f g × 9 m, a water table 9 m above the base |
-| `bc.hbc_schedule_time_in_yr` | `[0, 0.0012675505814031427, 0.0015844382267539284] yr = [0, 40000, 50000] s` | the schedule holds the base pressure until step 4 and changes it by step 5 |
-| `bc.hbc_schedule_ratio` | `[1, 1, 0.5555555555555556]` | multipliers 1, 1, 5/9: the base pressure falls to that of a water table at 5 m |
-| `ic.water_table_z` | `-1.0` | initial hydrostatic water table 1 m below the top (z = −1 m), i.e. 9 m above the base |
+| `bc.hbc_z0` | `2` | type 2: the base pressure is prescribed by bc.hbc_val_z0 and its period table; the other faces are sealed |
+| `bc.hbc_val_z0` | `88290.0` | base pressure 88,290 Pa = ρ_f g × 9 m, a water table 9 m above the base |
+| `bc.hbc_period_z0_time_in_yr` | `[0, 0.0012675505814031427, 0.0015844382267539284] yr = [0, 40000, 50000] s` | the period table holds the base pressure until step 4 and changes it by step 5 |
+| `bc.hbc_period_z0_ratio` | `[1, 1, 0.5555555555555556]` | multipliers 1, 1, 5/9: the base pressure falls to that of a water table at 5 m |
+| `ic.hydrostatic_head` | `-1.0` | initial hydrostatic water table 1 m below the top (z = −1 m), i.e. 9 m above the base |
 | `mat.bulk_modulus` | `[20000000.0]` | drained bulk modulus K = 2e7 Pa (shear modulus 1e7 Pa) of the elastic skeleton |
 | `mat.biot_coeff` | `[0.9]` | Biot coefficient α = 0.9 |
-| `mat.retention_model` | `[1]` | 1: van Genuchten with retention_alpha 5e-5 1/Pa, retention_n 1.6 and residual_saturation 0.1; Bishop χ = S_e |
+| `mat.pore_saturation_option` | `[1]` | 1: van Genuchten with pore_saturation_alpha 5e-5 1/Pa, pore_saturation_n 1.6 and pore_saturation_residual 0.1; Bishop χ = S_e |
 | `mat.fluid_bulk_modulus` | `[100000.0]` | deliberately small (1e5 Pa) to allow a larger stable flow step; the drained end states do not depend on it |
 | `mat.hydraulic_perm` | `[1e-10]` | high permeability (1e-10 m²) so that the column drains quickly |
 
-[input.cfg](/downloads/poromechanics/bishop/input.cfg) holds all 61 settings that differ from DES’s defaults; `dynearthsol2d -h` lists every option with its default.
+[input.cfg](/downloads/poromechanics/bishop/input.cfg) holds all 59 settings that differ from DES’s defaults; `dynearthsol2d -h` lists every option with its default.
 
 ## Output
 

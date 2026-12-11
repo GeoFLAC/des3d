@@ -13,9 +13,9 @@ A smooth pressure pulse drains through two zero-pressure ends while the side fac
 | | |
 | --- | --- |
 | Dimension | 3D |
-| Build | `make ndims=3` from the poromechanics source (not yet merged; [DynEarthSol #134](https://github.com/GeoFLAC/DynEarthSol/pull/134)) |
+| Build | `make ndims=3` from [DynEarthSol master](https://github.com/GeoFLAC/DynEarthSol) |
 | Inputs | [open-flow.zip](/downloads/poromechanics/open-flow.zip) |
-| Reproduce with | DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) |
+| Figure source | DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) |
 
 :::
 
@@ -34,7 +34,8 @@ A smooth pressure pulse drains through two zero-pressure ends while the side fac
 Every file this example needs is in [open-flow.zip](/downloads/poromechanics/open-flow.zip). Run from that folder:
 
 ```bash
-# Restarts from the shipped seed.save.000000, seed.chkpt.000000 and seed.info, whose frame 0 holds the initial sine pulse, and runs 200 steps of 0.05 s to 10 s. DES writes a pulse.save.* frame at every step. To build the seed yourself, run the study command: it runs one step, then writes the pulse into frame 0.
+# Frame 0 contains the sine pulse in seed.save.000000.vtkhdf.
+# seed.info completes the restart.
 dynearthsol3d input.cfg
 ```
 
@@ -51,13 +52,13 @@ dynearthsol3d input.cfg
 | `control.has_poroelastic_pressure_feedback` | `false` | off: deformation does not change the pressure, so storage stays constant |
 | `control.gravity` | `0` | no gravity, so the pulse drains by diffusion alone |
 | `control.fixed_dt` | `0.05` | outer step of 0.05 s; DES splits it into stable flow substeps by itself |
-| `bc.hbc_x0` | `2` | type 2: the end face x = 0 is held at the pressure in bc.hbc_pressure, here 0 |
+| `bc.hbc_x0` | `2` | type 2: the end face x = 0 is held at the pressure in `bc.hbc_val_x0`, here 0 |
 | `bc.hbc_x1` | `2` | type 2: the end face x = 10 m is also held at 0; the other faces are sealed (type 0) |
 | `mat.porosity` | `[0.25]` | with the fluid bulk modulus, sets the constant storage |
 | `mat.hydraulic_perm` | `[1.1463636364386364e-13]` | chosen so that the diffusivity is 1 m²/s |
 | `mat.bulk_modulus` | `[1000000000000.0]` | very stiff skeleton (1e12 Pa), so the solid barely moves |
 
-[input.cfg](/downloads/poromechanics/open-flow/input.cfg) holds all 46 settings that differ from DES’s defaults; `dynearthsol3d -h` lists every option with its default.
+[input.cfg](/downloads/poromechanics/open-flow/input.cfg) holds all 44 settings that differ from DES’s defaults; `dynearthsol3d -h` lists every option with its default.
 
 ## Output
 

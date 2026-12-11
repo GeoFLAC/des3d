@@ -13,9 +13,9 @@ The standard slope-stability problem of geotechnical practice: how far can the s
 | | |
 | --- | --- |
 | Dimension | 2D |
-| Build | `make ndims=2` from the poromechanics source (not yet merged; [DynEarthSol #134](https://github.com/GeoFLAC/DynEarthSol/pull/134)) |
+| Build | `make ndims=2` from [DynEarthSol master](https://github.com/GeoFLAC/DynEarthSol) |
 | Inputs | [embankment.zip](/downloads/poromechanics/embankment.zip) |
-| Reproduce with | DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) |
+| Figure source | DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) |
 
 :::
 
@@ -38,7 +38,7 @@ Every file this example needs is in [embankment.zip](/downloads/poromechanics/em
 ```bash
 # Optional: meshes slope.poly at 0.25 m and writes the unstressed, gravity-free state as frame seed 0 (zero steps).
 dynearthsol2d seed.cfg
-# Optional: restarts from seed frame 0 and applies gravity to the elastic slope in two equilibrium (PT) steps; writes gravity frames with checkpoints. The shipped gravity.chkpt.000002, gravity.save.000002 and gravity.info are this result, so both optional stages can be skipped.
+# Optional: restarts from seed frame 0 and applies gravity to the elastic slope in two equilibrium (PT) steps; writes gravity frames with checkpoints. The shipped gravity.save.000002.vtkhdf and gravity.info hold this state, so both optional stages can be skipped.
 dynearthsol2d gravity.cfg
 # One strength-reduction trial at F = 1.36: restarts from gravity frame 2 as Mohr–Coulomb with c/F and atan(tan φ/F), runs explicitly for 2000 s of mass-scaled time and saves a frame every 10 s as srf1.360.*. At this F the slope keeps sliding.
 dynearthsol2d input.cfg
