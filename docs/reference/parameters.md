@@ -10,7 +10,7 @@ toc_max_heading_level: 2
 
 # Configuration parameters
 
-All parameters accepted by DynEarthSol at source revision `95fa5949dc3816f83b5fbec166088b4dff6298a8`, as printed by
+All parameters accepted by DynEarthSol at source revision `a71be6ebe904457a6b42f9499f44e17f1e498df1`, as printed by
 `dynearthsol2d -h` and `dynearthsol3d -h`. A parameter is written in its section
 of the input file; see [Configuration file](./configuration.md). Defaults that
 differ between 2D and 3D are shown for both.
@@ -34,10 +34,9 @@ Fluid supplied or extracted by wells and point sources. Positive rates supply fl
 | `well_period_time_in_yr` | list | [0] | Non-decreasing times of the shared well period table (in yr). Repeated times are steps. |
 | `well_period_ratio` | list | [1] | Multiplier applied to every well rate, linear between the period times and held outside them. Each hydraulic substep uses its exact time average. |
 | `num_points` | integer | 0 | Number of fluid point sources. Zero disables them. |
-| `point_x` | list | [] | x coordinate of each point. |
-| `point_y` | list | [] | y coordinate of each point (3D only). |
-| `point_z` | list | [] | z coordinate of each point. |
-| `point_unit` | text | m | Coordinate unit: mm, cm, m or km. |
+| `point_x` | list | [] | x coordinate of each point in metres. |
+| `point_y` | list | [] | y coordinate of each point in metres (3D only). |
+| `point_z` | list | [] | z coordinate of each point in metres. |
 | `point_rate_model` | text | constant\_rate | Source schedule: constant\_rate or total\_amount. |
 | `point_rate` | list | [0] | Positive rates supply fluid volume and negative rates extract it. |
 | `point_total_amount` | list | [0] | Signed fluid volume over the scheduled interval (positive supplies fluid). |
@@ -52,20 +51,22 @@ Model name, run length, output, checkpoints and restart.
 | Parameter | Type | Default | Description |
 | --- | --- | --- | --- |
 | `modelname` | text | – | Prefix for the output files |
-| `max_steps` | integer | – | Max. number of time steps |
-| `max_time_in_yr` | real | – | Max. time (in years) |
-| `output_step_interval` | integer | – | Output step interval |
+| `max_steps` | integer | – | Max. number of time steps. The run ends on this step and writes a frame of its last step (see sim.is\_waiting\_for\_full\_window). |
+| `max_time_in_yr` | real | – | Max. time (in years). The run ends on the first step past it and writes a frame of its last step (see sim.is\_waiting\_for\_full\_window). |
+| `output_step_interval` | integer | – | Output step interval; 0 writes no frames by step, as when unset |
 | `output_time_interval_in_yr` | real | – | Output time interval (in years) |
 | `info_display_step_interval` | integer | 0 | Step interval for showing model status on screen. 0: use default (= 100 \* mesh.quality\_check\_step\_interval). &gt;0: rounded up to a multiple of mesh.quality\_check\_step\_interval. |
 | `has_runtime_info_display` | yes/no | yes | Print the .manifest's sections on screen at run start, one line each, [build] then [runtime]. On by default: it is the start-of-run report every run printed before this option. The .manifest is written regardless. |
-| `checkpoint_frame_interval` | integer | 10 | How frequent to write checkpoint file (used for restarting simulation)? |
-| `restarting_from_modelname` | text | – | Prefix for the checkpoint and save files for restarting. |
-| `restarting_from_frame` | integer | – | Which output frame to read for restarting? |
-| `is_restarting` | yes/no | no | Restarting from previous checkpoint file? |
-| `has_initial_checkpoint` | yes/no | yes | Output checkpoint file at 0th step? |
-| `has_marker_output` | yes/no | yes | Output marker coordinate and material? |
-| `has_output_during_remeshing` | yes/no | no | Output immediately before and after remeshing? |
-| `is_outputting_averaged_fields` | yes/no | yes | Output time-averaged (smoothed) field variables or not. These fields are: velocity, strain rate, and stress. no: output instantaneous fields. The velocity and strain-rate might oscillate temporally. yes: output field variables averaged over mesh.quality\_check\_step\_interval time steps. |
+| `restarting_from_modelname` | text | – | Prefix of the frame files to restart from. |
+| `restarting_from_frame` | integer | – | Which frame to restart from? Every frame holds the checkpoint data a restart needs. |
+| `is_restarting` | yes/no | no | Restart from a frame? |
+| `has_marker_output` | yes/no | yes | Output the markers in every frame? With no, no frame holds them, so the run cannot restart. |
+| `has_separate_marker_file` | yes/no | no | Write the markers of a frame into their own file, modelname.marker.NNNNNN.vtkhdf, beside the mesh in modelname.save.NNNNNN.vtkhdf? With no, the frame holds them. A restart reads the markers from the frame that holds them or from its marker file, whatever this switch is. Every frame holds a random id of its write, and its marker file the same, so a restart refuses a marker file of any other write; the marker properties may be edited before a restart. |
+| `has_derived_fields` | yes/no | no | Output the fields that sim.derived\_fields lists? With no, a frame holds none of them, and 2vtk.py -u can add them later. |
+| `derived_fields` | list | [initial-position, invariants, tensor-components] | Fields calculated from the frame's other fields, to output with them when sim.has\_derived\_fields = yes: a list '[name, name, ...]', '[]' for none. The names take hyphens. The default is what 2vtk.py calculates without -p or -melt. initial-position: horizon (each node's initial depth coordinate), location\_x and, in 3D, location\_y. invariants: strain I and II, stress I and II, strain-rate II log10, and effective viscosity (stress II / strain-rate II, twice the viscosity of a viscous element). tensor-components: each component of strain-rate, strain and stress as a scalar field ("stress XX", ...). principal-stress: s1 and s3, the principal vectors of the deviatoric stress. heat-flux: "heat flux", the conductive heat flux vector of each element, -k grad(T), in W/m^2. Where a frame holds averaged fields, these fields use the averaged stress and strain rate. The initial position and the components are HDF5 virtual datasets of a column of coord0 or of the tensor, which add no data to the frame. |
+| `has_output_during_remeshing` | yes/no | no | Output immediately before and after remeshing? A run restarts from these frames too. |
+| `is_outputting_averaged_fields` | yes/no | yes | Output time-averaged (smoothed) field variables or not. These fields are: velocity, strain rate, plastic strain rate and stress. no: output instantaneous fields only. The velocity and strain-rate might oscillate temporally. yes: also output them averaged over mesh.quality\_check\_step\_interval time steps, as "velocity averaged", "strain-rate averaged", "plastic strain-rate averaged" and "stress averaged". The frame before a remesh holds the averages of the window that ends on its step, the frame after it those averages carried to the new mesh as the fields are, and a restart's first frame those of the frame it read. A frame with none (a run's first frame, a remesh's frames without them, a frame that no full window precedes) holds the step's own fields under these names. With mesh.quality\_check\_step\_interval = 1, no frame holds them. Regular frames come only on mesh checks (see sim.is\_waiting\_for\_full\_window). |
+| `is_waiting_for_full_window` | yes/no | no | With averaged fields, whether frames wait for a mesh check that ends a full averaging window. no: the regular frames come on schedule, and the run ends at sim.max\_steps or on the first step past sim.max\_time\_in\_yr. A frame that no full window precedes (after a restart between mesh checks, or a run's last frame between mesh checks) holds the step's own fields under the averaged names. yes: a regular frame due before the first full window after a restart between mesh checks waits for it, and the run goes on past its limit to the first mesh check that ends a full window, which may be a window or more later. Every regular frame then holds averages. A restart with the same limits from the last frame of a run with this switch on runs no step. No effect without averaged fields. |
 | `earthquake_output_step_interval` | integer | 50 | Output step interval while earthquake mode is active. |
 | `earthquake_start_factor` | real | 5 | Earthquake start threshold factor: vmax &gt; factor \* max\_vbc\_val. |
 | `earthquake_end_factor` | real | 2 | Earthquake end threshold factor: vmax &lt; factor \* max\_vbc\_val. |
@@ -395,10 +396,12 @@ Initial temperature, stress, weak zones and material layout.
 | `Nodes_filename` | text | Coord.dat | Filename of the mesh coordinates, for temperature\_option=90. The nodes may be ordered differently with the thermal file. The file format is: &lt;x-coord y-coord (if 3D) z-coord&gt;. Can be generated by COMSOL. |
 | `Connectivity_filename` | text | Connectivity.dat | Filename of the mesh connectivity, for temperature\_option = 90 only. The file format is: &lt;#ofnode0 #ofnode1 #ofnode2 #ofnode3 (if 3D)&gt;. Can be generated by COMSOL. |
 | `isostasy_adjustment_time_in_yr` | real | 0 | Time for spinning up isostasy adjustment. |
-| `excess_pore_pressure` | real | 0 | Initial uniaxial load in Pa, converted to excess pore pressure at free-pressure nodes using mat.mattype\_ref. |
-| `pore_pressure_option` | integer | 0 | Initial pressure: 0 hydrostatic/excess, 1 linear over the mesh x extent between prescribed face pressures, 2 uniform. |
+| `undrained_uniaxial_load` | real | 0 | Compressive uniaxial load in Pa for pore\_pressure\_option=0. Initializes the uniform undrained pressure increment of a laterally confined column using a reference material. Set a top traction to load the solid. |
+| `excess_pore_pressure` | real | 0 | Legacy alias for ic.undrained\_uniaxial\_load. |
+| `pore_pressure_option` | integer | 0 | Initial pressure: 0 hydrostatic plus the undrained response to ic.undrained\_uniaxial\_load, 1 linear over the mesh x extent between prescribed face pressures, 2 uniform. |
 | `pore_pressure_value` | real | 0 | Uniform initial pressure in Pa for pore\_pressure\_option=2. |
-| `porosity` | list | [0.0] | Initial pore volume fraction, one value for all materials or one per material. |
+| `porosity_option` | integer | 0 | Porosity initialization: 0 by material type. |
+| `porosity_by_mattype` | list | [0.0] | Initial pore volume fraction, one value for all materials or one per material. |
 | `hydrostatic_head` | real | 0 | Hydrostatic zero-pressure elevation in m for pore\_pressure\_option=0. Pressure is rho\_f\*g\*(hydrostatic\_head - z). |
 | `has_body_force_adjustment` | yes/no | no | With control.has\_PT, solve for an initial stress in equilibrium before the first step. Boundary tractions (stress\_bc\_\* and t) are left out of that solve and apply from the first step. |
 | `initial_stress_option` | integer | 0 | How to initialize stress? 0: lithostatic stress and strain from gravity; zero stress when gravity = 0. 1: prescribe a homogeneous absolute Cauchy stress tensor; requires gravity=0. |
@@ -462,10 +465,9 @@ Rheology and material properties. List values hold one entry per material.
 | `friction_angle1` | list | [5] | Friction angle of the materials when weakening saturates '[d0, d1, d2, ...]' (in degree) |
 | `dilation_angle0` | list | [0] | Dilation angle of the materials when weakening starts '[d0, d1, d2, ...]' (in degree) |
 | `dilation_angle1` | list | [0] | Dilation angle of the materials when weakening saturates '[d0, d1, d2, ...]' (in degree) |
-| `porosity` | list | [0.0] | Alias for ic.porosity. |
+| `porosity` | list | [0.0] | Legacy alias for ic.porosity\_by\_mattype. |
 | `hydraulic_perm` | list | [1e-14] | Isotropic intrinsic permeability '[d0, d1, d2, ...]' (m^2). Mixed elements use the harmonic mean over their markers. |
 | `fluid_rho0` | list | [1000] | Reference fluid density for Darcy gravity and saturated mixture weight '[d0, d1, d2, ...]' (kg/m^3) |
-| `derive_biot_coeff_from_bulk_moduli` | yes/no | no | Compatibility key. Hydraulic inputs always use biot\_coeff=1-bulk\_modulus/bulk\_modulus\_s. |
 | `fluid_alpha` | list | [2.07e-4] | Thermal expansivity of the fluids at 0 Pa and 293 K '[d0, d1, d2, ...]' (in K^-1) |
 | `fluid_bulk_modulus` | list | [2.17e9] | Bulk modulus of the fluids at 0 Pa and 293 K '[d0, d1, d2, ...]' (in Pa) |
 | `fluid_visc` | list | [1.002e-3] | Dynamic viscosity of the fluids at 0 Pa and 293 K '[d0, d1, d2, ...]' (in Pa s). |
@@ -477,6 +479,26 @@ Rheology and material properties. List values hold one entry per material.
 | `characteristic_velocity` | list | [1e-6] | rate-and-state friction parameter V0 '[d0, d1, d2, ...]' (-) |
 | `characteristic_distance` | list | [4e-3] | rate-and-state friction parameter Dc '[d0, d1, d2, ...]' (-) |
 | `state_var_model` | integer | 0 | State variable evolution model for rate-and-state friction. 0: steady-state friction (no state evolution), 1: aging law, 2: slip law. |
+
+## `[slip_source]`
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `slip_option` | integer | 0 | Prescribed fault slip, applied as an eigenstrain in a band of elements around the fault. 0: none. 1: one rectangular patch (a segment in 2D) set by the slip\_source.patch\_\* parameters. 2: one patch from an earthquake: slip\_source.magnitude, slip\_source.hypocenter and the mechanism slip\_source.patch\_strike/dip/rake; slip\_source.scaling\_relation\_option sizes it, and the slip gives the moment with the band's shear modulus. 3: the patches listed in slip\_source.subfault\_filename (utils/slip\_source.py writes one from a finite-fault model). Coordinates: x east, y north, z up. In 2D only in-plane dip slip can be prescribed. |
+| `slip_start_time_in_yr` | real | 0 | Time when the slip starts (in years, &gt;= 0). |
+| `slip_duration_in_yr` | real | 0 | Duration of the linear ramp of the slip (in years). 0: all of it in the first step after the start. |
+| `band_halfwidth` | real | 1 | Half-width of the band of elements that carries the slip, as multiples of mesh.resolution. The elements whose centroids lie this close to the patch plane are selected, and the eigenstrain is scaled by their total volume, so the moment does not depend on the mesh. |
+| `patch_center` | list | [] | Center of the patch '[x, y, z]' (2D: '[x, z]'), in meters; z is negative below the surface. |
+| `patch_strike` | real | 0 | Strike of the patch (in degrees, clockwise from north, the +y direction). In 2D, 0 dips toward +x and 180 toward -x. |
+| `patch_dip` | real | 90 | Dip of the patch (in degrees from the horizontal, in (0, 90]). |
+| `patch_rake` | real | 0 | Rake of the slip (in degrees, Aki and Richards: 0 left-lateral, 90 thrust, -90 normal). In 2D it must be 90 or -90. |
+| `patch_length` | real | 0 | Length of the patch along strike (in meters). 3D only. |
+| `patch_width` | real | 0 | Width of the patch down dip (in meters). |
+| `patch_slip` | real | 0 | Slip of the hanging wall relative to the footwall (in meters). |
+| `magnitude` | real | 0 | Moment magnitude Mw of the earthquake (slip\_option 2). |
+| `hypocenter` | list | [] | Hypocenter '[x, y, z]' (2D: '[x, z]'), in meters (slip\_option 2). The patch is centered on it, or moved down dip until its top edge is at z = 0 if it would reach above. |
+| `scaling_relation_option` | integer | 1 | Size of the patch of slip\_option 2 from the magnitude. 1: Wells and Coppersmith (1994, table 2A): subsurface rupture length and down-dip width for strike-slip, reverse or normal faulting, by the rake. |
+| `subfault_filename` | text |  | Table of patches (slip\_option 3): one per line, 'x y z strike dip rake slip length width' in meters and degrees, (x, y, z) the patch center in the model; '#' starts a comment. In 2D y and length are ignored. |
 
 ## `[debug]`
 

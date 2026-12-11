@@ -63,7 +63,7 @@ $$
 \frac1M = \frac{\phi}{K_f} + \frac{\alpha-\phi}{K_s},
 $$
 
-with reference porosity $\phi$ (initialized by `ic.porosity`), fluid bulk modulus $K_f$
+with reference porosity $\phi$ (initialized by `ic.porosity_by_mattype`), fluid bulk modulus $K_f$
 (`mat.fluid_bulk_modulus`) and Biot modulus $M$. The thermal term applies
 only with thermal pressurization (below). A porous material requires
 $0<\phi\le\alpha\le1$. Nonporous material can occupy elements of the same
@@ -228,7 +228,7 @@ shared nodes.
 
 | Value | Initial pressure |
 | --- | --- |
-| `0` (default) | Hydrostatic, $p = \rho_f g\,(z_h - z)$, with the zero-pressure elevation $z_h$ set by `ic.hydrostatic_head`. A uniaxial load specified by `ic.excess_pore_pressure` adds pressure at free-pressure nodes. |
+| `0` (default) | Hydrostatic, $p = \rho_f g\,(z_h - z)$, with the zero-pressure elevation $z_h$ set by `ic.hydrostatic_head`. `ic.undrained_uniaxial_load` (Pa, compressive) adds, at nodes off the pressure boundaries, the uniform undrained pressure that this load gives a laterally confined column of the reference material; a top traction applies the load to the solid. `ic.excess_pore_pressure` is a legacy alias. |
 | `1` | Linear in $x$ between the pressures prescribed on the x0 and x1 faces |
 | `2` | Uniform, `ic.pore_pressure_value` |
 
@@ -537,7 +537,7 @@ mass and energy diagnostics are distinct from the default five-entry
 | `control.has_hydraulic_diffusion` | `no` | Enable pore-pressure transport |
 | `control.has_poroelastic_pressure_feedback` | `yes` | Let deformation drive pore pressure |
 | `control.hydraulic_content_model` | `0` | `0` linear Biot/pore saturation, `1` saturated finite-density inventory |
-| `ic.porosity` | `[0.0]` | Initial element porosity $\phi_0$. `mat.porosity` is accepted as an alias. |
+| `ic.porosity_by_mattype` | `[0.0]` | Initial element porosity $\phi_0$, one value for all materials or one per material. `mat.porosity` is accepted as a legacy alias. |
 | `mat.hydraulic_perm` | `[1e-14]` | Intrinsic permeability $k_0$ (m²) |
 | `mat.permeability_tensor` | `[1,1,1,0,0,0]` | Dimensionless anisotropy tensor |
 | `mat.fluid_visc` | `[1.002e-3]` | Fluid viscosity $\mu$ (Pa s) |

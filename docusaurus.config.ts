@@ -8,7 +8,9 @@ import rehypeKatex from 'rehype-katex';
 // PT mechanics #106, build requirements #122/#125, and the macOS GoSPL
 // build fix #121 are also documented. The 3D Jaumann sign fix #173 is in the
 // constitutive-update erratum.
-// The saturated poromechanics update covers #134 with #146 in its base.
+// The saturated poromechanics update covers #134 with #146 in its base, as
+// merged in master a71be6e, where the parameter reference is generated. The
+// partly saturated pages follow #182 at fac9f7e.
 // RSF theory and tutorials cover #91; tutorial figures come from master 68cc2a0.
 
 
