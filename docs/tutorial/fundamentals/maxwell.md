@@ -1,5 +1,5 @@
 ---
-sidebar_position: 2
+sidebar_position: 3
 slug: /tutorial/pt-maxwell
 title: Maxwell creep under a held load
 description: Compare continued physical creep with an independent discrete Maxwell reference using both PT schemes.

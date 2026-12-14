@@ -1,5 +1,5 @@
 ---
-sidebar_position: 1
+sidebar_position: 2
 slug: /tutorial/pt-elastic
 title: Elastic loading and equilibrium
 description: Run a confined elastic cell with both PT schemes, check its analytical response, and interpret convergence and restart.
