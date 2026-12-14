@@ -1,5 +1,7 @@
 ---
-sidebar_position: 5.2
+sidebar_position: 3
+slug: /theory/weakening-work
+sidebar_label: Weakening and breakdown work
 title: "Work above steady strength and local breakdown work"
 ---
 
@@ -9,11 +11,11 @@ What does the area under a weakening curve measure? A controlled velocity step s
 
 ## Problem setup
 
-![Definition of breakdown work and its medians at two observation cutoffs for both laws](./img/rsf/work.png)
+![Definition of breakdown work and its medians at two observation cutoffs for both laws](../img/rsf/work.png)
 
 **a** Sketch of the breakdown work at one site. The shaded area lies above the minimum stress $\tau_m$, between the slip at the peak and at the minimum. **b** Medians at two cutoffs on the periodic fault. Whiskers span the middle 50% of sampled sites and are about as small as the symbols for the slip law.
 
-This page compares two experiments. Both use $b=0.01$, $a/b=0.8$, $D_c=0.4$ mm and a compressive reference stress of 100 MPa. The [velocity step](../benchmarks/faults-friction/rsf/reciprocal-steps.md) uses a prescribed cell. The [nucleation test](../tutorial/tectonics/rsf/nucleation.md) uses a periodic interface and condensed elastic elements.
+This page compares two experiments. Both use $b=0.01$, $a/b=0.8$, $D_c=0.4$ mm and a compressive reference stress of 100 MPa. The [velocity step](../../benchmarks/faults-friction/rsf/reciprocal-steps.md) uses a prescribed cell. The [nucleation test](../../tutorial/tectonics/rsf/nucleation.md) uses a periodic interface and DES elastic elements.
 
 ## Deriving the step integral
 
@@ -55,7 +57,7 @@ $$
 L_\infty=\frac{L_b}{\pi}\left(\frac{b}{b-a}\right)^2 .
 $$
 
-At $a/b=0.8$ this predicts a **half-length** of 36.80 m. The total length of cells moving above 10% of peak speed is a different observable. The [expanding-patch benchmark](../benchmarks/faults-friction/rsf/expanding-patch.md) compares this prediction with the spacing of the stressing-rate peaks. The [slip-law pulse test](../tutorial/tectonics/rsf/pulse-tip.md) compares the corresponding slip-law integral with a crack-tip profile.
+At $a/b=0.8$ this predicts a **half-length** of 36.80 m. The total length of cells moving above 10% of peak speed is a different observable. The [expanding-patch benchmark](../../benchmarks/faults-friction/rsf/expanding-patch.md) compares this prediction with the spacing of the stressing-rate peaks. The [slip-law pulse test](../../tutorial/tectonics/rsf/pulse-tip.md) compares the corresponding slip-law integral with a crack-tip profile.
 
 ## Run and check
 
@@ -66,7 +68,7 @@ Use a fresh Linux study directory. Export `DES` with the absolute path to the 2D
 <details>
 <summary>Full input · prescribed-step work at R = 100</summary>
 
-The driver generates both complete `input.cfg` files. To run one by hand, copy the corresponding $R=100$ file from [reciprocal steps](../benchmarks/faults-friction/rsf/reciprocal-steps.md#run-and-check). Read `Gstep_J_m2` and `exact_J_m2` from standard output.
+The driver generates both complete `input.cfg` files. To run one by hand, copy the corresponding $R=100$ file from [reciprocal steps](../../benchmarks/faults-friction/rsf/reciprocal-steps.md#run-and-check). Read `Gstep_J_m2` and `exact_J_m2` from standard output.
 
 ```sh
 set -eu

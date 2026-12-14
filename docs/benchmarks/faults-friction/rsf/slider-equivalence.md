@@ -11,9 +11,9 @@ An elastic layer can concentrate deformation close to the fault while its mean t
 
 ![Two symmetrically driven strips with an inner soft layer and overlapping stress histories](./img/equivalent.png)
 
-**a** The thick line marks the fault between two strips. The drawing shortens the horizontal dimension. Dashed sides are periodic. **b** Mean shear stress for three models with the same locked stiffness. Circles are thinned for display.
+**a** The thick line marks the fault between two strips. The drawing shortens the horizontal dimension. Dashed sides are periodic. **b** Mean shear stress from two DES strip models and an independently integrated slider (ODE). All three have the same locked stiffness. Circles are thinned for display.
 
-**DES elements with an external interface.** Two plane-strain strips each have height $H=1.08375$ m and periodic length $8H$. The outer edges translate at $\pm U/2$. The interface slips with zero increment in normal traction. A 16-row mesh on each side uses two P1 triangles per square. Compare uniform strips, strips with an inner quarter four times softer than the rest, and an independent spring slider.
+**DES elements with an external interface.** Two plane-strain strips each have height $H=1.08375$ m and periodic length $8H$. The outer edges translate at $\pm U/2$. The interface slips with zero increment in normal traction, and the DES friction routine updates its state. A 16-row mesh on each side uses two P1 triangles per square. Compare uniform strips, strips with an inner quarter four times softer than the rest, and an independent spring slider.
 
 Hold $\sigma=100$ MPa, $a=0.008$, $b=0.01$, $D_c=0.4$ mm and slip-law friction fixed. Increase $U$ from steady $10^{-9}$ to $10^{-7}$ m/s. Match the locked stiffness at 4 GPa/m in all three cases. This requires rescaling the moduli when the structure changes.
 

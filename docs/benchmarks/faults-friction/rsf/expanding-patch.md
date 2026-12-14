@@ -37,7 +37,7 @@ In particular $k_*/k_c=C_\Omega$, where $k_c$ is the [critical spring stiffness]
 
 ## Why expansion matters
 
-Write $S>0$ for the stress drop relative to a slowly changing background, and $P$ for the peak-to-residual drop. [Balancing energy](../../../theory/weakening-work.md) in the uniform-drop approximation gives
+Write $S>0$ for the stress drop relative to a slowly changing background, and $P$ for the peak-to-residual drop. [Balancing energy](../../../theory/rsf/weakening-work.md) in the uniform-drop approximation gives
 
 $$
 \frac{\pi L S^2}{2G'}\simeq\frac{D_c P^2}{2b\sigma},
@@ -84,7 +84,7 @@ Use the [shared run commands](../../../tutorial/tectonics/rsf/nucleation.md#vary
 
 ## Separate the loading history from the mesh error
 
-For the random run at $a/b=0.8$, replacing P1 elasticity by the exact periodic elastic symbol changes $L/L_b$ from 4.5813 to 4.5828. The 42% difference from $L_\infty$ persists. A formal continuation to $10^4$ m/s gives $5.028L_b$ and $\Omega_m=1.559$. The evolution is nonmonotone. Increasing the cutoff alone does not recover the large-speed length.
+For the random run at $a/b=0.8$, replacing DES elasticity by the exact periodic elastic symbol changes $L/L_b$ from 4.5813 to 4.5828. The 42% difference from $L_\infty$ persists. A formal continuation to $10^4$ m/s gives $5.028L_b$ and $\Omega_m=1.559$. The evolution is nonmonotone. Increasing the cutoff alone does not recover the large-speed length.
 
 For the smooth-load family in [Rubin & Ampuero (2005), Figs. 2 and 8](https://doi.org/10.1029/2005JB003686), set uniform $\theta_0=D_c/V_0$ and prescribe an initial velocity maximum $V_0$ at the center. The paper specifies the peak, outer value and length scale. We interpolate in log speed with a raised cosine. For distance $r$ from the center,
 

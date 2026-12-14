@@ -1,5 +1,7 @@
 ---
-sidebar_position: 5.1
+sidebar_position: 2
+slug: /theory/two-state-oscillations
+sidebar_label: Two-state oscillations
 title: "Period doubling with two state variables"
 ---
 
@@ -9,7 +11,7 @@ A single block can alternate between deep and shallow stress minima. Spatial het
 
 ## Problem setup
 
-![Massless slider and the last twelve normalized minima for each stiffness ratio](./img/rsf/ruina7.png)
+![Massless slider and the last twelve normalized minima for each stiffness ratio](../img/rsf/ruina7.png)
 
 **a** Slider with two state variables. **b** Last 12 stress minima of each run through $u/d_1=1000$, measured from the initial stress.
 

@@ -74,7 +74,7 @@ Use the [shared run commands](./nucleation.md#vary-the-friction-parameters) and 
 
 ## Is the shrinking-length error numerical?
 
-At $a/b=0.5$ and 10 mm/s the predicted $L_S/L_b$ is 0.2526. The P1 calculation gives 0.3224 and the spectral calculation 0.3216 on the same 128-cell grid. They agree within 0.3%. The P1 value exceeds the estimate by 27.6% **relative to theory**. The 22% quoted above uses the measurement as denominator.
+At $a/b=0.5$ and 10 mm/s the predicted $L_S/L_b$ is 0.2526. The DES calculation gives 0.3224 and the spectral calculation 0.3216 on the same 128-cell grid. They agree within 0.3%. The DES value exceeds the estimate by 27.6% **relative to theory**. The 22% quoted above uses the measurement as denominator.
 
 At the two stressing-rate peaks the mean of $\ln\Omega$ is 10.09, versus 5.45 at the velocity maximum. Freezing this coefficient at its central value loses a factor of 1.85 at the edges. This directly tests the assumption used in the derivation. Replacing it with a fitted constant would obscure the spatial variation. The [numerical checks](../../../benchmarks/faults-friction/rsf/numerical-accuracy.md) retain the original estimate and its residual.
 

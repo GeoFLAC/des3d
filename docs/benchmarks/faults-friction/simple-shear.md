@@ -22,7 +22,7 @@ The benchmark covers four groups:
 | Aging-law RSF (`state_var_model = 1`) | 3 | $D_c = 10^{-3}, 3\times10^{-3}, 10^{-2}$ m |
 | Healing at zero slip rate | 1 | – |
 
-See [rate-and-state friction](../../theory/rate-state-friction.md) for the
+See [rate-and-state friction](../../theory/rsf/index.md) for the
 equations used below.
 
 :::info At a glance

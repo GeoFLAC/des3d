@@ -32,7 +32,7 @@ When asked to catch up the docs with recent DynEarthSol changes ("what's new", "
    - point monitors → `docs/user-guide/running/point-monitors.md`
    - geometry, meshes, initial and boundary conditions, weak zones → `docs/user-guide/model-setup/`
    - PT solver controls → `docs/user-guide/numerical-controls/solver.md`; MMG options → `docs/user-guide/numerical-controls/mmg.md`
-   - meshing/remeshing theory → `docs/theory/remeshing.md`; solution-scheme theory → `docs/theory/solution-scheme/`; RSF → `docs/theory/rate-state-friction.md`
+   - meshing/remeshing theory → `docs/theory/remeshing.md`; solution-scheme theory → `docs/theory/solution-scheme/`; RSF → `docs/theory/rsf/index.md`
    - worked scientific examples → `docs/tutorial/` (`fundamentals/`, `tectonics/`, `tectonics/rsf/`, `advanced/`)
    - comparisons with analytical, theoretical or independent solutions → `docs/benchmarks/`, grouped by field (`geodynamics/`, `faults-friction/`, `mechanics/`, `heat/`, ...); list each one in `docs/benchmarks/index.md`
    - new or renamed parameters also belong in the parameter tables of the relevant User guide or Theory page; `docs/reference/configuration.md` lists the sections and where each feature is documented.

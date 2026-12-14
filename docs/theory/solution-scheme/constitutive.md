@@ -297,4 +297,4 @@ update above with a Mohr–Coulomb friction angle set by rate-and-state
 friction. The friction law, the slip-rate measures
 (`control.rsf_slip_rate_projection_option`) and the state-change time-step
 limit (`control.rsf_dtheta_max`) are described in
-[Rate-and-state friction](../rate-state-friction.md).
+[Rate-and-state friction](../rsf/index.md).

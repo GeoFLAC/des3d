@@ -25,7 +25,7 @@ strain and stress have the components $xx$, $zz$ and $xz$.
 | `maxwell` | elastic and viscous in series |
 | `elasto-plastic` | elasticity with Mohr–Coulomb plasticity |
 | `elasto-visco-plastic` | Maxwell or elasto-plastic, whichever gives the smaller stress |
-| `elasto-plastic-rate-state-friction` | elasto-plastic, with the friction coefficient from [rate-and-state friction](./rate-state-friction.md) |
+| `elasto-plastic-rate-state-friction` | elasto-plastic, with the friction coefficient from [rate-and-state friction](./rsf/index.md) |
 | `elasto-visco-plastic-rate-state-friction` | elasto-visco-plastic, with rate-and-state friction |
 
 Short aliases ending in `-rsf` are accepted for the last two.

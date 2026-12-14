@@ -54,7 +54,7 @@ optional rate-and-state friction. The stress rate is objective: after the
 constitutive update of each step, the stress and strain are rotated by the
 element's spin (the Jaumann rate). See [Rheology](./rheology.md) for the laws,
 [Constitutive update](./solution-scheme/constitutive.md) for their
-integration and [Rate-and-state friction](./rate-state-friction.md).
+integration and [Rate-and-state friction](./rsf/index.md).
 
 ## Density
 

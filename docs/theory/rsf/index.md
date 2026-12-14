@@ -1,6 +1,6 @@
 ---
 slug: /theory/rate-state-friction
-sidebar_position: 5
+sidebar_position: 1
 ---
 
 # Rate-and-state friction
@@ -15,13 +15,20 @@ The approach follows
 [Herrendörfer et al. (2018)](https://doi.org/10.1029/2017JB015225) describe
 a related invariant formulation.
 
-This page gives the friction law, how DES3D measures slip rate in an
-element, and how the law enters the plastic update. It then describes
-global velocity scaling, which lets one model run through slow loading and
-fast rupture, and the other numerical controls.
-A benchmark checks the law [in simple shear](../benchmarks/faults-friction/simple-shear.md),
-and the tutorials show it at work in [earthquake cycles](../tutorial/tectonics/rsf/earthquake-cycles.md)
-and [slip events in a shear band](../tutorial/tectonics/rsf/rate-state-friction.mdx).
+This page explains the friction law, the slip rate in a continuum element
+and the numerical controls for slow loading and fast rupture.
+Two related questions are covered in this section.
+
+- [Two-state oscillations](./two-state-oscillations.md) shows how a single
+  slider can alternate between deep and shallow stress minima. This example
+  uses an independent two-state model.
+- [Weakening and breakdown work](./weakening-work.md) compares the area
+  under a prescribed velocity-step response with the work measured at a
+  point on a slipping fault.
+
+Check the law [in simple shear](../../benchmarks/faults-friction/simple-shear.md)
+or follow the tutorials on [earthquake cycles](../../tutorial/tectonics/rsf/earthquake-cycles.md)
+and [slip events in a shear band](../../tutorial/tectonics/rsf/rate-state-friction.mdx).
 
 ## Friction law
 
@@ -80,10 +87,8 @@ weakening and can become unstable
 With `0` the friction follows the current slip rate instantly. This is
 steady-state friction and needs no $D_c$.
 
-The [spring-slider tutorial](../tutorial/tectonics/rsf/drive-vs-slip.md)
-compares a drive step with a prescribed slip rate. See also
-[two-state oscillations](./two-state-oscillations.md) for a separate ODE model
-and [weakening work](./weakening-work.md) for the energy interpretation.
+The [spring-slider tutorial](../../tutorial/tectonics/rsf/drive-vs-slip.md)
+compares a drive step with a prescribed slip rate.
 
 ## Slip rate in a continuum element
 
@@ -124,7 +129,7 @@ RSF is available as `mat.rheology_type = elasto-plastic-rate-state-friction`
 (alias `elasto-plastic-rsf`) and
 `elasto-visco-plastic-rate-state-friction` (`elasto-visco-plastic-rsf`).
 They are the elasto-plastic and elasto-visco-plastic models of the
-[constitutive update](./solution-scheme/constitutive.md) with one change:
+[constitutive update](../solution-scheme/constitutive.md) with one change:
 the friction angle in the Mohr–Coulomb yield function is
 
 $$
@@ -169,7 +174,7 @@ $$
 $$
 
 At zero slip rate the slip law leaves state unchanged. For positive rates,
-the [reciprocal-step benchmark](../benchmarks/faults-friction/rsf/reciprocal-steps.md)
+the [reciprocal-step benchmark](../../benchmarks/faults-friction/rsf/reciprocal-steps.md)
 compares both updates against their continuous solutions.
 
 ### Bounds
@@ -197,7 +202,7 @@ An earthquake cycle spans loading at plate rates, about $10^{-9}$ m/s for
 hundreds of years, and slip near 1 m/s for seconds. With physical density,
 an explicit step is limited by the elastic wave speed to milliseconds, and a
 300-year interseismic period would need about $10^{12}$ steps. Ordinary
-[mass scaling](./solution-scheme/massscaling.md) fixes the scaled wave
+[mass scaling](../solution-scheme/massscaling.md) fixes the scaled wave
 speed from the boundary velocity, $c\,v_{bc}$. That keeps loading
 quasi-static, but a fault slipping $10^9$ times faster than the boundary
 then moves faster than the scaled waves, and inertia dominates the event.
@@ -374,7 +379,7 @@ events give about $1.5\times10^{16}$ N·m/m, an average slip of 5 m on the
 The point monitor can record the friction coefficient and state at chosen
 points with `monitor.output_dynamic_friction` and
 `monitor.output_state_variable`; see the
-[point monitor tutorial](../user-guide/running/point-monitors.md).
+[point monitor tutorial](../../user-guide/running/point-monitors.md).
 
 ## Parameters
 
