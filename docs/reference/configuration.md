@@ -38,6 +38,7 @@ material. A single value applies to every material.
 | `[bc]` | Velocity, traction, thermal and hydraulic boundary conditions, surface processes |
 | `[ic]` | Initial temperature, stress, weak zones and material layout |
 | `[mat]` | Rheology and material properties, per material |
+| `[slip_source]` | Earthquakes of known slip, applied in a band of elements |
 | `[monitor]` | Point monitors written as CSV time series |
 | `[debug]` | Diagnostic output |
 
@@ -65,6 +66,7 @@ feature:
 | Boundary conditions | [Velocity and traction](../user-guide/model-setup/boundary-conditions.md), [temperature](../user-guide/model-setup/temperature.md) |
 | Initial stress | [Initial stress](../user-guide/model-setup/initial-stress.md) |
 | Weak zones | [Weak zones](../user-guide/model-setup/weak-zones.md) |
+| Prescribed fault slip | [Prescribed fault slip](../user-guide/model-setup/prescribed-slip.md) |
 | Mechanical solver | [Choosing a mechanical solver](../user-guide/numerical-controls/solver.md) |
 | Remeshing | [Remeshing](../theory/remeshing.md), [MMG](../user-guide/numerical-controls/mmg.md) |
 | Rate-and-state friction | [Rate-and-state friction](../theory/rsf/index.md#parameters) |

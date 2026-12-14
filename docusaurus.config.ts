@@ -14,6 +14,7 @@ import rehypeKatex from 'rehype-katex';
 // RSF theory and tutorials cover #91; tutorial figures come from master 68cc2a0.
 // RSF slip-state update #198. The study bundle targets master dc17edc4.
 // Archived solver results were generated with its ancestor 0d76340b.
+// Prescribed fault slip covers #172; its results come from master dc17edc4.
 
 
 // This runs in Node.js - Don't use client-side code here (browser APIs, JSX...)
