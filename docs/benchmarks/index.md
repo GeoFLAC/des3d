@@ -9,8 +9,8 @@ description: How DynEarthSol compares with analytical, theoretical and independe
 
 Each benchmark runs DES on a problem with a known answer, an analytical
 solution, a theoretical prediction or an independent calculation, and shows
-how close DES comes and where the comparison stops. The inputs are in the
-DynEarthSol repository; each page says how to run them and what to expect.
+how close DES comes and where the comparison stops. Each page links to the inputs in DynEarthSol or a downloadable study bundle
+and explains how to run the comparison.
 
 DynEarthSol is also checked against stored results to catch unintended
 changes, and by functional tests that run in continuous integration; both are
@@ -21,13 +21,20 @@ listed below.
 | Benchmark | Compared with | Inputs |
 | --- | --- | --- |
 | [Shear bands with and without rate-and-state friction](./geodynamics/localization.md) | Band dips against the Arthur angle | `benchmarks/geodynamics/localization/` |
-| [Checking the friction law in simple shear](./faults-friction/simple-shear.md) | Closed-form stresses for static friction and steady-state and aging-law RSF | `benchmarks/faults-friction/simple_shear_rsf/` |
+| [Checking the friction law in simple shear](./faults-friction/simple-shear.md) | Closed-form stresses for static friction and steady-state and aging-law RSF | `benchmarks/simple_shear_rsf/` |
 | [Elastoplastic oedometer test](./mechanics/oedometer.md) | Closed-form Mohr–Coulomb stress path under uniaxial strain | `benchmarks/mechanics/oedometer/oedometer-2d.cfg` |
 | [Maxwell stress build-up in pure shear](./mechanics/maxwell.md) | Maxwell response at a constant strain rate | `benchmarks/mechanics/maxwell/maxwell.cfg` |
 | [Elastic circular opening: Kirsch limit](./mechanics/kirsch.md) | Kirsch stresses and displacement around an unlined opening | `benchmarks/poromechanics/` |
 | [Plastic tunnel: Salençon solution](./mechanics/salencon.md) | Salençon stresses, plastic radius and wall convergence for perfect Mohr–Coulomb plasticity | `benchmarks/poromechanics/` |
 | [Cooling of a half-space](./heat/half-space-cooling.md) | Error-function profile in 2D and 3D | `benchmarks/heat/half-space-cooling/diffusion.cfg` |
 | [Rate-and-state friction under a velocity step](./faults-friction/rsf-velocity-step.md) | Closed-form RSF response to a step in slip rate | `benchmarks/poromechanics/` |
+| [Reciprocal velocity steps](./faults-friction/rsf/reciprocal-steps.md) | Aging and slip relaxation for equal and opposite log-speed steps | [Study bundle](/downloads/rsf/slider-nucleation.zip) |
+| [Critical slider stiffness](./faults-friction/rsf/critical-stiffness.md) | Linear stability and independent integration of Ruina’s single-state slider | [Study bundle](/downloads/rsf/slider-nucleation.zip) |
+| [Elastic layers and a slider](./faults-friction/rsf/slider-equivalence.md) | Series stiffness and the uniform-slip solution | [Study bundle](/downloads/rsf/slider-nucleation.zip) |
+| [Periodic fault elasticity](./faults-friction/rsf/elastic-kernel.md) | Plane-strain Fourier stiffness for each wavelength | [Study bundle](/downloads/rsf/slider-nucleation.zip) |
+| [Fixed aging patch](./faults-friction/rsf/fixed-patch.md) | No-healing solution for the patch length and central stiffness | [Study bundle](/downloads/rsf/slider-nucleation.zip) |
+| [Expanding aging patch](./faults-friction/rsf/expanding-patch.md) | Large-speed estimates for length and midpoint state | [Study bundle](/downloads/rsf/slider-nucleation.zip) |
+| [Numerical accuracy](./faults-friction/rsf/numerical-accuracy.md) | Grid and time-step checks against spectral and analytical solutions | [Study bundle](/downloads/rsf/slider-nucleation.zip) |
 | [Fault-zone heating at fixed normal traction](./faults-friction/fault-heat.md) | Thermal weakening by shear heating: shear resistance, temperature and pore pressure against a differential reference | `benchmarks/poromechanics/` |
 | [Poromechanics](./poromechanics/index.md) | Consolidation, groundwater and unsaturated flow, openings, injection and heat transport against analytical and independent solutions | `benchmarks/poromechanics/`, `tests/functional/hydromechanics/` |
 
