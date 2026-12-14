@@ -80,8 +80,9 @@ README; `resources/SETUP.md` has a short build recipe.
 
 ## Prerequisites
 
-This tutorial follows the ones before it in this section and uses what they
-cover. Before starting, ensure you have:
+This tutorial follows the fundamental-mechanics and groundwater tutorials and
+uses what they cover; Mohr–Coulomb plasticity first appears, without softening,
+in the [embankment](../groundwater-slopes/embankment.md). Before starting, ensure you have:
 
 - ✅ DynEarthSol compiled in 2D, `make ndims=2` (a source tree from before
   late November 2026 needs `make ndims=2 usemmg=1`); see
