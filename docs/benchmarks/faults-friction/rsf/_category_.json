@@ -1,0 +1,8 @@
+{
+  "label": "Rate steps, sliders and nucleation",
+  "position": 4,
+  "link": {
+    "type": "generated-index",
+    "description": "Compare a prescribed cell, a spring slider and a periodic fault using the same friction laws."
+  }
+}

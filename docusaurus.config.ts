@@ -12,6 +12,8 @@ import rehypeKatex from 'rehype-katex';
 // merged in master a71be6e, where the parameter reference is generated. The
 // partly saturated pages follow #182 at fac9f7e.
 // RSF theory and tutorials cover #91; tutorial figures come from master 68cc2a0.
+// RSF slip-state update #198. The study bundle targets master dc17edc4.
+// Archived solver results were generated with its ancestor 0d76340b.
 
 
 // This runs in Node.js - Don't use client-side code here (browser APIs, JSX...)

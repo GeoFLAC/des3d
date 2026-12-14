@@ -80,6 +80,11 @@ weakening and can become unstable
 With `0` the friction follows the current slip rate instantly. This is
 steady-state friction and needs no $D_c$.
 
+The [spring-slider tutorial](../tutorial/tectonics/rsf/drive-vs-slip.md)
+compares a drive step with a prescribed slip rate. See also
+[two-state oscillations](./two-state-oscillations.md) for a separate ODE model
+and [weakening work](./weakening-work.md) for the energy interpretation.
+
 ## Slip rate in a continuum element
 
 The law needs a slip rate, but an element carries a strain rate. DES3D
@@ -143,14 +148,29 @@ In each element and each step, DES3D:
 
 1. computes $V$ from the current strain rate (option 1) or velocity
    (option 0);
-2. advances the state explicitly with the step $\Delta t$,
-   $\theta^{n+1} = \theta^n + \Delta t\,\dot\theta(V,\theta^n)$;
+2. holds the sampled rate fixed while advancing the state over $\Delta t$;
 3. evaluates $\mu(V,\theta^{n+1})$ and $\phi=\arctan\mu$;
 4. performs the elasto-plastic (or elasto-visco-plastic) stress update with
    that friction angle.
 
 With several materials in an element, $a$, $b$, $V_0$ and $D_c$ are
 averaged over the element's markers, as are the friction angles.
+
+The aging law uses forward Euler. The slip law uses the exact solution
+at constant positive $V$. With $q=\ln(V\theta/D_c)$, the slip law gives
+$\dot q=\dot\theta/\theta=-(V/D_c)q$. Thus, before applying the state bounds,
+
+$$
+\begin{aligned}
+\theta^{n+1}_{\rm aging} &= \theta^n+\Delta t(1-V\theta^n/D_c),\\
+\theta^{n+1}_{\rm slip} &= \theta^n \exp\!\left[(e^{-V\Delta t/D_c}-1)
+\ln(V\theta^n/D_c)\right].
+\end{aligned}
+$$
+
+At zero slip rate the slip law leaves state unchanged. For positive rates,
+the [reciprocal-step benchmark](../benchmarks/faults-friction/rsf/reciprocal-steps.md)
+compares both updates against their continuous solutions.
 
 ### Bounds
 
@@ -159,9 +179,8 @@ The update keeps the law finite in extreme states:
 | Quantity | Bound |
 | --- | --- |
 | $\theta$ | $10^{-12}$ to $10^{12}$ s |
-| $V$ in the law | at least $10^{-16}$ m/s |
+| $V$ in the friction coefficient and aging update | at least $10^{-16}$ m/s |
 | $\mu$ | at least $10^{-6}$ |
-| $V\theta/D_c$ in the slip law | at least $10^{-10}$; a step that would make $\theta\le0$ resets it to $D_c/V$ |
 
 The state starts at steady state at the reference rate,
 $\theta_0 = D_c/V_0$, so $\mu=\mu_0$ at the start. The initial PT
@@ -266,8 +285,8 @@ sparse interseismic frames and dense coseismic frames.
 
 ### Limiting the state change per step
 
-The explicit state update is accurate only if the slip in one step is small
-compared with $D_c$. While the inverse-speed term controls, the GVS displacement estimate
+Even with the exact slip-law update at fixed rate, a changing rate must
+be resolved in time. While the inverse-speed term controls, the GVS displacement estimate
 is $0.5\,l_{\min}/c$, set by the element size rather than $D_c$. For the aging law, the
 update is stable only if $\Delta t\,V/D_c<2$. When $0.5\,l_{\min}/c$ is
 not small compared with $D_c$, set `control.rsf_dtheta_max` $=f$. It adds

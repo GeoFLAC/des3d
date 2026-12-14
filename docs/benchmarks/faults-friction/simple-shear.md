@@ -32,7 +32,7 @@ equations used below.
 | Dimension | 2D |
 | Build | `make ndims=2` |
 | Run time | about 30 s for all cases, one thread |
-| Inputs | `benchmarks/faults-friction/simple_shear_rsf/` in the DynEarthSol repository |
+| Inputs | `benchmarks/simple_shear_rsf/` in the DynEarthSol repository |
 | Checked with | DynEarthSol `68cc2a0` |
 
 :::
@@ -101,12 +101,15 @@ the $10^{-16}$ m/s floor and the state grows almost linearly with time,
 $\theta \approx \theta_0 + t$. The check iterates DES's discrete update
 independently.
 
+For both aging and slip under matched increases and decreases in rate,
+see the [reciprocal-step comparison](./rsf/reciprocal-steps.md).
+
 ## Input and how to run
 
 Build `dynearthsol2d` in the DES root, then:
 
 ```bash
-cd benchmarks/faults-friction/simple_shear_rsf
+cd benchmarks/simple_shear_rsf
 python3 run_simple_shear_benchmark.py --clean --aging-transient --healing
 python3 plot_simple_shear_benchmark.py -o simple_shear_benchmark.png
 ```
