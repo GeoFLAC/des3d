@@ -27,7 +27,7 @@ case takes minutes on a laptop; the second about half an hour.
 | Dimension | 2D |
 | Build | `make ndims=2` |
 | Run time | 12 minutes (rifting, to 100 kyr) and 22 minutes (subduction, to 5 Myr) on 6 threads |
-| Inputs | `examples/tectonics/core-complex.cfg`, `examples/tectonics/subduction.cfg` and the tutorial package |
+| Inputs | `examples/core-complex.cfg`, `examples/subduction.cfg` and the tutorial package |
 | Checked with | Part 1: DynEarthSol `68cc2a0` (relief, dip and element count as stated); Part 2: DynEarthSol `68cc2a0` (slab-tip depths, mesh growth and step count as stated; serpentinite and eclogite counts within 10 %; deepest trench point about 1 km deeper than stated, within the run-to-run scatter described under Exercise 3) |
 
 :::
@@ -80,8 +80,9 @@ README; `resources/SETUP.md` has a short build recipe.
 
 ## Prerequisites
 
-This tutorial follows the ones before it in this section and uses what they
-cover. Before starting, ensure you have:
+This tutorial follows the fundamental-mechanics and groundwater tutorials and
+uses what they cover; Mohr–Coulomb plasticity first appears, without softening,
+in the [embankment](../groundwater-slopes/embankment.md). Before starting, ensure you have:
 
 - ✅ DynEarthSol compiled in 2D, `make ndims=2` (a source tree from before
   late November 2026 needs `make ndims=2 usemmg=1`); see
@@ -99,7 +100,9 @@ cover. Before starting, ensure you have:
 [Velocity boundary conditions (3D)](../../user-guide/model-setup/vbc-3d.md) and
 [Rate-and-state friction](./rsf/rate-state-friction.mdx) are not needed here: both
 examples are 2D with steady wall velocities and no earthquake cycles. The
-next tutorial, [Coupling with GoSPL](../advanced/couplinggospl.md), adds surface processes
+next tutorials, [Thermal structure: a lithospheric rift](./lithospheric-rift.md)
+and [Convergent wedges](./accretionary-wedge.md), build on Part 1;
+[Coupling with GoSPL](../advanced/couplinggospl.md) later adds surface processes
 to models like these.
 
 :::caution A default build is not enough
@@ -175,7 +178,7 @@ A Lagrangian mesh follows the material, so elements distort as faults slip.
 When the worst element quality drops below `min_quality` (checked every
 `quality_check_step_interval` steps), or a boundary moves by more than
 `max_boundary_distortion` × `resolution`, DES rebuilds the mesh and maps the
-fields onto it. `remeshing_option = 11` restores the bottom boundary to its
+fields onto it. `remeshing_option = 1` restores the bottom boundary to its
 initial depth. Markers carry material identity across remeshes. With MMG the
 rebuild is adaptive: elements are sized from accumulated plastic strain, so
 faults get finer elements and the quiet far field stays coarse. See
@@ -184,7 +187,7 @@ faults get finer elements and the quiet far field stays coarse. See
 ## Part 1: Rifting a brittle crust (core complex)
 
 The bundled example
-[`examples/tectonics/core-complex.cfg`](https://github.com/GeoFLAC/DynEarthSol/blob/master/examples/tectonics/core-complex.cfg)
+[`examples/core-complex.cfg`](https://github.com/GeoFLAC/DynEarthSol/blob/master/examples/core-complex.cfg)
 stretches a single 10 km brittle layer with a pre-cut dipping fault. With
 strain softening the fault keeps slipping, its footwall rises and rotates,
 and the fault surface flattens into a dome. This is the rolling-hinge
@@ -237,7 +240,7 @@ refined_zonex = [0.3, 0.7]
 refined_zoney = [0.0, 1.0]
 refined_zonez = [0.0, 1.0]
 quality_check_step_interval = 500
-remeshing_option = 11
+remeshing_option = 1
 
 [control]
 surface_process_option = 1
@@ -292,7 +295,7 @@ Section by section:
 - **`[mesh]`** builds a 100 × 10 km box. `meshing_option = 2` refines the
   central 40 % in x at `resolution`, and lets the flanks coarsen up to
   `largest_size` times that. `ylength` is read but unused in 2D.
-  `remeshing_option = 11` flattens the bottom back to 10 km depth at every
+  `remeshing_option = 1` flattens the bottom back to 10 km depth at every
   remesh.
 - **`[control]`** turns on surface diffusion and sets the mass scaling.
   `inertial_scaling` is the factor by which density is inflated to lengthen
@@ -324,8 +327,8 @@ The parameters you will change most often:
 ### Step 3: Run
 
 ```bash
-cd DynEarthSol/examples/tectonics
-OMP_NUM_THREADS=6 ../../dynearthsol2d core-complex.cfg
+cd DynEarthSol/examples
+OMP_NUM_THREADS=6 ../dynearthsol2d core-complex.cfg
 ```
 
 As shipped the file stops at 50 kyr, which is enough to see the fault break
@@ -496,18 +499,19 @@ Change one parameter at a time, and keep a log of what you changed.
 ### Going further: a lithospheric rift
 
 `core-complex.cfg` has no mantle, no temperature and no viscosity.
-[`examples/tectonics/rifting-2d.cfg`](https://github.com/GeoFLAC/DynEarthSol/blob/master/examples/tectonics/rifting-2d.cfg)
+[`examples/rifting-2d.cfg`](https://github.com/GeoFLAC/DynEarthSol/blob/master/examples/rifting-2d.cfg)
 adds all three: a 500 × 150 km crust-over-mantle lithosphere read from a
 `.poly` file (the one used in [Making a complex mesh](../../user-guide/model-setup/poly-meshes.md)),
 `elasto-visco-plastic` rheology, a 100 Myr half-space geotherm and a Gaussian
 weak zone. It runs for 2 Myr at 6 km resolution. Everything in Part 2 that
 is new relative to Part 1 appears there first, so it is a good intermediate
-step.
+step; [Thermal structure: a lithospheric rift](./lithospheric-rift.md) works
+through it, on a cold and a warm plate.
 
 ## Part 2: Subduction
 
 :::note Part 2 needs a recent master
-The example below, `examples/tectonics/subduction.cfg`, and the phase-change engine it
+The example below, `examples/subduction.cfg`, and the phase-change engine it
 uses (`phase_change_option = 3` on a virtual-topology marker grid) reached
 DynEarthSol `master` on 30 October 2026 with
 [pull request #110](https://github.com/GeoFLAC/DynEarthSol/pull/110). A clone
@@ -518,7 +522,7 @@ number above zero.
 :::
 
 The example
-[`examples/tectonics/subduction.cfg`](https://github.com/GeoFLAC/DynEarthSol/blob/master/examples/tectonics/subduction.cfg)
+[`examples/subduction.cfg`](https://github.com/GeoFLAC/DynEarthSol/blob/master/examples/subduction.cfg)
 with its mesh file `poly-subduction.poly` pushes an oceanic plate under a
 fixed overriding plate. A short slab is already in the mantle at the start,
 so the plate interface exists from the first step. Two metamorphic reactions
@@ -576,9 +580,9 @@ Three things to notice:
   because the phase-change rules create them.
 - The halo is what makes the example affordable: 6 km elements everywhere
   except a band where the interface needs them finer.
-- The internal segments are discarded at the first remesh
-  (`is_discarding_internal_segments = yes`). After that the slab is carried
-  by the markers alone, which is why `has_marker_output = yes` is set.
+- The internal segments shape only the initial mesh: MMG remeshes without
+  them. After the first remesh the slab is carried by the markers alone, which
+  is why `has_marker_output = yes` is set.
 
 ![Initial geometry around the trench: sediment over oceanic crust, the 7 km slab dipping 30° to 40 km depth, the refined mantle halo, and the 3 km virtual-topology grid with the cells above the slab top that turn mantle into serpentinite](../img/tectonics/subduction-geometry.svg)
 
@@ -606,7 +610,6 @@ smallest_size = 0.04
 quality_check_step_interval = 1000
 min_quality = 0.2
 remeshing_option = 13       # restore the side walls (needs MMG)
-is_discarding_internal_segments = yes
 mmg_hausd_factor = 0.1
 max_boundary_distortion = 1
 mmg_aniso_wall_ratio = 2
@@ -737,11 +740,11 @@ The parameters you will change most often:
 
 ### Step 3: Run
 
-Run from `examples/tectonics/` so the `.poly` path resolves:
+Run from `examples/` so the `.poly` path resolves:
 
 ```bash
-cd DynEarthSol/examples/tectonics
-OMP_NUM_THREADS=6 ../../dynearthsol2d subduction.cfg
+cd DynEarthSol/examples
+OMP_NUM_THREADS=6 ../dynearthsol2d subduction.cfg
 ```
 
 The full run takes about 22 minutes on 6 threads, with the mesh growing from
@@ -866,9 +869,9 @@ as robust.
 
 ### Restart case: stop the convergence and see what carries on
 
-A run can be continued from any checkpoint with changed settings. DES writes a
-checkpoint every `checkpoint_frame_interval` frames, 10 by default, so the
-reference run leaves its last one at frame 100, 5 Myr. The example is already
+A run can be continued from any frame with changed settings: every frame DES
+writes holds the data a restart needs. The reference run's last frame is
+frame 100, at 5 Myr. The example is already
 set up to restart from it; switch the restart on, give the run another two
 million years and stop the push:
 

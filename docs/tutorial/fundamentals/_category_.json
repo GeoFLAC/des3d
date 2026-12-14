@@ -4,6 +4,6 @@
   "link": {
     "type": "generated-index",
     "slug": "/category/fundamental-mechanics",
-    "description": "Apply a load, hold elastic equilibrium, then explore continued Maxwell creep with pseudo-transient mechanics"
+    "description": "Build a first model, solve it with the PT and the explicit solvers, and start it under gravity."
   }
 }

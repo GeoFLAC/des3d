@@ -1,5 +1,5 @@
 ---
-sidebar_position: 2
+sidebar_position: 3
 slug: /tutorial/pt-maxwell
 title: Maxwell creep under a held load
 description: Compare continued physical creep with an independent discrete Maxwell reference using both PT schemes.
@@ -22,10 +22,10 @@ Run the commands below from `DynEarthSol-pt-tutorial/pt-tutorial`.
 | | |
 | --- | --- |
 | Dimension | 2D |
-| Build | `make ndims=2 hdf5=0` |
+| Build | `make ndims=2` |
 | Run time | under a second per case, one thread |
 | Inputs | the PT tutorial bundle (`maxwell-0.cfg`, `maxwell-1.cfg`, `analyze_pt.py`) |
-| Checked with | figures from DynEarthSol `707e481`; reproduced on `68cc2a0` |
+| Checked with | figures from DynEarthSol `707e481`; reproduced on `68cc2a0` and `8349ddc` |
 
 :::
 

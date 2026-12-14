@@ -8,7 +8,7 @@ description: Build DynEarthSol, run a small 2D rifting model in about two minute
 # Quickstart
 
 This page takes you from source code to a result in a few minutes. You will
-build the 2D executable, run the shipped example `examples/tectonics/core-complex.cfg`,
+build the 2D executable, run the shipped example `examples/core-complex.cfg`,
 and look at the normal fault that forms as a brittle crust is pulled apart.
 
 ## 1. Build
@@ -31,7 +31,7 @@ Run the example in its own folder so the output stays together:
 ```console
 mkdir quickstart
 cd quickstart
-cp ../examples/tectonics/core-complex.cfg .
+cp ../examples/core-complex.cfg .
 OMP_NUM_THREADS=4 ../dynearthsol2d core-complex.cfg
 ```
 
@@ -57,19 +57,19 @@ The run writes, under the model name `result3`:
 
 | File | Contents |
 | --- | --- |
-| `result3.save.000000` … `000033` | 34 saved frames of all fields |
-| `result3.chkpt.*` | checkpoints for [restarting](../user-guide/running/restart.md) |
+| `result3.save.000000.vtkhdf` … `000033.vtkhdf` | 34 saved frames of all fields; a run can be [restarted](../user-guide/running/restart.md) from any of them |
 | `result3.info` | one line per frame: step, time, time step, wall time, mesh size |
 | `result3.manifest` | how and where the run was built and run ([provenance](../user-guide/running/diagnostics.md#provenance)) |
 
-Convert the frames to VTK and open them in [ParaView](https://www.paraview.org):
+[ParaView](https://www.paraview.org) 5.11 or newer opens the `.vtkhdf` frames
+directly: open the `result3.save.*.vtkhdf` series and colour it by
+`plastic strain`. For an older viewer, convert them to VTK first:
 
 ```console
 ../2vtk.py result3
 ```
 
-This writes `result3.000000.vtu` to `result3.000033.vtu`. Open the series in
-ParaView and colour it by `plastic strain`.
+This writes `result3.000000.vtu` to `result3.000033.vtu`.
 
 Or plot the last frame with Python, using the reader shipped with DES:
 
@@ -111,7 +111,8 @@ layer has hardly deformed.
   the fault weakens. Give each run a new `modelname`.
 - Read [Running DynEarthSol](./run.md) and
   [Visualizing outputs](./visualize.md) for more options.
-- Continue with the
+- Build a model of your own in [Your first model](../tutorial/fundamentals/first-model.md),
+  the start of the [tutorials](../tutorial/fundamentals/first-model.md), or go straight to the
   [rifting and subduction tutorial](../tutorial/tectonics/rifting-subduction.md),
   which builds on this kind of model.
 - Look up any parameter in the
