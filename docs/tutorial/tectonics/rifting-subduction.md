@@ -100,7 +100,8 @@ in the [embankment](../groundwater-slopes/embankment.md). Before starting, ensur
 [Velocity boundary conditions (3D)](../../user-guide/model-setup/vbc-3d.md) and
 [Rate-and-state friction](./rsf/rate-state-friction.mdx) are not needed here: both
 examples are 2D with steady wall velocities and no earthquake cycles. The
-next tutorial, [Convergent wedges](./accretionary-wedge.md), builds on Part 1;
+next tutorials, [Thermal structure: a lithospheric rift](./lithospheric-rift.md)
+and [Convergent wedges](./accretionary-wedge.md), build on Part 1;
 [Coupling with GoSPL](../advanced/couplinggospl.md) later adds surface processes
 to models like these.
 
@@ -504,7 +505,8 @@ adds all three: a 500 × 150 km crust-over-mantle lithosphere read from a
 `elasto-visco-plastic` rheology, a 100 Myr half-space geotherm and a Gaussian
 weak zone. It runs for 2 Myr at 6 km resolution. Everything in Part 2 that
 is new relative to Part 1 appears there first, so it is a good intermediate
-step.
+step; [Thermal structure: a lithospheric rift](./lithospheric-rift.md) works
+through it, on a cold and a warm plate.
 
 ## Part 2: Subduction
 

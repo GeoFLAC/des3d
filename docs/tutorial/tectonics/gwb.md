@@ -1,5 +1,5 @@
 ---
-sidebar_position: 3
+sidebar_position: 4
 slug: /tutorial/gwb
 title: Initial conditions from Geodynamic World Builder
 description: Set the initial temperature, materials and weak zone of a DES model from a Geodynamic World Builder world file
