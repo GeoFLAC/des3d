@@ -573,9 +573,8 @@ area, here 1.5 × 250² m² to match the uniform mesh:
 
 `make_ramp_poly.py 16 14 ramp-ov2.poly` writes this file; any other xa and xb
 give another arrangement. The internal segments shape only the initial mesh:
-with MMG, DES keeps no internal segments (`is_discarding_internal_segments =
-yes`), and markers carry the materials, so the decollements can deform and
-fold.
+MMG remeshes without them, and markers carry the materials, so the
+decollements can deform and fold.
 
 ### Run and plot
 

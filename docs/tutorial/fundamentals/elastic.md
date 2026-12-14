@@ -18,10 +18,10 @@ a larger load.
 | | |
 | --- | --- |
 | Dimension | 2D (a 3D variant is described at the end) |
-| Build | `make ndims=2 hdf5=0` |
+| Build | `make ndims=2` |
 | Run time | under a second per case, one thread |
 | Inputs | the PT tutorial bundle (`elastic-0.cfg`, `elastic-1.cfg`, `analyze_pt.py`) |
-| Checked with | figures from DynEarthSol `707e481`; reproduced on `68cc2a0` |
+| Checked with | figures from DynEarthSol `707e481`; reproduced on `68cc2a0` and `8349ddc` |
 
 :::
 
@@ -36,12 +36,13 @@ The config parser is bundled with the source.
 ```bash
 git clone https://github.com/GeoFLAC/DynEarthSol.git DynEarthSol-pt-tutorial
 cd DynEarthSol-pt-tutorial
-make -j2 ndims=2 hdf5=0
+make -j2 ndims=2
 ./dynearthsol2d --help
 ```
 
-`make` fetches the required `nanoflann` submodule. This exercise needs no
-MMG, Exodus, GPU or HDF5 build. Confirm that help includes `PT_option`,
+`make` fetches and builds the required submodules, MMG with cmake among
+them, and needs HDF5; see [installation](../../getting-started/installation.md). This exercise needs no
+Exodus or GPU build. Confirm that help includes `PT_option`,
 `PT_use_running_scale` and `PT_absolute_tolerance`.
 
 Prepare Python in the same checkout:
@@ -49,7 +50,7 @@ Prepare Python in the same checkout:
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install numpy matplotlib
+python -m pip install numpy matplotlib h5py
 export OMP_NUM_THREADS=1
 export OMP_DYNAMIC=FALSE
 ```
@@ -244,7 +245,7 @@ describes unchanged-control continuation.
 ## Repeat in 3D or continue to creep
 
 The same elastic inputs run in 3D. From the solver checkout root, build
-`make -j2 ndims=3 hdf5=0`, copy the bundle to a **new output directory**,
+`make -j2 ndims=3`, copy the bundle to a **new output directory**,
 then replace `../dynearthsol2d` with `../dynearthsol3d` in the run commands.
 The analysis script detects the dimension. In 3D the cell also has roller
 y sides; the expected confined response is the same. The reload checking
