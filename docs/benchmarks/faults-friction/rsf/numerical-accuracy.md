@@ -9,14 +9,14 @@ title: "Which predictions agree within two percent?"
 
 ![Full velocity-field errors on successively refined grids and with four elastic intervals per friction sample](./img/refinement.png)
 
-**a** The slip law at $a/b=0.8$, with the same number of samples for friction and elasticity. **b** Three slip-law runs at 128 fault samples per $L_b$. The gray bars use one P1 edge per sample, the colored bars four. The shaded region marks the 2% target. Every velocity difference uses the whole period without shifting the peaks or rescaling the amplitudes.
+**a** The slip law at $a/b=0.8$, with the same number of samples for friction and elasticity. **b** Three slip-law runs at 128 fault samples per $L_b$. The legend counts DES elastic cells per $L_b$. The gray bars use one triangle edge per fault sample (128 cells), and the colored bars use four (512 cells). The shaded region marks the 2% target. Every velocity difference uses the whole period without shifting the peaks or rescaling the amplitudes.
 
 ## Error definitions
 
 Use the [periodic interface](../../../tutorial/tectonics/rsf/nucleation.md), the same random field on the physical grid, and the [spectral reference](./elastic-kernel.md). For a scalar prediction $p$ and measurement $m$ record the signed gap $100(m/p-1)$. A result passes if its absolute value is at most 2%. For velocity fields use
 
 $$
-E_V=100\frac{\sum_j|V_j^{\rm P1}-V_j^{\rm ref}|}
+E_V=100\frac{\sum_j|V_j^{\rm DES}-V_j^{\rm ref}|}
                   {\sum_j|V_j^{\rm ref}|}.
 $$
 
@@ -35,7 +35,7 @@ $$
 
 The code retains the first $N/2+1$ real-FFT multipliers of the refined element operator. For the Nyquist cosine the two opposite wavenumbers have equal stiffness. The zero mode remains stress controlled. No spectral stiffness is substituted in the P1 solver. This transfer requires uniform periodic geometry. It does not introduce new friction sites.
 
-| Slip law $a/b$ | $E_V$ at 128 P1 cells | $E_V$ at 512 P1 cells | Halving the time-step factor at 64 cells |
+| Slip law $a/b$ | $E_V$, DES with 128 cells | $E_V$, DES with 512 cells | Halving the time-step factor at 64 cells |
 | ---: | ---: | ---: | ---: |
 | 0.80 | 2.124% | 0.138% | 0.191% |
 | 0.90 | 4.086% | 0.397% | 0.088% |
@@ -61,7 +61,7 @@ Start from the existing [fault archives](../../../tutorial/tectonics/rsf/nucleat
 <details>
 <summary>Baseline input · four spectral controls if missing</summary>
 
-Use the existing `des_rsf.so` from the [22 P1 runs](../../../tutorial/tectonics/rsf/nucleation.md#run-and-measure). The [elastic benchmark](./elastic-kernel.md#run-and-check) and `run.sh` already include these controls.
+Use the existing `des_rsf.so` from the [22 DES runs](../../../tutorial/tectonics/rsf/nucleation.md#run-and-measure). The [elastic benchmark](./elastic-kernel.md#run-and-check) and `run.sh` already include these controls.
 
 ```sh
 set -eu

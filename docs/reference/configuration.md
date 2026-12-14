@@ -67,7 +67,7 @@ feature:
 | Weak zones | [Weak zones](../user-guide/model-setup/weak-zones.md) |
 | Mechanical solver | [Choosing a mechanical solver](../user-guide/numerical-controls/solver.md) |
 | Remeshing | [Remeshing](../theory/remeshing.md), [MMG](../user-guide/numerical-controls/mmg.md) |
-| Rate-and-state friction | [Rate-and-state friction](../theory/rate-state-friction.md#parameters) |
+| Rate-and-state friction | [Rate-and-state friction](../theory/rsf/index.md#parameters) |
 | Point monitors | [Point monitors](../user-guide/running/point-monitors.md) |
 | Restart | [Checkpointing and restart](../user-guide/running/restart.md) |
 

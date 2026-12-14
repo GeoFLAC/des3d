@@ -23,7 +23,7 @@ Start with uniform $V_0=10^{-9}$ m/s and draw $\Omega_0=V_0\theta_0/D_c$ uniform
 
 Read **down each column** at the same position along the fault. Then compare the two columns at the same color. Each color marks the first crossing of a target peak speed from $10^{-6}$ to $10^{-2}$ m/s. The two laws reach these stages at different times. All panels use the same spatial window. The bars above retain only the part of each speed profile at or above 10% of its peak.
 
-**a–b · Slip rate.** For aging the fast region spreads on both sides and stays fast inside, a crack-like pattern. For slip the fast region narrows and moves right, a pulse-like pattern. At $x/L_b=44$ the speed at the last stage is 35.4% of the peak for aging and 0.022% for slip. The open circles show the final [spectral reference](../../../benchmarks/faults-friction/rsf/elastic-kernel.md).
+**a–b · Slip rate.** For aging the fast region spreads on both sides and stays fast inside, a crack-like pattern. For slip the fast region narrows and moves right, a pulse-like pattern. At $x/L_b=44$ the speed at the last stage is 35.4% of the peak for aging and 0.022% for slip. The lines are DES results. The open circles show the final [spectral reference](../../../benchmarks/faults-friction/rsf/elastic-kernel.md).
 
 **c–d · Added slip.** The reference time $t_0$ is the first crossing of $10^{-8}$ m/s, earlier than the first color shown. At each point,
 
@@ -110,16 +110,16 @@ $$
 
 The aging region grows in both directions. The slip region narrows and moves right. Changing the seed can reverse that direction. The final ordering persists at 5% and 20%. The lengths count all fast cells. Compare these widths with the [half-length measured from stress-rate peaks](../../../benchmarks/faults-friction/rsf/expanding-patch.md). Slower material behind the front can keep slipping.
 
-These are quasi-static interface solutions. They do not establish dynamic rupture, a universal law-to-shape correspondence, or spontaneous localization in a finite-thickness DES plastic layer. See [weakening work](../../../theory/weakening-work.md) for the energy diagnostic.
+These are quasi-static interface solutions. They do not establish dynamic rupture, a universal law-to-shape correspondence, or spontaneous localization in a finite-thickness DES plastic layer. See [weakening work](../../../theory/rsf/weakening-work.md) for the energy diagnostic.
 
 ## Vary the friction parameters
 
 For aging, compare the [fixed-patch limit](../../../benchmarks/faults-friction/rsf/fixed-patch.md) with the [expanding patch](../../../benchmarks/faults-friction/rsf/expanding-patch.md). For slip, first examine [when the velocity peak starts to move](./slip-acceleration.md), then [align the profiles on the stress maximum](./pulse-tip.md).
 
-These four pages use the same 22 P1 runs at two resolutions. Keep `triangle.txt`, `des_rsf.so` and the two $a/b=0.8$ files from [the paired test](#run-and-measure). The next block completes the archive, including the [high-state control](../../../benchmarks/faults-friction/rsf/fixed-patch.md#numerical-check). Skip cases already present.
+These four pages use the same 22 DES runs at two resolutions. Keep `triangle.txt`, `des_rsf.so` and the two $a/b=0.8$ files from [the paired test](#run-and-measure). The next block completes the archive, including the [high-state control](../../../benchmarks/faults-friction/rsf/fixed-patch.md#numerical-check). Skip cases already present.
 
 <details>
-<summary>Full sweep input · 20 additional P1 runs and extraction for all 22</summary>
+<summary>Full sweep input · 20 additional DES runs and extraction for all 22</summary>
 
 Run after the pair above. The first loop adds both coarse-grid cases at $a/b=0.8$. The second adds nine cases per resolution. Only aging at $a/b=0.3$ uses the high-state draw $[1,2)$. With all 22 files already available, use just the last command.
 

@@ -61,7 +61,7 @@ At $x'=0.5L_b$ and the 10 mm/s cutoff, the prediction is **1.596**. For reproduc
 | 0.90 | 1.300 | 1.301 | 1.293 | −18% |
 | 0.95 | 1.419 | 1.396 | 1.396 | −12% |
 
-The spatial resolution and state sampling checks change the result less than the discrepancy with the asymptote at this distance. The gap could reflect the finite pulse width, a finite weakening zone or the imposed-step approximation. These checks cannot isolate a single cause or measure $G_c$ independently. See [local breakdown work](../../../theory/weakening-work.md) for the history-dependent observable.
+The spatial resolution and state sampling checks change the result less than the discrepancy with the asymptote at this distance. The gap could reflect the finite pulse width, a finite weakening zone or the imposed-step approximation. These checks cannot isolate a single cause or measure $G_c$ independently. See [local breakdown work](../../../theory/rsf/weakening-work.md) for the history-dependent observable.
 
 Use the [shared run commands](./nucleation.md#vary-the-friction-parameters). In `output/front_metrics.csv` divide `slip_half_Dc` by the square root of `log_half` or `log_one`. The fields in `output/front_profiles.npz` are generated from the archived solutions, with linear spatial interpolation for off-grid slip and state.
 
@@ -69,9 +69,9 @@ Use the [shared run commands](./nucleation.md#vary-the-friction-parameters). In 
 
 ![The global speed during local peak stress and the slip predicted from two work estimates](./img/rsf/pulse_history.png)
 
-**a** At the 10 mm/s observation identify the material point $0.5L_b$ behind the stress peak. Read the global maximum speed when this site experienced peak stress. For $a/b=0.8$ it was only $0.0084$ mm/s. The front has accelerated by a factor of about 1,200 since then. The factors at 0.9 and 0.95 are about 6 and 1.9. These are ratios of global speeds, not the local velocity jump.
+**a** At the 10 mm/s observation identify the material point $0.5L_b$ behind the stress peak. Read the global maximum speed when this site experienced peak stress. For $a/b=0.8$ it was only $8.4\times10^{-6}$ m/s ($0.0084$ mm/s). The front has accelerated by a factor of about 1,200 since then. The factors at 0.9 and 0.95 are about 6 and 1.9. These are ratios of global speeds, not the local velocity jump.
 
-**b** Compare observed slip with Eq. 47 and a diagnostic substitution. Define $g=G/(b\sigma D_c)$. The square-root solution gives $\delta'/D_c=4\sqrt{g\,x'/(\pi L_b)}$. At the chosen offset the energy required to match the amplitude would therefore be $g_{\rm req}=\pi(\delta'/D_c)^2/8$. Compare this with the step estimate $\ln R_i$ and the [actual local stress-history integral](../../../theory/weakening-work.md) through the cutoff. The diamonds substitute $W_b$ for $G$ in this expression.
+**b** The bars show slip computed with DES triangles and the DES friction routine. Compare them with the open circles (Eq. 47) and the diamonds (measured work). Define $g=G/(b\sigma D_c)$. The square-root solution gives $\delta'/D_c=4\sqrt{g\,x'/(\pi L_b)}$. At the chosen offset the energy required to match the amplitude would therefore be $g_{\rm req}=\pi(\delta'/D_c)^2/8$. Compare this with the step estimate $\ln R_i$ and the [actual local stress-history integral](../../../theory/rsf/weakening-work.md) through the cutoff. The diamonds substitute $W_b$ for $G$ in this expression.
 
 | $a/b$ | Step estimate | $W_b/(b\sigma D_c)$ | $g_{\rm req}$ | Local logarithmic slope |
 | ---: | ---: | ---: | ---: | ---: |

@@ -22,7 +22,7 @@ with OpenACC.
 | --- | --- | --- |
 | Rifting, subduction and core complexes | Strain-weakening plasticity, weak zones, remeshing, markers, phase changes | [Rifting and subduction](../tutorial/tectonics/rifting-subduction.md) |
 | Convergent wedges | Basal décollement friction, `.poly` geometry | [Convergent wedges](../tutorial/tectonics/accretionary-wedge.md) |
-| Earthquake cycles and slow slip | Rate-and-state friction, global velocity scaling | [Rate-and-state friction](../theory/rate-state-friction.md), [Creep or earthquakes](../tutorial/tectonics/rsf/earthquake-cycles.md) |
+| Earthquake cycles and slow slip | Rate-and-state friction, global velocity scaling | [Rate-and-state friction](../theory/rsf/index.md), [Creep or earthquakes](../tutorial/tectonics/rsf/earthquake-cycles.md) |
 | Static and slowly loaded equilibrium | Pseudo-transient (PT) mechanics | [Choosing a mechanical solver](../user-guide/numerical-controls/solver.md), [Elastic loading](../tutorial/fundamentals/elastic.md) |
 | Groundwater, consolidation and slopes | Biot poromechanics, partly saturated flow, groundwater heat transport | [Poromechanics](../theory/poromechanics.md), [poromechanics benchmarks](../benchmarks/poromechanics/index.md), [groundwater and slopes tutorials](../tutorial/groundwater-slopes/embankment.md) |
 | Landscape and tectonics together | Coupling with GoSPL | [Coupling with GoSPL](../tutorial/advanced/couplinggospl.md) |
@@ -52,7 +52,7 @@ See [Theory](/docs/category/theory) for the formulation.
 | Install and run a first model | [Installation](./installation.md) → [Quickstart](./quickstart.md) |
 | Set up your own model | [User guide](/docs/category/user-guide) and the [configuration file](../reference/configuration.md) |
 | Learn by example | [Tutorials](/docs/category/tutorial) |
-| Model earthquake cycles | [Rate-and-state theory](../theory/rate-state-friction.md) → [Simple-shear check](../benchmarks/faults-friction/simple-shear.md) → [Creep or earthquakes](../tutorial/tectonics/rsf/earthquake-cycles.md) |
+| Model earthquake cycles | [Rate-and-state theory](../theory/rsf/index.md) → [Simple-shear check](../benchmarks/faults-friction/simple-shear.md) → [Creep or earthquakes](../tutorial/tectonics/rsf/earthquake-cycles.md) |
 | Solve for equilibrium | [Choosing a mechanical solver](../user-guide/numerical-controls/solver.md) → [Fundamental mechanics](/docs/category/fundamental-mechanics) |
 | Check or change the code | [Benchmarks](../benchmarks/index.md), [Developer guide](/docs/category/developer-guide) |
 

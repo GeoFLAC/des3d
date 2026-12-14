@@ -14,7 +14,7 @@ strengthening or velocity weakening (EP-RSF). It asks two questions: does
 rate-and-state friction change where and at what angle the bands form, and
 does it change how they slip? The inputs are the DES v2 benchmark in
 `benchmarks/geodynamics/localization/`; see
-[rate-and-state friction](../../theory/rate-state-friction.md) for the
+[rate-and-state friction](../../theory/rsf/index.md) for the
 friction law and for global velocity scaling.
 
 :::info At a glance

@@ -5,13 +5,13 @@ title: "Local slip when the mean stiffness is matched"
 
 # Local slip when the mean stiffness is matched
 
-After a threefold increase in drive speed, the single slider peaks at 1.47 times the drive speed. The finite-element mean peaks at 1.44, while one location reaches 1.91. Each peak is taken over its own time series.
+After a threefold increase in drive speed, the single slider peaks at 1.47 times the drive speed. The DES mean peaks at 1.44, while one location reaches 1.91. Each peak is taken over its own time series.
 
 ## Problem setup
 
 ![Along-fault stiffness variation and speed envelope around a single slider prediction](./img/rsf/lateral.png)
 
-**a** Modulus ratio in the soft band, with darker shading for softer material. The drawing shortens the horizontal dimension. The dashed sides are periodic. **b** Slip rate divided by the new drive speed $U$. Shading spans the minimum and maximum along the fault at each load displacement.
+**a** Modulus ratio in the soft band, with darker shading for softer material. The drawing shortens the horizontal dimension. The dashed sides are periodic. **b** Slip rate divided by the new drive speed $U$. Shading spans the minimum and maximum along the fault in the DES model at each load displacement. The dashed line is the slider, integrated independently (ODE).
 
 Two periodic plane-strain strips of height $H=1.08375$ m and width $8H$ move at outer speeds $\pm U/2$. In the quarter nearest the interface on each side set
 

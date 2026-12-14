@@ -1,0 +1,8 @@
+{
+  "label": "Rate-and-state friction",
+  "position": 5,
+  "link": {
+    "type": "doc",
+    "id": "index"
+  }
+}

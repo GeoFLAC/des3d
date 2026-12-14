@@ -11,7 +11,7 @@ A softer spring unloads more slowly as the block accelerates. At the critical st
 
 ![Single-state slider with DES material responses and independent integration at five stiffnesses](./img/ruina5.png)
 
-**a** Slider pulled at speed $U$ through a spring of stiffness $k$. **b** Shear stress after the drive step, offset vertically by stiffness. Gray lines mark the initial stress and the bar gives the stress scale $a\sigma$. Crosses mark $V/U=10^6$, where the calculation stops.
+**a** Slider pulled at speed $U$ through a spring of stiffness $k$. **b** Shear stress after the drive step, offset vertically by stiffness. The solid curves use the DES friction routine. Open circles show an independent integration of the same slider equations (ODE). Gray lines mark the initial stress and the bar gives the stress scale $a\sigma$. Crosses mark $V/U=10^6$, where the calculation stops.
 
 [Ruina (1983), Fig. 5](https://doi.org/10.1029/JB088iB12p10359) uses a massless slider with $b=2a$ and the slip law. Increase the drive from steady $0.7V_0$ to $V_0$. Use constant normal stress and vary only $k$.
 
@@ -84,7 +84,7 @@ PY
 <details>
 <summary>Full archive input · Figs. 5 and 7 with controls</summary>
 
-Use this alternative to save the curves and CSV instead of printing just the Fig. 5 checks. Fig. 7 uses [two independent state variables](../../../theory/two-state-oscillations.md).
+Use this alternative to save the curves and CSV instead of printing just the Fig. 5 checks. Fig. 7 uses [two independent state variables](../../../theory/rsf/two-state-oscillations.md).
 
 ```sh
 set -eu
@@ -98,4 +98,4 @@ python ruina.py
 
 After the archive run, select figure 5 in `output/ruina_cases.csv`. Ratios 10 and 2 relax, 1 maintains oscillations, and $1/1.2$ and $1/5$ reach $V/U=10^6$ after about $9.75D_c$ and $3.00D_c$. The fourth stiffness label is faint in the scanned original and is read as $1/1.2$. The endpoint depends on the cutoff. No dynamic stress drop is predicted.
 
-The mean interval between minima at $k=k_c$ is approximately $6.46D_c$ from the scanned figure and $6.50D_c$ from the coupled solution. Against DOP853, the maximum stress error divided by $a\sigma$ is below 0.000289 at matched $(u+\delta)/D_c$. This comparison checks the local material update and coupling. No FEM mesh is involved.
+The mean interval between minima at $k=k_c$ is approximately $6.46D_c$ from the scanned figure and $6.50D_c$ from the coupled solution. Against DOP853, the maximum stress error divided by $a\sigma$ is below 0.000289 at matched $(u+\delta)/D_c$. This comparison checks the local material update and coupling. No mesh is involved.
