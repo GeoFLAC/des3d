@@ -95,6 +95,11 @@ missing members or an unsupported version are rejected. A power-only
 intermediate checkpoint is not converted. These model-specific guards apply
 in addition to the file-format revision.
 
+A frame also records the velocity boundary conditions in force at its time.
+A restart with the same conditions continues from the frame's velocities. A
+restart with changed conditions applies them where they change; see
+[Velocity and traction boundary conditions](../model-setup/boundary-conditions.md#restarts).
+
 Every frame also embeds the full `.info` row
 (steps, time, dt, walltime, node/element/segment counts). If a run's
 `.info` file is lost, `utils/recreate_info.py` rebuilds it from the frame
