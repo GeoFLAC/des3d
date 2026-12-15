@@ -12,9 +12,9 @@ title: "Three-dimensional porous convection cells"
 | | |
 | --- | --- |
 | Dimension | 3D |
-| Build | `make ndims=3` at DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) (thermal coupling is not yet merged into DynEarthSol) |
+| Build | `make ndims=3` from [DynEarthSol master](https://github.com/GeoFLAC/DynEarthSol) |
 | Inputs | [convection-3d.zip](/downloads/poromechanics/convection-3d.zip) |
-| Reproduce with | DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) |
+| Figure source | DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) |
 
 :::
 
@@ -49,17 +49,18 @@ dynearthsol3d input.cfg
 | Setting | Value | What it does here |
 | --- | --- | --- |
 | `control.has_hydraulic_diffusion` | `true` | enables Darcy pressure transport |
-| `control.has_fluid_thermal_advection` | `true` | carries heat with the Darcy flux |
+| `control.has_darcy_heat_advection` | `yes` | carries heat with the Darcy flux |
+| `control.has_darcy_thermal_buoyancy` | `yes` | makes water lighter where it is warmer than bc.surface_temperature (273 K), the buoyancy that drives the convection |
 | `control.has_poroelastic_pressure_feedback` | `false` | off: the stiff matrix supplies no deformation feedback |
 | `control.fixed_dt` | `500.0` | 500 s physical interval; the temporal control uses 250 s |
 | `mat.fluid_bulk_modulus` | `[10.0]` | 10 Pa: deliberately scaled storage, retained in the analytical reference |
 | `mat.hydraulic_perm` | `[6.217850772686295e-10]` | sets the Rayleigh number; held fixed through each run |
 | `mat.fluid_alpha` | `[0.001]` | Boussinesq buoyancy coefficient |
-| `ic.temp_anomaly_amplitude` | `0.0001` | 0.1 mK seed, kept small for the linear reference |
+| `ic.temperature_anomaly_amplitude` | `0.0001` | 0.1 mK seed, kept small for the linear reference |
 | `bc.tbc_z0` | `1` | fixed hot base; tbc_z1 fixes the cold top |
 | `mesh.meshing_elem_shape` | `1` | structured tetrahedral cube |
 
-[input.cfg](/downloads/poromechanics/convection-3d/input.cfg) holds all 64 settings that differ from DES’s defaults; `dynearthsol3d -h` lists every option with its default.
+[input.cfg](/downloads/poromechanics/convection-3d/input.cfg) holds all 63 settings that differ from DES’s defaults; `dynearthsol3d -h` lists every option with its default.
 
 ## Output
 

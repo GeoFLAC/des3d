@@ -624,7 +624,6 @@ All rows were observed while building this tutorial.
 | After the first remesh, `dt` jumps to about 5e5 yr and the run ends at once, with `prepare_interpolation` warnings | An MMG build of DynEarthSol without [PR #113](https://github.com/GeoFLAC/DynEarthSol/pull/113), where `remeshing_option = 12` scatters the mesh. Update DynEarthSol |
 | The node count drops by half at the first remesh and plastic strain is spread over the whole wedge, with no discrete thrusts | A build without MMG and without [PR #113](https://github.com/GeoFLAC/DynEarthSol/pull/113): each remesh deletes interior nodes. Update DynEarthSol |
 | `Error: tangled mesh (post-remesh): boundary segments ... cross` on the pushing wall | The push was tapered with `vbc_x1 = 1` and the `vbc_val_x1_ratio*` table, which leaves the vertical velocity of the wall free; the wall folds over itself in the decollement. Push from the left wall with `vbc_x0 = 3`, which fixes it |
-| `dt` falls tenfold within 60 kyr, with `size of element ... too small` near the base of the pushing wall | `remeshing_option = 11` instead of 12: the sliver under the slanted wall foot is never cut off, and its elements keep shrinking |
 | Strain diffuse even with the fix | The mesh is too coarse: thrusts need several elements across the 3 km layer. Keep `resolution` at 250 or below, which starts at edges of about 360 m and lets MMG refine the faults to about 180 m |
 | The run takes much longer than 5 minutes | `inertial_scaling` left at the default 1e5 (33 times the steps), or `smallest_size` lowered |
 

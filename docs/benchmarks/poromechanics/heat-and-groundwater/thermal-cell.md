@@ -13,9 +13,9 @@ Uniform supplied heat warms a rigid, sealed porous material. The temperature ris
 | | |
 | --- | --- |
 | Dimension | 2D |
-| Build | `make ndims=2` at DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) (thermal coupling is not yet merged into DynEarthSol) |
+| Build | `make ndims=2` from [DynEarthSol master](https://github.com/GeoFLAC/DynEarthSol) |
 | Inputs | [thermal-cell.zip](/downloads/poromechanics/thermal-cell.zip) |
-| Reproduce with | DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) |
+| Figure source | DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) |
 
 :::
 
@@ -34,7 +34,7 @@ Uniform supplied heat warms a rigid, sealed porous material. The temperature ris
 Every file this example needs is in [thermal-cell.zip](/downloads/poromechanics/thermal-cell.zip). Run from that folder:
 
 ```bash
-# Heats the 2D cell for 100 steps of 0.01 s (1 s) with ordinary explicit mechanics and writes heated.save.* and heated.chkpt.* at every step, with heated.info listing the frames.
+# Heats the 2D cell for 100 steps of 0.01 s (1 s) with ordinary explicit mechanics and writes heated.save.* frames, each with its checkpoint, at every step, with heated.info listing the frames.
 dynearthsol2d input.cfg
 ```
 
@@ -43,13 +43,12 @@ dynearthsol2d input.cfg
 | Setting | Value | What it does here |
 | --- | --- | --- |
 | `control.has_thermal_pressurization` | `true` | couples thermal expansion of water and solid to the fluid content and stress |
-| `control.has_fluid_thermal_advection` | `true` | uses the combined rock–water heat capacity C_0 (there is no flow to advect heat here) |
-| `heat_injection.enabled` | `true` | turns on scheduled point heat sources |
-| `heat_injection.num_points` | `9` | nine sources, one at each node of the 3×3-node mesh |
-| `heat_injection.points_x` | `[0.0, 0.0, 0.0, 0.5, 0.5, 0.5, 1.0, 1.0, 1.0]` | x coordinates of the nine nodes |
-| `heat_injection.points_z` | `[-1.0, -0.5, -0.0, -1.0, -0.5, -0.0, -1.0, -0.5, -0.0]` | z coordinates of the nine nodes |
-| `heat_injection.rate` | `[10108333.333333332, 10108333.333333332, 10108333.333333332, 10108333.333333332, 40433333.33333333, 10108333.333333332, 10108333.333333332, 10108333.333333332, 10108333.333333332]` | heat supplied at each node (W per metre of thickness in 2D), proportional to the volume the node represents, so the cell warms uniformly at 40 K/s |
-| `heat_injection.duration_in_yr` | `[7.922191133769641e-09, 7.922191133769641e-09, 7.922191133769641e-09, 7.922191133769641e-09, 7.922191133769641e-09, 7.922191133769641e-09, 7.922191133769641e-09, 7.922191133769641e-09, 7.922191133769641e-09] yr = [0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25] s` | 0.25 s of heating (in years), followed by a hold to 1 s |
+| `control.has_darcy_heat_advection` | `yes` | carries heat with the Darcy flux, which is zero here; the saturated cell stores heat with the combined rock–water heat capacity C_0 |
+| `heat_source.num_points` | `9` | nine scheduled point heat sources, one at each node of the 3×3-node mesh |
+| `heat_source.point_x` | `[0.0, 0.0, 0.0, 0.5, 0.5, 0.5, 1.0, 1.0, 1.0]` | x coordinates of the nine nodes |
+| `heat_source.point_z` | `[-1.0, -0.5, -0.0, -1.0, -0.5, -0.0, -1.0, -0.5, -0.0]` | z coordinates of the nine nodes |
+| `heat_source.point_rate` | `[10108333.333333332, 10108333.333333332, 10108333.333333332, 10108333.333333332, 40433333.33333333, 10108333.333333332, 10108333.333333332, 10108333.333333332, 10108333.333333332]` | heat supplied at each node (W per metre of thickness in 2D), proportional to the volume the node represents, so the cell warms uniformly at 40 K/s |
+| `heat_source.point_duration_in_yr` | `[7.922191133769641e-09, 7.922191133769641e-09, 7.922191133769641e-09, 7.922191133769641e-09, 7.922191133769641e-09, 7.922191133769641e-09, 7.922191133769641e-09, 7.922191133769641e-09, 7.922191133769641e-09] yr = [0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25] s` | 0.25 s of heating (in years), followed by a hold to 1 s |
 | `bc.vbc_x0` | `3` | type 3: every velocity component fixed; with the other faces also 3 the cell is rigid |
 | `mat.therm_cond` | `[0]` | 0: no conduction, so the temperature stays uniform |
 | `mat.fluid_alpha` | `[0.0002]` | water thermal expansion α_f = 2e-4 /K, the source of the pressure |
@@ -57,7 +56,7 @@ dynearthsol2d input.cfg
 | `mat.biot_coeff` | `[0.98]` | α = 0.98 = 1 − K/K_s |
 | `mat.fluid_bulk_modulus` | `[100000000.0]` | K_f = 100 MPa; with porosity and K_s it sets the storage S |
 
-[input.cfg](/downloads/poromechanics/thermal-cell/input.cfg) holds all 67 settings that differ from DES’s defaults; `dynearthsol2d -h` lists every option with its default.
+[input.cfg](/downloads/poromechanics/thermal-cell/input.cfg) holds all 66 settings that differ from DES’s defaults; `dynearthsol2d -h` lists every option with its default.
 
 ## Output
 

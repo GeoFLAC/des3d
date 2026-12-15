@@ -13,11 +13,11 @@ make ndims=2      # dynearthsol2d
 make ndims=3      # dynearthsol3d
 ```
 
-Build [DynEarthSol master](https://github.com/GeoFLAC/DynEarthSol) for the
-saturated inputs. An input with partial saturation needs the source of
-[DynEarthSol #182](https://github.com/GeoFLAC/DynEarthSol/pull/182) until it
-merges. Thermal coupling and nonlinear hydraulic properties are not yet
-merged; build the revision named on those pages.
+Build [DynEarthSol master](https://github.com/GeoFLAC/DynEarthSol) for most
+inputs. A few pages still name DynEarthSol `3774df0`: three inputs use
+finite-density water and evolving porosity, which are not yet merged, and the
+others give different results on master, where they have not been rerun. Build
+the revision named on the page.
 
 Put the executables on your `PATH`, or call them with their full path.
 For the Python reader and ParaView converter, set the source-folder path:

@@ -13,9 +13,9 @@ Water in a porous box heated from below becomes lighter at the base. Above a cri
 | | |
 | --- | --- |
 | Dimension | 2D |
-| Build | `make ndims=2` at DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) (thermal coupling is not yet merged into DynEarthSol) |
+| Build | `make ndims=2` from [DynEarthSol master](https://github.com/GeoFLAC/DynEarthSol) |
 | Inputs | [convection.zip](/downloads/poromechanics/convection.zip) |
-| Reproduce with | DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) |
+| Figure source | DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) |
 
 :::
 
@@ -34,7 +34,7 @@ Water in a porous box heated from below becomes lighter at the base. Above a cri
 Every file this example needs is in [convection.zip](/downloads/poromechanics/convection.zip). Run from that folder:
 
 ```bash
-# Runs the seeded 2D box at Ra = 2 Ra_c for 400 steps of 1000 s and writes box.save.* and box.chkpt.* every 10 steps, with box.info listing the frames.
+# Runs the seeded 2D box at Ra = 2 Ra_c for 400 steps of 1000 s and writes box.save.* frames, each with its checkpoint, every 10 steps, with box.info listing the frames.
 dynearthsol2d input.cfg
 ```
 
@@ -42,22 +42,23 @@ dynearthsol2d input.cfg
 
 | Setting | Value | What it does here |
 | --- | --- | --- |
-| `control.has_fluid_thermal_advection` | `true` | turns on heat transport by the Darcy flux |
+| `control.has_darcy_heat_advection` | `yes` | turns on heat transport by the Darcy flux |
+| `control.has_darcy_thermal_buoyancy` | `yes` | makes water lighter where it is warmer than bc.surface_temperature (273 K), the buoyancy that drives the convection |
 | `mat.fluid_alpha` | `[0.001]` | water thermal expansion α_f = 1e-3 /K; with the default gravity it makes warm water buoyant |
 | `mat.hydraulic_perm` | `[7.895683520871486e-10]` | permeability κ, chosen to give Ra = 2 Ra_c in this input; the study varies it from 0.5 to 2 Ra_c |
 | `bc.tbc_z0` | `1` | 1: fixed temperature at the base |
 | `bc.tbc_val_z0` | `283.0` | base temperature T_0 + ΔT = 283 K |
 | `bc.tbc_val_z1` | `273.0` | top temperature T_0 = 273 K; the sides keep the default insulated condition |
 | `ic.temperature_option` | `5` | 5: linear conduction profile between the top and base, plus a Gaussian seed |
-| `ic.temp_anomaly_amplitude` | `0.001` | seed amplitude 1 mK, small enough for linear growth |
-| `ic.temp_anomaly_xcenter` | `0.25` | seed centred at x = 0.25 m, off the box centre, so it projects on the first mode |
-| `ic.temp_anomaly_zcenter` | `-0.5` | seed at mid-depth |
+| `ic.temperature_anomaly_amplitude` | `0.001` | seed amplitude 1 mK, small enough for linear growth |
+| `ic.temperature_anomaly_xcenter` | `0.25` | seed centred at x = 0.25 m, off the box centre, so it projects on the first mode |
+| `ic.temperature_anomaly_zcenter` | `-0.5` | seed at mid-depth |
 | `mat.fluid_bulk_modulus` | `[1e3]` | a compressible pore fluid; pressure still diffuses about 1000 times faster than heat |
 | `control.has_poroelastic_pressure_feedback` | `false` | off: a rigid matrix, as the reference assumes |
 | `mat.therm_cond` | `[1.0]` | λ = 1 W/(m K); with C = 1 MJ/(m³ K) the conductive time CH²/λ is 1e6 s |
 | `control.fixed_dt` | `1000.0` | 1000 s; 400 steps cover 0.4 conductive times |
 
-[input.cfg](/downloads/poromechanics/convection/input.cfg) holds all 59 settings that differ from DES’s defaults; `dynearthsol2d -h` lists every option with its default.
+[input.cfg](/downloads/poromechanics/convection/input.cfg) holds all 60 settings that differ from DES’s defaults; `dynearthsol2d -h` lists every option with its default.
 
 ## Output
 

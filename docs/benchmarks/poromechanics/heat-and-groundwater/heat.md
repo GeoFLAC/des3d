@@ -13,9 +13,9 @@ Steady groundwater carries heat from a hot inlet along a saturated column while 
 | | |
 | --- | --- |
 | Dimension | 3D |
-| Build | `make ndims=3` at DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) (thermal coupling is not yet merged into DynEarthSol) |
+| Build | `make ndims=3` from [DynEarthSol master](https://github.com/GeoFLAC/DynEarthSol) |
 | Inputs | [heat.zip](/downloads/poromechanics/heat.zip) |
-| Reproduce with | DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) |
+| Figure source | DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) |
 
 :::
 
@@ -34,7 +34,7 @@ Steady groundwater carries heat from a hot inlet along a saturated column while 
 Every file this example needs is in [heat.zip](/downloads/poromechanics/heat.zip). Run from that folder:
 
 ```bash
-# Runs the 3D column (1 m long, 2×2 elements across) for 8192 steps to 0.47 s and writes column.save.* and column.chkpt.* every 2048 steps, with column.info listing the five frames.
+# Runs the 3D column (1 m long, 2×2 elements across) for 8192 steps to 0.47 s and writes column.save.* frames, each with its checkpoint, every 2048 steps, with column.info listing the five frames.
 dynearthsol3d input.cfg
 ```
 
@@ -42,22 +42,23 @@ dynearthsol3d input.cfg
 
 | Setting | Value | What it does here |
 | --- | --- | --- |
-| `control.has_fluid_thermal_advection` | `true` | turns on heat transport by the Darcy flux, with the combined rock–water heat capacity |
+| `control.has_darcy_heat_advection` | `yes` | turns on heat transport by the Darcy flux; the saturated column stores heat with the combined rock–water heat capacity |
 | `bc.hbc_x0` | `2` | type 2: pressure prescribed at the inlet end |
 | `bc.hbc_x1` | `2` | type 2: pressure prescribed at the outlet end |
-| `bc.hbc_pressure` | `[2,1,0,0,0,0]` | 2 Pa at x = 0 and 1 Pa at x = 1 m: a steady pressure drop that drives q_x = 1 m/s |
+| `bc.hbc_val_x0` | `2.0` | 2 Pa at x = 0 |
+| `bc.hbc_val_x1` | `1.0` | 1 Pa at x = 1 m: a steady pressure drop that drives q_x = 1 m/s |
 | `ic.pore_pressure_option` | `1` | 1: start from the linear pressure profile between the two prescribed ends, so the flow is steady from the start |
 | `bc.tbc_x0` | `1` | 1: fixed temperature at the inlet |
 | `bc.tbc_val_x0` | `274.15` | inlet temperature T_in = T_0 + 1 K |
 | `bc.tbc_z1` | `0` | 0: the top is insulated, like the other sides and the outlet |
-| `ic.temp_background` | `273.15` | initial temperature T_0 = 273.15 K |
+| `ic.temperature_background` | `273.15` | initial temperature T_0 = 273.15 K |
 | `mat.hydraulic_perm` | `[1]` | 1 m², with fluid_visc = 1 Pa s: mobility κ/μ = 1 m²/(Pa s) |
 | `mat.fluid_bulk_modulus` | `[1e-6]` | deliberately tiny, which makes the hydraulic storage large without changing the steady flux |
 | `mat.therm_cond` | `[23500.0]` | λ chosen with the capacities to give thermal diffusivity D = 0.005 m²/s |
 | `mat.heat_capacity` | `[2000.0]` | solid specific heat; with rho0, porosity and fluid_heat_capacity it sets the bulk capacity C = 4.7 MJ/(m³ K) |
 | `mat.fluid_heat_capacity` | `[4000.0]` | water specific heat; ρ_f c_f q_x / C sets the front speed v_T |
 
-[input.cfg](/downloads/poromechanics/heat/input.cfg) holds all 60 settings that differ from DES’s defaults; `dynearthsol3d -h` lists every option with its default.
+[input.cfg](/downloads/poromechanics/heat/input.cfg) holds all 62 settings that differ from DES’s defaults; `dynearthsol3d -h` lists every option with its default.
 
 ## Output
 

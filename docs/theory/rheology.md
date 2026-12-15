@@ -47,6 +47,11 @@ In 2D, `mat.is_plane_strain = yes` keeps the out-of-plane strain at zero and
 tracks the out-of-plane stress $\sigma_{yy}$, which then enters the plastic
 yield test. Without it, the 2D update uses only the in-plane components.
 
+With `mat.ti_stiffness`, the elastic stiffness of an elastic or Maxwell
+material is transversely isotropic about an axis, and
+`mat.ti_viscosity_ratios` makes the Maxwell viscosity anisotropic; see
+[Material anisotropy](../user-guide/model-setup/anisotropy.md).
+
 ## Viscous flow and the creep law
 
 `viscous`, `maxwell` and the visco-plastic rheologies take their viscosity
@@ -155,6 +160,8 @@ where $w_m$ is the fraction of the element's markers of material $m$. The
 strength parameters (cohesion, friction and dilation angles), the heat
 capacity and the thermal conductivity are arithmetic means. The harmonic
 mean lets a weak material control an element it shares with a strong one.
+Anisotropic stiffness, fluidity and transport tensors follow their own
+rules, given in [Material anisotropy](../user-guide/model-setup/anisotropy.md#elements-with-several-materials).
 
 ## Parameters
 

@@ -36,7 +36,10 @@ $$
 
 with $M$ the number of nodes per element, the element volume $\Omega_e$
 and the linear shape functions $N_a$, whose gradients are constant in each
-simplex. The thermal mass is lumped:
+simplex. With `mat.ti_conductivity_ratios` or `mat.conductivity_factor_tensor`,
+$k_e D_{ab}$ becomes $\sum_{ij}(\partial N_a/\partial x_i)\,k_{e,ij}\,(\partial N_b/\partial x_j)$
+with the element's conductivity tensor, which also sets the stability bound
+([Material anisotropy](../user-guide/model-setup/anisotropy.md)). The thermal mass is lumped:
 
 $$
 C_{a}=\sum_{e\ni a}\frac{\rho_e c_{p,e}\,\Omega_{e}}{M}.
@@ -78,30 +81,33 @@ accepted. Checkpoints and remapping preserve it. Reversible elastic,
 thermal and pore-pressure increments are excluded; see the
 [plastic-heating reference](../benchmarks/poromechanics/heat-and-groundwater/plastic-heat.md).
 
-**Injected heat.** `[heat_injection]` adds heat at points on a schedule, and
-`[injection]` fluid injected at a prescribed temperature carries its
-enthalpy into the model; see [Poromechanics](./poromechanics.md).
+**Injected heat.** `[heat_source]` adds heat at points on a schedule, and
+`[fluid_source]` fluid injected at a prescribed temperature
+(`fluid_source.point_temperature`) carries its enthalpy into the model; see
+[Poromechanics](./poromechanics.md).
 
 ## Groundwater heat advection
 
-With pore-fluid flow and `control.has_fluid_thermal_advection = yes`, Darcy
-flow also carries heat, and the heat capacity becomes that of the
-rock–water mixture,
-$C = (1-\phi)\rho_s c_s + \phi\rho_f c_f$. The advective term is added to
+Saturated hydraulic models use the heat capacity of the rock–water
+mixture, $C = (1-\phi)\rho_s c_s + \phi\rho_f c_f$, in every heat update,
+and weight radiogenic heat by the solid fraction $1-\phi$. With
+`control.has_darcy_heat_advection = yes`, Darcy flow also carries heat. The
+advective term is added to
 the same explicit update as a Galerkin operator with added graph diffusion,
 which limits the advective contribution. With no flow it reduces to
 ordinary Galerkin conduction; on an arbitrary obtuse mesh it does not
 guarantee a maximum principle for the combined operator. Thermal substeps
-respect the advective limit. Buoyancy from
-fluid thermal expansion (`mat.fluid_alpha`) couples the flow to temperature.
+respect the advective limit. With `control.has_darcy_thermal_buoyancy = yes`,
+buoyancy from fluid thermal expansion (`mat.fluid_alpha`) couples the flow
+to temperature.
 The formulation and its checks are in [Poromechanics](./poromechanics.md)
 and the [heat and groundwater benchmarks](../benchmarks/poromechanics/index.md).
 
-The capacity above belongs to the default hydraulic model. With evolving
-fluid storage it is not a complete retained-enthalpy ledger. The optional
-[finite-density model](./poromechanics.md#finite-density-water-and-sensible-heat)
-tracks actual water mass, retained sensible energy and inlet/outlet heat;
-full pressure work remains outside it.
+With evolving fluid storage, this capacity is not a complete
+retained-enthalpy ledger. The
+[finite-density model](./poromechanics.md#finite-density-water-and-sensible-heat),
+which is not yet merged, tracks actual water mass, retained sensible energy
+and inlet/outlet heat; full pressure work remains outside it.
 
 ## Coupling back to mechanics
 
@@ -138,4 +144,5 @@ affects density.
 | `bc.tbc_*`, `bc.tbc_val_*` | thermal boundary type and value per side | top fixed |
 | `bc.surface_temperature`, `bc.mantle_temperature` | top and mantle temperatures (K) | 273, 1600 |
 | `control.has_shear_heating` | convert viscous and plastic work to heat | no |
-| `control.has_fluid_thermal_advection` | heat advection by Darcy flow | no |
+| `control.has_darcy_heat_advection` | heat advection by Darcy flow | no |
+| `control.has_darcy_thermal_buoyancy` | Boussinesq fluid buoyancy in Darcy flow | no |

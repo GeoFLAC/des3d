@@ -13,9 +13,9 @@ Injected water carries its temperature. DES adds the injected enthalpy relative 
 | | |
 | --- | --- |
 | Dimension | 2D |
-| Build | `make ndims=2` at DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) (thermal coupling is not yet merged into DynEarthSol) |
+| Build | `make ndims=2` from [DynEarthSol master](https://github.com/GeoFLAC/DynEarthSol) |
 | Inputs | [injection-temperature.zip](/downloads/poromechanics/injection-temperature.zip) |
-| Reproduce with | DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) |
+| Figure source | DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) |
 
 :::
 
@@ -23,7 +23,7 @@ Injected water carries its temperature. DES adds the injected enthalpy relative 
 
 ![Setup](../img/injection-temperature/setup.png)
 
-**Option.** injection.temperature gives the temperature $T_{in}$ of the fluid of each point source; it requires fluid thermal advection. Unset, the injected fluid carries no heat, and any heat source must be given separately.
+**Option.** fluid_source.point_temperature gives the temperature $T_{in}$ of the fluid of each point source; it requires fluid thermal advection. Unset, the injected fluid carries no heat, and any heat source must be given separately.
 
 **(a) Avdonin.** A line source injects $q=2\times10^{-5}\ \mathrm{m^2/s}$ at $T_{in}=333$ K into a layer at $T_0=283$ K. DES models a quarter plane, 8 m square, with the source at its corner, sealed and insulated symmetry sides, drained far sides and a stiff skeleton without pressure feedback.
 
@@ -46,22 +46,21 @@ mkdir -p doublet && cp input-doublet.cfg doublet/ && (cd doublet && dynearthsol2
 
 | Setting | Value | What it does here |
 | --- | --- | --- |
-| `injection.enabled` | `true` | turns on scheduled point sources of fluid |
-| `injection.points_x` | `[0]` | source at x = 0, the corner of the quarter plane (points_z = 0, the top) |
-| `injection.rate` | `[5e-06]` | a quarter of the line-source rate q = 2e-5 m²/s, since the model is a quarter plane (input-doublet.cfg: +1e-4 injector, −1e-4 producer) |
-| `injection.temperature` | `[333.0]` | T_in = 333 K, the temperature of the injected water; the injecting node gains ρ_f c_f Q (T_in − T) |
-| `control.has_fluid_thermal_advection` | `true` | turns on heat transport by the Darcy flux, required by injection.temperature |
-| `bc.hbc_x1` | `2` | type 2: the far side x = 8 m is drained (pressure from hbc_pressure, 0 Pa), so water and heat can leave |
+| `fluid_source.point_x` | `[0]` | a scheduled point source of fluid at x = 0, the corner of the quarter plane (point_z = 0, the top) |
+| `fluid_source.point_rate` | `[5e-06]` | a quarter of the line-source rate q = 2e-5 m²/s, since the model is a quarter plane (input-doublet.cfg: +1e-4 injector, −1e-4 producer) |
+| `fluid_source.point_temperature` | `[333.0]` | T_in = 333 K, the temperature of the injected water; the injecting node gains ρ_f c_f Q (T_in − T) |
+| `control.has_darcy_heat_advection` | `yes` | turns on heat transport by the Darcy flux, required by fluid_source.point_temperature |
+| `bc.hbc_x1` | `2` | type 2: the far side x = 8 m is drained (pressure from bc.hbc_val_x1, 0 Pa), so water and heat can leave |
 | `bc.hbc_z0` | `2` | type 2: the bottom is drained in the same way; the two symmetry sides stay sealed (input-doublet.cfg seals all four) |
 | `bc.tbc_z1` | `0` | 0: insulated top; all boundaries are insulated, and heat leaves only with the outflowing water |
-| `ic.temp_background` | `283.0` | initial temperature T_0 = 283 K |
+| `ic.temperature_background` | `283.0` | initial temperature T_0 = 283 K |
 | `mat.hydraulic_perm` | `[1e-13]` | k = 1e-13 m² |
 | `mat.bulk_modulus` | `[1000000000000.0]` | 1e12 Pa (shear modulus too): a nearly rigid skeleton |
 | `control.has_poroelastic_pressure_feedback` | `false` | off: deformation does not change the pressure |
 | `mat.heat_capacity` | `[900.0]` | rock specific heat; with the water's it sets the bulk capacity C |
 | `mat.therm_cond` | `[2.0]` | λ = 2 W/(m K) |
 
-[input.cfg](/downloads/poromechanics/injection-temperature/input.cfg) holds all 66 settings that differ from DES’s defaults; `dynearthsol2d -h` lists every option with its default.
+[input.cfg](/downloads/poromechanics/injection-temperature/input.cfg) holds all 62 settings that differ from DES’s defaults; `dynearthsol2d -h` lists every option with its default.
 
 ## Output
 

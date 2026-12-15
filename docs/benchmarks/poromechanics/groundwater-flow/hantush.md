@@ -13,9 +13,9 @@ A well pumps a confined aquifer covered by a leaky aquitard. Water drawn down th
 | | |
 | --- | --- |
 | Dimension | 3D |
-| Build | `make ndims=3` at DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) (nonlinear hydraulic properties are not yet merged into DynEarthSol) |
+| Build | `make ndims=3` from [DynEarthSol master](https://github.com/GeoFLAC/DynEarthSol) |
 | Inputs | [hantush.zip](/downloads/poromechanics/hantush.zip) |
-| Reproduce with | DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) |
+| Figure source | DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) |
 
 :::
 
@@ -46,18 +46,18 @@ dynearthsol3d input.cfg
 | `control.has_poroelastic_pressure_feedback` | `false` | off: deformation does not change the pressure, so only flow is tested |
 | `control.gravity` | `0` | no gravity, so the drawdown is compared directly in pressure |
 | `sim.max_steps` | `160` | 160 steps of 2 s end the run at 320 s: 200 s of pumping and 120 s of recovery |
-| `bc.hbc_z1` | `2` | type 2: the top of the aquitard is held at the pressure given in bc.hbc_pressure, here 0, so water leaks down through the aquitard |
-| `bc.well_rate` | `[2.5e-05]` | extraction rate of the quarter well, Q/4 with Q = 1e-4 m³/s |
-| `bc.well_z_top` | `[-0.625]` | the screen starts one element below the top, so the well draws from the aquifer only, not the aquitard |
-| `bc.well_schedule_ratio` | `[1, 1, 0]` | rate multipliers 1, 1, 0 at 0, 200 s, 200 s: full rate, then shut in |
+| `bc.hbc_z1` | `2` | type 2: the top of the aquitard is held at the pressure given in bc.hbc_val_z1, here 0, so water leaks down through the aquitard |
+| `fluid_source.well_rate` | `[-2.5e-05]` | extraction rate of the quarter well, Q/4 with Q = 1e-4 m³/s; negative extracts |
+| `fluid_source.well_screen_top` | `[-0.625]` | the screen starts one element below the top, so the well draws from the aquifer only, not the aquitard |
+| `fluid_source.well_period_ratio` | `[1, 1, 0]` | rate multipliers 1, 1, 0 at 0, 200 s, 200 s: full rate, then shut in |
 | `ic.layer_mattypes` | `[1, 0]` | material 1 (the aquitard) on top of material 0 (the aquifer) |
 | `ic.mattype_layer_depths` | `[0.2]` | the aquitard is the top 0.2 of the 3.125 m height, i.e. one 0.625 m element |
 | `mat.hydraulic_perm` | `[1.1463636364386364e-13, 7.96085858637942e-17]` | aquifer and aquitard permeabilities; the aquitard value is set so that the leakage factor λ is 15 m |
-| `mat.permeability_tensor` | `[1, 1, 10.0, 0, 0, 0]` | vertical permeability ten times horizontal in both layers, so the aquifer has negligible vertical resistance |
+| `mat.permeability_factor_tensor` | `[1, 1, 10.0, 0, 0, 0]` | vertical permeability ten times horizontal in both layers, so the aquifer has negligible vertical resistance |
 | `mat.porosity` | `[0.25, 0.0001]` | aquifer 0.25 and aquitard 1e-4 (with Biot coefficient 0.3), so the aquitard stores almost no water, as Hantush–Jacob assume |
 | `mat.bulk_modulus` | `[1000000000000.0, 1000000000000.0]` | very stiff skeleton (1e12 Pa) in both layers, so the solid barely moves |
 
-[input.cfg](/downloads/poromechanics/hantush/input.cfg) holds all 60 settings that differ from DES’s defaults; `dynearthsol3d -h` lists every option with its default.
+[input.cfg](/downloads/poromechanics/hantush/input.cfg) holds all 57 settings that differ from DES’s defaults; `dynearthsol3d -h` lists every option with its default.
 
 ## Output
 

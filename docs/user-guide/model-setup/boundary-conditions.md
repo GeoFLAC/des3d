@@ -5,142 +5,203 @@ slug: /usage/boundaryconditions
 
 # Velocity and traction boundary conditions {#boundary-conditions}
 
-DES3D's six box faces, `x0`/`x1` (west/east), `y0`/`y1` (south/north, 3D
-only), and `z0`/`z1` (bottom/top), each take an independent boundary condition,
-set entirely in the `[bc]` section. Three systems can act on a face, and
-they compose additively rather than replacing one another:
+A box model has six sides: `x0`/`x1` (west/east), `y0`/`y1` (south/north,
+3D only) and `z0`/`z1` (bottom/top). A mesh with other planar boundaries can
+add up to four more, `n0`–`n3` (see [Slant boundaries](#slant-boundaries)).
+Each side takes its own conditions in the `[bc]` section, and three kinds of
+condition act together:
 
-- **Velocity (Dirichlet)**: `vbc_*` fixes components of velocity outright.
-- **Traction (Neumann)**: `stress_bc_*` adds a prescribed force.
-- **Automatic gravity-driven support**: applied wherever a face's normal
-  direction is left free, so "free" under gravity is not the same as "zero
-  force" (see [Automatic boundary support under gravity](#automatic-boundary-support-under-gravity)).
+- **Velocity**: `vbc_*` holds velocity components at given values.
+- **Traction**: a `t` letter in `vbc_*`, or `stress_bc_*` with an integer
+  code, applies a force per unit area.
+- **Support under gravity**: a side whose normal is free carries the pressure
+  of the rock or water beyond it, so a free side under gravity is not a
+  traction-free side (see
+  [Support under gravity](#automatic-boundary-support-under-gravity)).
 
-A custom (non-rectangular) mesh can also define up to four extra "slant"
-boundary planes, `n0`–`n3`, covered at the end.
+`vbc_*` takes one letter per velocity component of the side, or an integer
+code. Both forms go into the same table of conditions, and DES prints it at
+startup with one line per side:
 
-## Velocity boundary conditions
+```text
+[bc][side] name=x0 frame=-x,-y,+z types=vff values=1e-09,0,0 normal_follows_period=1 taper=0 support=0 max_speed=1e-09 release_time=none stress=none
+```
 
-Each face takes a `vbc_<face>` type code and a `vbc_val_<face>` value
-(m/s). The default model (`vbc_x0 = vbc_x1 = 1`, with opposite-signed
-values) is a divergent box: both side walls move apart.
+`types` lists the letters in the order of `frame`, and `values` their values.
+Check these lines when you set up a model.
+
+## Side frames
+
+Letters and their values refer to a frame attached to each side: the outward
+normal $\mathbf n$, a horizontal tangent $\mathbf t_h$ and a second tangent
+$\mathbf t_v$. In 3D, $\mathbf t_h = \mathbf{up}\times\mathbf n$ with $+z$ up,
+and $+x$ on the top and bottom, where that product vanishes. The right-hand
+rule gives $\mathbf t_v = \mathbf n\times\mathbf t_h$. In 2D each side keeps
+its normal and the tangent in the x–z plane.
+
+| Side | 3D frame $(\mathbf n, \mathbf t_h, \mathbf t_v)$ | 2D frame |
+| --- | --- | --- |
+| `x0` | (−x, −y, +z) | (−x, +z) |
+| `x1` | (+x, +y, +z) | (+x, +z) |
+| `y0` | (−y, +x, +z) | |
+| `y1` | (+y, −x, +z) | |
+| `z0` | (−z, +x, −y) | (−z, +x) |
+| `z1` | (+z, +x, +y) | (+z, +x) |
+
+## Conditions by component
+
+Give `vbc_<side>` one letter per frame component, in the order of the frame,
+and `vbc_val_<side>` one value per letter:
+
+| Letter | Component | Value |
+| --- | --- | --- |
+| `v` | held at the value | velocity (m/s) along the frame axis, outward positive |
+| `t` | loaded by a traction | traction (Pa) along the frame axis, outward and tension positive |
+| `f` | free | not used; give 0 |
+
+Both x walls of the 3D `examples/core-complex.cfg` move outward at 1e-9 m/s,
+and its y walls hold their normal velocity at zero:
 
 ```cfg
 [bc]
-vbc_x0 = 1
-vbc_val_x0 = -1e-9   # m/s
-vbc_x1 = 1
-vbc_val_x1 = 1e-9    # m/s
+vbc_x0 = vff
+vbc_val_x0 = [1e-9, 0, 0]
+vbc_x1 = vff
+vbc_val_x1 = [1e-9, 0, 0]
+vbc_y0 = vff
+vbc_val_y0 = [0, 0, 0]
+vbc_y1 = vff
+vbc_val_y1 = [0, 0, 0]
 ```
 
-`vbc_x0`/`vbc_x1` (and, in 3D, `vbc_y0`/`vbc_y1`) are **lateral faces**:
-their normal is horizontal, and in 3D they distinguish three independent
-components: the normal direction, the in-plane lateral-shear direction, and
-the vertical (z) direction. `vbc_z0`/`vbc_z1` are the **top/bottom faces**
-and use a different, smaller set of codes, covered in their own table
-below.
+Each value points along its side's outward normal, so the same positive value
+moves `x0` toward −x and `x1` toward +x. These letters give the same
+conditions as `vbc_x0 = 1` with `vbc_val_x0 = -1e-9`, `vbc_x1 = 1` with
+`vbc_val_x1 = 1e-9`, and `vbc_y0 = vbc_y1 = 1` with zero values in the
+[code tables](#integer-codes). In 2D the x walls are `vf` with `[1e-9, 0]`.
 
-### Lateral faces (`x0`, `x1`, `y0`, `y1`)
+**Normal component and support.** A free normal (`f`) carries the side's
+support: the lithostatic pressure of the rock beyond a side wall, the Winkler
+foundation on `z0` and water loading on `z1`. A normal traction (`t`) is the
+whole normal traction, without the support, so `t` with 0 makes a side
+traction-free under gravity. With the Winkler foundation or water loading on
+(both are on by default), the normal of `z0` or `z1` must be `f`, and any
+other letter stops the run. The tangents can still be held, so
+`vbc_z0 = fvv` with `vbc_val_z0 = [0, 0, 0]` sets the base on the Winkler
+foundation without horizontal slip.
 
-In 2D there is no separate out-of-plane direction, so the "z" column below
-doesn't apply; the single non-normal component is the "lateral-shear"
-column, which in 2D is the vertical (z) direction itself.
+**Traction area.** A traction acts along its frame axis, per unit of each
+facet's actual area. On a facet tilted by θ, a normal `t` on `z1` therefore
+gives 1/cos θ times the vertical load of `stress_bc_z1 = 3`, which is per
+unit of map area.
 
-| Type | Normal component | Lateral-shear component | z component (3D only) |
-|------|-------------------|--------------------------|--------------|
-| `0` | Free | Free | Free |
-| `1` | Fixed (`vbc_val_*`) | Free | Free |
-| `2` | Free | Fixed at 0 | Fixed at 0 |
-| `3` | Fixed (`vbc_val_*`) | Fixed at 0 | Fixed at 0 |
-| `4` | **2D:** normal fixed at 0, lateral-shear (=z) fixed (`vbc_val_*`). **3D:** normal free, lateral-shear fixed (`vbc_val_*`), z fixed at 0 | | |
-| `5` *(3D only)* | Fixed at 0 | Fixed (`vbc_val_*`) | Fixed at 0 |
-| `6` | Fixed (`vbc_val_*`) | Fixed (`vbc_val_*_l`) | Free |
-| `7` *(3D only)* | Fixed (`vbc_val_*`) | Fixed at 0 | Free |
+**Time and depth variation.** On a side wall, only a held normal (`v`)
+follows the [period table](#time-varying-velocity) and, in 2D, the
+[depth profile](#depth-varying-velocity-profile-2d-only). In 2D a held `x0`
+normal also tapers over the bottom shear zone whatever the other letter. Of
+the integer codes only `3` tapers, so with `bottom_shear_zone_thickness > 0`,
+`vbc_x0 = vf` differs from code `1`.
 
-:::caution Type 4 means different things in 2D and 3D
-Every other type keeps the same meaning in 2D and 3D, but `4` doesn't: in
-2D it's a "tangential loading" mode (normal pinned to 0, the single
-tangential/vertical component prescribed); in 3D the normal is left free
-instead, and it's the lateral-shear component that gets prescribed while
-`z` is pinned to 0. Don't reuse a 2D type-4 config verbatim in 3D.
+With letters, `vbc_val_<side>_l` and `stress_bc_<side>` stop the run: give the
+tangential values in the list and a traction as `t`.
+
+## Integer codes {#integer-codes}
+
+An integer code holds a fixed set of components, with values along the
+global axes. Codes that hold no component stop the run.
+
+### Side walls (`x0`, `x1`, `y0`, `y1`)
+
+In 3D a side wall has three components: its normal, the horizontal shear
+along the wall (y on the x walls, x on the y walls) and z.
+
+| Code | Normal | Horizontal shear | z |
+| --- | --- | --- | --- |
+| `0` | free | free | free |
+| `1` | `vbc_val_*` | free | free |
+| `2` | free | 0 | 0 |
+| `3` | `vbc_val_*` | 0 | 0 |
+| `4` | free | `vbc_val_*` | 0 |
+| `5` | 0 | `vbc_val_*` | 0 |
+| `6` | `vbc_val_*` | `vbc_val_*_l` | free |
+| `7` | `vbc_val_*` | 0 | free |
+
+In 2D the components are the normal (x) and z:
+
+| Code | Normal (x) | z |
+| --- | --- | --- |
+| `0` | free | free |
+| `1` | `vbc_val_*` | free |
+| `2` | free | 0 |
+| `3` | `vbc_val_*` | 0 |
+| `4` | 0 | `vbc_val_*` |
+| `6` | `vbc_val_*` | `vbc_val_*_l` |
+
+Codes `5` and `7` in 2D, and `11` and `13`, which belong to the
+[slant boundaries](#slant-boundaries), stop the run on a side wall.
+
+:::caution Code 4 means different things in 2D and 3D
+In 2D it holds the normal at 0 and prescribes z. In 3D it leaves the normal
+free, prescribes the horizontal shear and holds z at 0. Do not reuse a 2D
+code-4 input in 3D.
 :::
 
-:::caution Types `11` and `13` don't apply here
-`11` and `13` exist only for the slant boundaries (`vbc_n0`–`vbc_n3`,
-below) and are silently ignored (the face stays fully free) if set on
-`vbc_x0`, `vbc_x1`, `vbc_y0`, or `vbc_y1`. Unlike `vbc_n0`–`vbc_n3`, these
-six parameters aren't validated at startup, so a typo here doesn't stop
-the run; check that the boundary actually moved as intended.
+:::caution Code values follow the global axes
+With an integer code, `vbc_val_x0`, `vbc_val_x1` and the others are signed
+velocities along the global axes. A positive `vbc_val_x1` moves the east wall
+east (outward), and a positive `vbc_val_x0` also moves the west wall east,
+which is inward. The default model, `vbc_x0 = vbc_x1 = 1` with
+`vbc_val_x0 = -1e-9` and `vbc_val_x1 = 1e-9`, pulls both walls outward.
+Letter values are outward positive on every side.
 :::
 
-:::caution Sign convention: literal axis direction, not inward/outward
-Unlike the slant-boundary values below, `vbc_val_x0`, `vbc_val_x1`, etc. are
-the literal signed velocity along the global axis, not relative to
-inward/outward. A positive `vbc_val_x1` moves the east wall further east
-(outward, extension); a positive `vbc_val_x0` moves the west wall further
-*east* too, i.e. **inward** (convergence), since `x0` is already at the
-low-x end. The divergent-box default above uses a negative value on `x0`
-and a positive one on `x1` precisely because both push outward.
-:::
+[Velocity boundary conditions (3D)](../tutorial/vbc) works through code `6`
+on an oblique rift.
 
-### Top and bottom faces (`z0`, `z1`)
+### Top and bottom (`z0`, `z1`)
 
-`vbc_z0`/`vbc_z1` use their own, smaller set of codes, not the lateral
-table above:
+| Code | Horizontal components | Normal (z) |
+| --- | --- | --- |
+| `0` | free | free |
+| `1` | free | `vbc_val_*` |
+| `2` | 0 | free |
+| `3` | 0 | `vbc_val_*` |
+| `4` *(2D only)* | `vbc_val_*` | 0 |
+| `8` *(`z1` only)* | free | one shared vertical velocity: a rigid, frictionless platen |
 
-| Type | Horizontal component(s) | Normal (z) component |
-|------|--------------------------|------------------------|
-| `0` | Free | Free |
-| `1` | Free | Fixed (`vbc_val_*`) |
-| `2` | Fixed at 0 | Free |
-| `3` | Fixed at 0 | Fixed (`vbc_val_*`) |
-| `4` | Fixed (`vbc_val_*`) | Fixed at 0 |
+With the Winkler foundation on, DES sets any `vbc_z0` code to `0` with a
+warning, and water loading does the same to `vbc_z1` (see
+[Support under gravity](#automatic-boundary-support-under-gravity)).
+Otherwise a negative code, or one missing from the table, stops the run.
 
-In 3D, type `4` fixes *both* horizontal components (x and y) to the same
-scalar `vbc_val_*`, so it's only meaningful for a uniformly-sliding lid, not
-independent x/y rates.
+Under gravity, code `8` needs `has_water_loading = no`. Load the platen with
+`stress_bc_z1`. Every top node must be free to move vertically, so the other
+conditions must allow the platen's motion.
 
-:::caution `vbc_z0 = 4` is 2D only
-Unlike `vbc_z1`, `vbc_z0`'s type `4` only exists in the 2D build; a 3D
-build silently ignores it (the face stays free), the same trap as types
-`11`/`13` above.
-:::
+## Time-varying velocity
 
-### Case 6: independent normal and lateral-shear velocity
-
-Type `6` is the only one that lets you set both the normal and
-lateral-shear velocity to independent non-zero values, useful for
-transtensional/transpressional setups. See
-[Velocity boundary conditions (3D)](../tutorial/vbc) for a worked example
-with `examples/oblique-rift-3d.cfg`.
-
-### Time-varying velocity
-
-Any lateral face, `x0`/`x1` and, in 3D, `y0`/`y1`, can ramp through a sequence of
-rate multipliers over time. Each face has its own independent period table:
+The held normal velocity of each side wall, `x0`/`x1` and in 3D `y0`/`y1`,
+follows its own period table of multipliers of `vbc_val_*`. The ratio is
+linear between the given times and constant before the first and after the
+last. Repeat a time for a step:
 
 ```cfg
 [bc]
-num_vbc_period_x0 = 2
-vbc_period_x0_time_in_yr = [1e6, 2e6]   # end time of each period
-vbc_period_x0_ratio = [1., 0.5]         # vbc_val_x0 multiplier during each period
+num_vbc_period_x0 = 3
+vbc_period_x0_time_in_yr = [1e6, 1e6, 2e6]   # non-decreasing, num_vbc_period_x0 of them
+vbc_period_x0_ratio = [1., 0.5, 0.]          # vbc_val_x0 multiplier at each time
 ```
 
-In 3D, the same three parameters exist for `y0`/`y1`:
-`num_vbc_period_y0`/`y1`, `vbc_period_y0`/`y1_time_in_yr`, `vbc_period_y0`/`y1_ratio`.
+Here the wall moves at the full rate until 1 Myr, at half the rate just after,
+and slows linearly to a stop at 2 Myr. The table scales a held normal only:
+codes `1`, `3`, `6` and, in 3D, `7`, or a normal `v`. Tangential values, from
+codes `4` and `5`, `vbc_val_*_l` or the tangential letters, stay constant.
 
-:::caution Only the normal-component types are scaled by the period table
-The period table scales the velocity that types `1`, `3`, and `6` prescribe for the
-normal component (also type `7` in 3D). It does not apply to type `4` or `5`'s
-tangential/shear value, which stays at the raw `vbc_val_*`/`vbc_val_*_l` you set.
-:::
+## Depth-varying velocity profile (2D only)
 
-### Depth-varying velocity profile (2D only)
-
-The normal velocity on `x0`/`x1` (types `1`, `3`, `6`) can also vary
-piecewise-linearly with depth, as a fraction of `vbc_val_x0`/`vbc_val_x1`,
-using two interior break points as a fraction of the boundary's height
-(`0` = top, `1` = bottom):
+The held normal velocity on `x0`/`x1` can also vary piecewise linearly with
+depth, as a fraction of `vbc_val_x0`/`vbc_val_x1`, through two interior break
+points given as fractions of the boundary's height (`0` = top, `1` = bottom):
 
 ```cfg
 [bc]
@@ -152,79 +213,77 @@ vbc_val_x0_ratio2 = 0.5   # ratio at vbc_val_division_x0_max
 vbc_val_x0_ratio3 = 0.5   # ratio at the bottom
 ```
 
-### Other velocity controls
+## Other velocity controls
 
 | Parameter | Effect |
-|---|---|
-| `bottom_shear_zone_thickness` | For `vbc_x0 = 3`, 2D only: ramps the x-velocity linearly to zero within this thickness (m) of the bottom, instead of a step. |
-| `vbc_val_z1_loading_period` | After this much model time, `vbc_z1` is forced to `0` (free) regardless of its configured type. Useful for a loading phase followed by free relaxation. |
+| --- | --- |
+| `bottom_shear_zone_thickness` | 2D, with `vbc_x0 = 3` or a held `x0` normal in letters: the `x0` wall velocity tapers linearly to 0 from this height (m) above the bottom down to the bottom. 0, the default, turns it off. |
+| `vbc_val_z1_loading_period` | Time (s) after which `vbc_z1` no longer holds the velocity of the top; a traction `t` stays. Useful for a loading phase followed by free relaxation. |
 
-## Traction (Neumann / stress) boundary conditions
+## Tractions with integer codes
 
-Each face also takes a `stress_bc_<face>` type and `stress_val_<face>`
-magnitude (Pa):
+With an integer `vbc_*` code, `stress_bc_<side>` and `stress_val_<side>`
+(Pa, tension positive) add a stress load:
+
+| `stress_bc_*` | Load on each facet |
+| --- | --- |
+| `0` (default) | none |
+| `1`, `2`, `3` | `stress_val_*` along x, y or z, times that component of the facet's area-weighted outward normal |
+| `4` | `stress_val_*` along the facet's own outward normal |
+
+2D accepts `1`, `3` and `4`; code `2`, an unknown code and any
+`stress_bc_y0`/`stress_bc_y1` in 2D stop the run.
+
+With codes `1` to `3`, the axis that matches the side (`1` on `x0`/`x1`, `2`
+on `y0`/`y1`, `3` on `z0`/`z1`) loads the side with a normal stress per unit
+of its projected area. An axis that lies along the side loads only its
+tilted facets, such as those of a top with topography. Code `4` follows each
+facet's normal and suits a curved or tilted side. A positive value pulls the
+side outward and a negative one pushes it inward, on the low and high side of
+each axis alike:
 
 ```cfg
 [bc]
-stress_bc_x1 = 1       # traction in the x direction
-stress_val_x1 = -1e8   # Pa; negative = compression (pushes inward)
+vbc_x1 = 0              # free east wall
+stress_bc_x1 = 1        # stress along x
+stress_val_x1 = -1e8    # Pa; compression pushes the wall inward
 ```
 
-| Type | Meaning |
-|---|---|
-| `0` (default) | No traction boundary condition |
-| `1` | Traction in the x direction |
-| `2` *(3D only)* | Traction in the y direction |
-| `3` | Traction in the z direction |
+With an integer code, the load adds to the support that a free normal
+carries. A normal `t` in letters replaces the support: `vbc_x1 = tff` with
+`vbc_val_x1 = [-1e8, 0, 0]` is the whole normal traction of the wall.
+Where the velocity condition holds a component, the held velocity overrides
+the load on that component.
 
-:::caution Match the type to the face's own normal direction
-The traction is resolved onto the facet through its outward normal, so it
-only has an effect when the type matches the face's own normal axis:
-type `1` on `x0`/`x1`, type `2` on `y0`/`y1`, type `3` on `z0`/`z1`. Any
-other combination computes a force along a direction the face has no
-normal component in, and silently applies zero force.
+## Support under gravity {#automatic-boundary-support-under-gravity}
+
+With gravity on (`control.gravity != 0`), a side wall whose normal is free
+carries a lithostatic ("Archimedes") pressure from the rock column beyond it
+(through `control.ref_pressure_option`). Without it, a free side wall would
+let material flow out under its own weight.
+
+`z0` and `z1` carry support only when their own option is on:
+
+| Side | Support | Controlled by |
+| --- | --- | --- |
+| `z0` (bottom) | Winkler foundation: hydrostatic pressure of a virtual fluid with the local material's density (+ `winkler_delta_rho`) below the model | `has_winkler_foundation` (default **on**), `winkler_delta_rho` (kg/m³) |
+| `z1` (top) | water load on any part of the surface below `control.surf_base_level` | `has_water_loading` (default **on**), `sea_water_density` (kg/m³, default 1030) |
+
+:::caution The Winkler foundation and water loading need a free normal
+With `has_winkler_foundation` on, DES sets an integer `vbc_z0` code to `0`
+with a warning, and letters must give the `z0` normal as `f`. Water loading
+does the same to `vbc_z1`. Turn the option off to hold the normal velocity of
+that side, and remember that `z0` and `z1` then carry no support. Without
+gravity, DES turns both options off with a warning.
 :::
 
-With the type matched to the face, the sign is consistent with ordinary
-stress convention: a **positive** value is tension (pulls the boundary
-outward), a **negative** value is compression (pushes it inward), on
-both the "low" (`x0`/`y0`/`z0`) and "high" (`x1`/`y1`/`z1`) side of each
-axis, since the outward normal itself flips sign between them.
+`bc.consistent_pressure_load = yes` integrates the water, Winkler and
+side-wall pressures against the nodal shape functions of each boundary facet,
+and clips water loads at sea level.
 
-A traction BC only matters where the corresponding `vbc_*` leaves that
-face's normal component free (type `0` or `2`); if the normal is
-Dirichlet-fixed, the velocity solve overwrites it regardless of any force
-applied there.
-
-## Automatic boundary support under gravity
-
-With gravity on (`control.gravity != 0`), the **lateral** faces (`x0`,
-`x1`, `y0`, `y1`) automatically receive a lithostatic ("Archimedes")
-support pressure from the exterior column (via `control.ref_pressure_option`)
-whenever their normal is free; otherwise a merely "free" sidewall would
-let material flow out under its own weight with nothing pushing back.
-
-`z0` and `z1` work differently: each gets support only if its own flag is
-on, and **nothing at all** (not even the lithostatic default) if that
-flag is off and the face is otherwise free.
-
-| Face | Support | Controlled by |
-|---|---|---|
-| `z0` (bottom) | Winkler foundation: hydrostatic pressure from a virtual fluid of the local material's density (+ `winkler_delta_rho`) below the model | `has_winkler_foundation` (default **on**), `winkler_delta_rho` (kg/m³) |
-| `z1` (top) | Hydrostatic water load on any part of the surface below `control.surf_base_level` | `has_water_loading` (default **on**), `sea_water_density` (kg/m³, default 1030) |
-
-:::caution Winkler and water loading override `vbc_z0`/`vbc_z1`
-If `has_winkler_foundation` is on, `vbc_z0` is forced to `0` (with a
-warning) regardless of what you set, because the foundation needs the
-bottom free to supply its own support. The same happens to `vbc_z1` when
-`has_water_loading` is on. Turn the relevant flag off first if you need a
-Dirichlet velocity BC on that face instead, and if you do, remember `z0`/`z1`
-then has no automatic support at all, unlike the lateral faces.
-:::
-
-An alternative (or additional) bottom support is a simple elastic
-foundation: a restoring force proportional to each bottom node's total
-vertical displacement from its initial position:
+The bottom can also rest on an elastic foundation: a restoring force
+proportional to each bottom node's vertical displacement from its initial
+position.
 
 ```cfg
 [bc]
@@ -232,34 +291,42 @@ has_elastic_foundation = yes
 elastic_foundation_constant = 1e11   # default
 ```
 
-It is off by default and, unlike Winkler/water loading, does not force
-`vbc_z0` to free; the two can be combined with an explicit Dirichlet
-condition if you choose to.
+It is off by default. It does not free `vbc_z0`, so it can be combined with a
+held velocity.
 
-See [Solution scheme in DES3D](../../theory/solution-scheme/index.md#equation-of-motion) for the
-Neumann boundary force derivation these all feed into.
+See [Solution scheme in DES3D](../../theory/solution-scheme/index.md#equation-of-motion)
+for the boundary force these loads enter.
 
-## Slant boundaries (custom meshes)
+## Slant boundaries
 
-A mesh with non-rectangular boundaries (e.g. imported `.poly`/`.exo`
-geometry) can define up to four additional planar boundaries, `n0`–`n3`,
-each independently of the box faces above:
+A mesh with non-rectangular boundaries, such as an imported `.poly` or `.exo`
+geometry, can define up to four more planar boundaries, `n0`–`n3`. Each takes
+an integer code or letters.
+
+| Code | Normal | Tangents |
+| --- | --- | --- |
+| `1` | `vbc_val_n*` | free |
+| `3` | `vbc_val_n*` | 0 |
+| `11` | `vbc_val_n*` along the horizontal part of the normal | free, including z |
+| `13` | `vbc_val_n*` along the horizontal part of the normal | 0, including z |
 
 ```cfg
 [bc]
-vbc_n0 = 1          # only 1, 3, 11, 13 are supported
-vbc_val_n0 = -1e-9   # m/s, outward normal direction is positive
+vbc_n0 = 1
+vbc_val_n0 = -1e-9   # m/s, positive outward
 ```
 
-Only types `1`, `3`, `11`, and `13` are supported (anything else is
-rejected at startup, unlike the axis-aligned faces above):
+The value of a slant boundary is always relative to its outward normal: a
+positive value points out of the domain. Letters use the frame of the
+boundary's normal, built as for the box sides. Three patterns are accepted:
+`v` on the normal with `f` or `t` on the tangents, `v` on every component with
+tangential values 0, or `f` or `t` on every component. A slant boundary keeps
+the normal of the starting mesh through the run and its restarts, even where
+the boundary later bends.
 
-| Type | Normal component | Tangential component |
-|---|---|---|
-| `1` | Fixed (`vbc_val_n*`) | Free |
-| `3` | Fixed (`vbc_val_n*`) | Fixed at 0 |
-| `11` *(3D only)* | Fixed, horizontal part of the normal only (`vbc_val_n*`) | Free (including z) |
-| `13` *(3D only)* | Fixed, horizontal part of the normal only (`vbc_val_n*`) | Fixed at 0 (including z) |
+## Restarts
 
-Unlike the axis-aligned faces above, **the sign here is relative to the
-outward normal**: a positive value always points out of the domain.
+A frame records the velocity conditions in force at its time. A restart with
+the same conditions continues from the frame's velocities and repeats the run
+exactly. A restart with changed conditions applies them at the nodes where
+they change, from its first step.

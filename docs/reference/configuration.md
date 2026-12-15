@@ -31,13 +31,15 @@ material. A single value applies to every material.
 
 | Section | Controls |
 | --- | --- |
-| `[sim]` | Model name, run length, output and checkpoint intervals, restart |
+| `[sim]` | Model name, run length, output intervals, restart |
 | `[mesh]` | Domain size, mesh generation, resolution, quality checks and remeshing |
 | `[markers]` | Lagrangian markers that carry material identity |
 | `[control]` | Gravity, time stepping, mass scaling, damping, the PT solver, and heat and fluid transport |
 | `[bc]` | Velocity, traction, thermal and hydraulic boundary conditions, surface processes |
 | `[ic]` | Initial temperature, stress, weak zones and material layout |
 | `[mat]` | Rheology and material properties, per material |
+| `[fluid_source]` | Wells and point sources of fluid |
+| `[heat_source]` | Point sources of heat |
 | `[slip_source]` | Earthquakes of known slip, applied in a band of elements |
 | `[monitor]` | Point monitors written as CSV time series |
 | `[debug]` | Diagnostic output |

@@ -13,10 +13,11 @@ pressurization, evolving porosity and permeability, and an immobile matrix
 reservoir. Fluid and heat transport use explicit substeps. The mechanical
 solver can use ordinary explicit stepping, GVS or PT relaxation; local
 pressure/content conversions do not introduce a global implicit flow solve.
-The saturated model is in DynEarthSol master. Partly saturated flow is under
-review in [DynEarthSol #182](https://github.com/GeoFLAC/DynEarthSol/pull/182);
-heat transport and thermal pressurization, evolving porosity and
-permeability, matrix storage and finite-density water are not yet merged.
+Saturated and partly saturated flow, groundwater heat transport, thermal
+pressurization and anisotropic permeability are in DynEarthSol master.
+Evolving porosity and permeability, matrix storage and finite-density water
+are not yet merged; their sections give the keys of DynEarthSol [3774df0](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64),
+which master does not accept.
 
 Hydraulics is enabled with `control.has_hydraulic_diffusion = yes`.
 
@@ -53,8 +54,7 @@ external loads.
 
 ### Fluid content
 
-The default `control.hydraulic_content_model = 0` uses the linear excess
-fluid volume per unit bulk volume
+The fluid content is the linear excess fluid volume per unit bulk volume
 ([Rice and Cleary, 1976](https://doi.org/10.1029/RG014i002p00227))
 
 $$
@@ -82,9 +82,11 @@ where $\mu$ is the fluid viscosity (`mat.fluid_visc`), $\rho_f$ the
 reference fluid density (`mat.fluid_rho0`) and $k_r$ the relative
 permeability ($k_r=1$ when saturated). The permeability tensor is the
 scalar intrinsic permeability (`mat.hydraulic_perm`, m²) times a
-dimensionless symmetric positive-definite tensor
-(`mat.permeability_tensor = [xx,yy,zz,xy,xz,yz]`, isotropic by default). In
-2D its x–z part is used. Fluid mass balance closes the system:
+dimensionless symmetric positive-definite tensor, isotropic by default.
+`mat.permeability_factor_tensor = [xx,yy,zz,xy,xz,yz]` gives it in model
+coordinates; `mat.ti_permeability_ratios = [in-plane, axial]` gives a
+transversely isotropic tensor about `mat.ti_axis`. In 2D its x–z part is used
+([Material anisotropy](../user-guide/model-setup/anisotropy.md)). Fluid mass balance closes the system:
 
 $$
 \frac{\partial \zeta}{\partial t} + \nabla\cdot\mathbf q = Q,
@@ -322,6 +324,11 @@ permeability, thermal pressurization, fluid heat advection or matrix exchange.
 
 ## Evolving porosity and permeability
 
+:::note Not yet merged
+This extension is not yet merged into DynEarthSol master. The keys below are
+those of DynEarthSol [3774df0](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64); master stops at them.
+:::
+
 With `mat.porosity_model = 1`, porosity follows the deformation through an
 element history, the pore strain $\varepsilon_\phi$. Each step adds
 
@@ -400,6 +407,11 @@ finite-density recovery energy and retentive remapping are outside it.
 
 ## Matrix storage
 
+:::note Not yet merged
+This extension is not yet merged into DynEarthSol master. The keys below are
+those of DynEarthSol [3774df0](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64); master stops at them.
+:::
+
 `mat.matrix_storage` (1/Pa per bulk volume) and `mat.matrix_exchange`
 (1/(Pa s)) add an immobile reservoir to each element, as in a double-porosity
 medium ([Warren and Root, 1963](https://doi.org/10.2118/426-PA)). The
@@ -412,7 +424,7 @@ gains is removed from the flow exactly. Its pressure is saved as
 
 ### Advection by groundwater
 
-With `control.has_fluid_thermal_advection = yes`, temperature is carried by
+With `control.has_darcy_heat_advection = yes`, temperature is carried by
 the Darcy flux:
 
 $$
@@ -421,12 +433,14 @@ C\,\dot T + \rho_f c_f\,\mathbf q\cdot\nabla T = \nabla\cdot(\lambda\nabla T) + 
 C = (1-\phi)\rho_s c_s + \phi\,\rho_f c_f,
 $$
 
-with fluid heat capacity $c_f$ (`mat.fluid_heat_capacity`). This is the
-default heat-capacity model; evolving storage requires the separate
-finite-density inventory below for retained sensible-energy accounting. The fluid
-density in Darcy gravity varies with temperature (Boussinesq),
-$\rho_f[1-\alpha_f(T-T_0)]$, with $\alpha_f$ = `mat.fluid_alpha` and $T_0$
-the surface temperature. This drives free convection. Heat diffusion also
+with fluid heat capacity $c_f$ (`mat.fluid_heat_capacity`). Saturated
+hydraulic models use $C$ in every heat update, also without heat advection,
+and weight radiogenic heat by the solid fraction $1-\phi$. With
+`control.has_darcy_thermal_buoyancy = yes`, the fluid density in Darcy
+gravity varies with temperature (Boussinesq), $\rho_f[1-\alpha_f(T-T_0)]$,
+with $\alpha_f$ = `mat.fluid_alpha` and $T_0$ = `bc.surface_temperature`.
+This drives free convection; without the switch the fluid density does not
+depend on temperature. Heat diffusion also
 runs in explicit substeps within each physical step. Thermal boundary types
 `bc.tbc_x0` to `bc.tbc_z1` select insulated (0) or prescribed-temperature (1)
 faces, with values in `bc.tbc_val_*` (K).
@@ -461,6 +475,11 @@ and evolving porosity in the default model are interpolated without this
 adjustment. The optional inventory model has its own remap, below.
 
 ## Finite-density water and sensible heat
+
+:::note Not yet merged
+This extension is not yet merged into DynEarthSol master. The keys below are
+those of DynEarthSol [3774df0](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64); master stops at them.
+:::
 
 `control.hydraulic_content_model = 1` selects a saturated inventory model.
 It requires pressure feedback, `mat.porosity_model = 1`, an elastic bulk
@@ -536,10 +555,10 @@ mass and energy diagnostics are distinct from the default five-entry
 | --- | --- | --- |
 | `control.has_hydraulic_diffusion` | `no` | Enable pore-pressure transport |
 | `control.has_poroelastic_pressure_feedback` | `yes` | Let deformation drive pore pressure |
-| `control.hydraulic_content_model` | `0` | `0` linear Biot/pore saturation, `1` saturated finite-density inventory |
 | `ic.porosity_by_mattype` | `[0.0]` | Initial element porosity $\phi_0$, one value for all materials or one per material. `mat.porosity` is accepted as a legacy alias. |
 | `mat.hydraulic_perm` | `[1e-14]` | Intrinsic permeability $k_0$ (m²) |
-| `mat.permeability_tensor` | `[1,1,1,0,0,0]` | Dimensionless anisotropy tensor |
+| `mat.permeability_factor_tensor` | isotropic | Dimensionless multipliers of $k_0$, `[xx,yy,zz,xy,xz,yz]` |
+| `mat.ti_permeability_ratios`, `mat.ti_axis` | isotropic, `[0,0,1]` | Transversely isotropic multipliers `[in-plane, axial]` about the axis |
 | `mat.fluid_visc` | `[1.002e-3]` | Fluid viscosity $\mu$ (Pa s) |
 | `mat.fluid_rho0` | `[1000]` | Reference fluid density $\rho_f$ (kg/m³) |
 | `mat.fluid_bulk_modulus` | `[2.17e9]` | Fluid bulk modulus $K_f$ (Pa) |
@@ -553,17 +572,24 @@ mass and energy diagnostics are distinct from the default five-entry
 | `mat.pore_saturation_n` | `[2]` | Saturation-law exponent $n$ |
 | `mat.pore_saturation_residual` | `[0]` | Residual saturation $S_r$ |
 | `mat.pore_saturation_storage_option` | `0` | `1` (experimental) keeps the fluid storage $\phi_0/K_f$ only in the water |
-| `mat.porosity_model` | `0` | `0` fixed, `1` evolving with deformation |
-| `mat.permeability_model` | `0` | `0` fixed, `1` Kozeny–Carman, `2` power law |
-| `mat.permeability_exponent` | `[3]` | Power-law exponent $n$ |
-| `mat.pore_healing_time` | `[0]` | Recovery timescale of accepted plastic pore dilation; zero disables recovery |
-| `mat.matrix_storage`, `mat.matrix_exchange` | `[0]`, `[0]` | Immobile reservoir storage (1/Pa) and exchange coefficient (1/(Pa s)) |
-| `control.has_fluid_thermal_advection` | `no` | Heat transport by Darcy flow |
+| `control.has_darcy_heat_advection` | `no` | Heat transport by Darcy flow |
+| `control.has_darcy_thermal_buoyancy` | `no` | Boussinesq fluid density in Darcy gravity and hydrostatic initialization |
 | `control.has_thermal_pressurization` | `no` | Thermal stress and thermal fluid content |
 | `bc.hbc_x0` … `bc.hbc_z1` | `0` | Hydraulic boundary type per face |
 | `bc.hbc_val_x0` … `bc.hbc_val_z1` | `0` | Face values for types 2 and 3 |
 | `ic.pore_pressure_option` | `0` | Initial pressure field |
 | `ic.hydrostatic_head` | `0` | Zero-pressure elevation for hydrostatic initialization (m) |
+
+Keys of the extensions that are not yet merged, as DynEarthSol [3774df0](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) reads them:
+
+| Parameter | Default | Meaning |
+| --- | --- | --- |
+| `control.hydraulic_content_model` | `0` | `0` linear Biot/pore saturation, `1` saturated finite-density inventory |
+| `mat.porosity_model` | `0` | `0` fixed, `1` evolving with deformation |
+| `mat.permeability_model` | `0` | `0` fixed, `1` Kozeny–Carman, `2` power law |
+| `mat.permeability_exponent` | `[3]` | Power-law exponent $n$ |
+| `mat.pore_healing_time` | `[0]` | Recovery timescale of accepted plastic pore dilation; zero disables recovery |
+| `mat.matrix_storage`, `mat.matrix_exchange` | `[0]`, `[0]` | Immobile reservoir storage (1/Pa) and exchange coefficient (1/(Pa s)) |
 
 ## References
 

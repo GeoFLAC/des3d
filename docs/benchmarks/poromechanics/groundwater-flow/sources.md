@@ -13,9 +13,9 @@ One point supplies water and heat while another extracts them, over time windows
 | | |
 | --- | --- |
 | Dimension | 3D |
-| Build | `make ndims=3` at DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) (thermal coupling is not yet merged into DynEarthSol) |
+| Build | `make ndims=3` from [DynEarthSol master](https://github.com/GeoFLAC/DynEarthSol) |
 | Inputs | [sources.zip](/downloads/poromechanics/sources.zip) |
-| Reproduce with | DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) |
+| Figure source | DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) |
 
 :::
 
@@ -44,20 +44,20 @@ dynearthsol3d input.cfg
 | --- | --- | --- |
 | `control.has_hydraulic_diffusion` | `true` | turns on the pore-pressure equation that receives the water sources |
 | `control.has_poroelastic_pressure_feedback` | `false` | off: deformation does not change the pressure, so stored water is storage times pressure change |
-| `control.has_fluid_thermal_advection` | `true` | turns on groundwater heat transport with the combined rock and water heat capacity, which receives the heat sources |
+| `control.has_darcy_heat_advection` | `yes` | carries heat with the Darcy flux between the sources; the saturated box stores heat with the combined rock and water heat capacity |
 | `control.fixed_dt` | `1` | steps of 1 s, so the source windows start and end inside steps |
 | `sim.max_steps` | `4` | 4 steps of 1 s, to 4 s |
 | `mat.hydraulic_perm` | `[0]` | zero permeability: water stays where it is supplied, so only the totals are tested |
 | `mat.therm_cond` | `[0]` | zero conductivity: heat stays where it is supplied |
 | `mat.alpha` | `[0]` | no thermal expansion of the solid (mat.fluid_alpha is also 0), so heat does not change the pressure |
 | `mat.fluid_heat_capacity` | `[4000]` | 4000 J/(kg K); with the rock values it gives C = 2.95e6 J/(m³ K) |
-| `injection.points_x` | `[0.37,0.61]` | x of the two source points; points_y and points_z complete their positions (heat_injection uses the same points) |
-| `injection.rate` | `[8e-08, -3e-08]` | water rates +8e-8 and −3e-8 m³/s: the first point supplies, the second extracts |
-| `injection.start_time_in_yr` | `[7.922191133769641e-09, 2.5351011628062857e-08] yr = [0.25, 0.8] s` | start times 0.25 s and 0.8 s, in years (also used by heat_injection) |
-| `injection.end_time_in_yr` | `[8.714410247146606e-08, 6.6546405523665e-08] yr = [2.75, 2.1] s` | end times 2.75 s and 2.1 s, in years |
-| `heat_injection.rate` | `[4000, -1500]` | heat rates +4000 W and −1500 W at the same points and times |
+| `fluid_source.point_x` | `[0.37,0.61]` | x of the two source points; point_y and point_z complete their positions (heat_source lists the same points) |
+| `fluid_source.point_rate` | `[8e-08, -3e-08]` | water rates +8e-8 and −3e-8 m³/s: the first point supplies, the second extracts |
+| `fluid_source.point_start_time_in_yr` | `[7.922191133769641e-09, 2.5351011628062857e-08] yr = [0.25, 0.8] s` | start times 0.25 s and 0.8 s, in years (heat_source lists the same times) |
+| `fluid_source.point_end_time_in_yr` | `[8.714410247146606e-08, 6.6546405523665e-08] yr = [2.75, 2.1] s` | end times 2.75 s and 2.1 s, in years |
+| `heat_source.point_rate` | `[4000, -1500]` | heat rates +4000 W and −1500 W at the same points and times |
 
-[input.cfg](/downloads/poromechanics/sources/input.cfg) holds all 68 settings that differ from DES’s defaults; `dynearthsol3d -h` lists every option with its default.
+[input.cfg](/downloads/poromechanics/sources/input.cfg) holds all 66 settings that differ from DES’s defaults; `dynearthsol3d -h` lists every option with its default.
 
 ## Output
 

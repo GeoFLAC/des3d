@@ -79,8 +79,6 @@ elements that gained volume receive new markers of material
 sediment can then be followed through burial and, with
 `mat.phase_change_option = 3`, compaction and metamorphism; see
 [Markers and phase changes](./markers-phase-changes.md).
-`mesh.meshing_sediment = yes` refines the mesh in sediment during
-remeshing.
 
 ## Water load
 
@@ -109,4 +107,3 @@ in the [GoSPL tutorial](../tutorial/advanced/couplinggospl.md).
 | `control.hemipelagic_sedimentation_rate`, `control.hemipelagic_max_depth`, `control.hemipelagic_width` | $r_h$ (m/s), $d_h$, $w_h$ (m) | 3.17e-11, 40, 90 |
 | `control.pelagic_sedimentation_rate`, `control.pelagic_increasing_width` | $r_p$ (m/s), $w_p$ (m) | 1.585e-12, 30 |
 | `mat.mattype_sediment` | material of deposited sediment | 0 |
-| `mesh.meshing_sediment` | refine sediment during remeshing | no |
