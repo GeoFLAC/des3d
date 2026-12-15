@@ -53,7 +53,9 @@ re-calculated.
 Also, an inter-mesh mapping of variables is performed. 
 For data associated to nodes (e.g., velocity and
 temperature), we use linear interpolation of the data from the old mesh
-to evaluate the field at the new nodal location.
+to evaluate the field at the new nodal location. The experimental
+[conservative transfer](#conservative-transfer-experimental) options
+replace some of these mappings.
 
 For data associated to elements (e.g., stress and strain), DES3D uses
 **Superconvergent Patch Recovery (SPR)** (Zienkiewicz & Zhu, 1992), blended
@@ -100,6 +102,177 @@ simple weighted average of the surrounding element centroid values.
 > technique. *International Journal for Numerical Methods in
 > Engineering*, 33(7), 1331–1364.
 > https://doi.org/10.1002/nme.1620330702
+
+## Conservative transfer (experimental)
+
+The default mapping evaluates each field at the new nodes and cells. It does
+not keep integrated quantities such as the total plastic strain, the volume of
+each material or the sensible heat, and it can leave nodal forces out of
+balance after a remesh. Five experimental options transfer these quantities
+through the exact overlaps of the old and new cells. Each is off by default
+and can be turned on alone:
+
+| Option | Transfers |
+| --- | --- |
+| `mesh.conservative_plstrain_remap` | accumulated plastic strain |
+| `mesh.conservative_radiogenic_remap` | radiogenic power per unit volume |
+| `mesh.conservative_material_remap` | the volume of each material, and in hydraulic runs the pore volume |
+| `mesh.conservative_temperature_remap` | sensible heat |
+| `mesh.force_balanced_stress_remap` | stress, corrected to keep the nodal forces |
+
+### Cell overlaps
+
+Each new cell takes the volume-weighted contribution of every old cell it
+overlaps. A new cell that repeats an old one copies its values, and a new
+cell that lies inside a single old cell copies that cell's average. Volume
+that remeshing cuts away takes its contents with it. Remeshing options 1 and
+13 also add volume where they restore the bottom or a side wall; that volume
+receives prescribed or interpolated values (see
+[Volume added beneath the bottom](#volume-added-beneath-the-bottom)).
+
+### Plastic strain and radiogenic power
+
+`conservative_plstrain_remap` transfers accumulated plastic strain as a cell
+average. Added volume, including side-wall inflow, starts with zero plastic
+strain.
+
+`conservative_radiogenic_remap` transfers radiogenic power per unit volume,
+$\rho H$, and recovers the specific heating $H$ with the new density. Added
+volume at a single flat receiving wall of uniform material and heating takes
+that material's density and source. Other added volume takes the interpolated
+or restored source and the density of its receiving cell.
+
+### Material volumes
+
+`conservative_material_remap` transfers the volume fraction of each material
+in each cell, and material properties then use these fractions. Each old cell
+that holds more than one material is cut by planes into one region per
+material. Its nine largest fractions get regions, and any others are spread
+through the cell. The plane normals are fitted to the fractions of the cells
+that share a vertex (LVIRA, a least-squares interface reconstruction), so a
+contact stays about one cell wide. A new cell gives any fraction at or below
+`1e-9` of its solid volume to its largest material. Added volume takes the
+prescribed inlet material at a flat bottom or side wall and the fractions of
+its replenished markers elsewhere. Hydraulic runs transfer the pore and solid
+volumes together, and the fractions also set the unsaturated pore shares,
+relative permeability and storage.
+
+Other changes of composition use the same fractions:
+
+- A phase change moves each converted marker's share of its material's
+  volume in its cell. The volume of a material with no markers in a cell does
+  not convert.
+- Surface deposition adds `mat.mattype_sediment` to the solid of the cell it
+  enlarges, and erosion removes volume at the cell's composition. Under MPI
+  with `surface_process_option = 1`, the root process then handles the
+  surface at every step.
+
+Checkpoints store the fractions as `material volume fractions`. A restart
+from such a checkpoint with the option off warns that properties will use
+marker weights. After each remesh the log reports where the markers and the
+fractions disagree:
+
+```text
+    Material remap: marker and fraction dominant materials differ in ...% of the domain volume
+```
+
+### Sensible heat
+
+`conservative_temperature_remap` keeps the sensible heat
+$\int C\,(T - 273\ \text{K})\,dV$ of the material that stays in the domain,
+with the volumetric heat capacity $C$ of the heat solver; in saturated runs
+$C$ includes the pore water. The 273 K datum is the reference temperature of
+`mat.rho0`. Volume that remeshing cuts away removes its heat, and added
+volume brings the prescribed inlet heat or the interpolated temperature after
+boundary restoration.
+
+Each rebuilt cell passes its heat defect to its free nodes. When temperature
+bounds limit that correction, the free nodes of the cells that share a vertex
+take the rest. The correction counts the heat capacity of the surviving cells
+that share the adjusted nodes, and nodes supported only by unchanged cells
+keep their interpolated temperature. Nodes on a fixed-temperature face are not
+free. Heat that the bounds or the fixed nodes prevent from being restored
+goes to the error stream:
+
+```text
+Temperature remap: heat residual (target minus actual) ... J/m; unplaced absolute defect ... across N cells.
+```
+
+At fixed sensible heat, a small relative increase in heat capacity lowers the
+temperature anomaly $T - 273$ K by about the same fraction. A shift in
+composition changes the capacity, so use `conservative_material_remap` with
+this option. With thermal expansion (`mat.alpha`), the capacity uses the
+corrected cell temperature.
+
+### Stress and nodal forces
+
+`force_balanced_stress_remap` is for dry explicit runs: DES stops at startup
+when it is combined with `control.has_hydraulic_diffusion` or
+`control.has_PT`. The remap starts from the overlap-weighted stress. Its force
+target on each free velocity component is the interpolated old nodal
+acceleration times the new nodal mass, less the part along the rigid motions
+the boundary conditions allow. A Newton solve then changes the stress as
+little as possible, in the volume-weighted Frobenius norm that the yield
+projection also uses, while it meets the force target and, for plastic
+rheologies, the Mohr–Coulomb and tension limits. Rate-and-state strength uses
+the transferred friction coefficient. Volume outside the old mesh starts from
+the default stress remap.
+
+The solve works on patches of rebuilt cells joined by shared nodes. A patch
+that misses its force target adds up to three layers of neighboring cells.
+Where the linear solve fails, the patch keeps the yield-limited overlap
+stress. The log reports each remesh:
+
+```text
+      Stress remap cells: ... rebuilt, in ... patches with ... free nodes
+      Stress remap (... Newton steps, ... CG iterations): initial force mismatch RMS ..., final RMS ..., removed rigid-mode RMS ..., ... cells beyond the yield limits, ... cells held at them
+```
+
+Water, Winkler and side-wall pressures enter the force target. With
+`bc.consistent_pressure_load = yes`, DES integrates them against the nodal
+shape functions of each boundary facet, at every step and across remeshes.
+
+### Volume added beneath the bottom
+
+Remeshing options 1 and 13 restore the bottom, which adds volume beneath the
+old bottom. By default they also reset an insulated bottom to the highest
+initial basal temperature, except with initial temperature options 4 and 5.
+Three keys describe the added material:
+
+| Key | Meaning |
+| --- | --- |
+| `mesh.remesh_bottom_material` | material index of the added volume for the radiogenic, material and temperature remaps; `-1`, the default, takes the receiving cell's values |
+| `mesh.remesh_bottom_temperature` | temperature of the added volume (K); it supplies its heat and keeps an insulated bottom free of the reset |
+| `mesh.remesh_bottom_reference_depth` | depth (m, positive downward from z = 0) at which the added volume has `remesh_bottom_temperature`; below and above it the temperature follows the adiabat of the bottom material |
+
+`remesh_bottom_temperature` requires `conservative_temperature_remap`, a bottom
+material and remeshing option 1 or 13. Without a reference depth, the added
+volume has a uniform temperature. With one, the temperature at depth $d$ is
+$T_b \exp[\gamma (d - d_b)]$ with $\gamma = \alpha g / c_p$ of the bottom
+material. Without `remesh_bottom_temperature`, a bottom held at a
+[depth-dependent temperature](../user-guide/model-setup/temperature.md#adiabatic-boundary)
+gives the added volume that profile, with $\gamma$ of the bottom material. A
+prescribed side inlet takes precedence at the corner it shares with the
+bottom, and fixed temperature boundaries still apply. Markers follow
+their usual transfer and replenishment.
+
+```cfg
+[mesh]
+remeshing_option = 1
+conservative_material_remap = true
+conservative_temperature_remap = true
+remesh_bottom_material = 1
+remesh_bottom_temperature = 1600
+remesh_bottom_reference_depth = 100000   # optional: 1600 K at 100 km depth, adiabatic around it
+```
+
+### Checking a run
+
+`sim.has_output_during_remeshing = yes` writes frames just before and just
+after each remesh, which show what the transfer changed. The DynEarthSol
+checkout has a functional check for each option in `tests/functional`:
+`check_plastic_strain_remap.py`, `check_material_remap.py`,
+`check_temperature_remap.py` and `check_stress_remap.py`.
 
 <!-- When most of the deformation is focused in and around a few deformation
 zones like shear bands, most of the elements outside of the zones deform

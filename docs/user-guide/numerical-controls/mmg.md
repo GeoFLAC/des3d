@@ -90,6 +90,12 @@ In plain terms, by default:
 - Most boundary nodes stay pinned; `remeshing_option = 13`'s restored side walls and
   the bottom boundary never move except through the specific rules that are allowed to.
 
+This policy decides which elements MMG rebuilds. How the fields move onto the
+rebuilt elements is a separate choice: the experimental
+[conservative transfer](../../theory/remeshing.md#conservative-transfer-experimental)
+options keep integrated quantities such as each material's volume and the
+sensible heat.
+
 | Parameter | Default | Effect |
 |---|---|---|
 | `mmg_remesh_active_plstrain` | 0.01 | Plastic-strain increment since the last remesh above which an element is split. Raise it to freeze more of a band; lower it (keep it > 0) to split more. |

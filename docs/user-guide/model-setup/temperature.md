@@ -31,13 +31,56 @@ agree at shared nodes. There is no prescribed heat-flux boundary option.
 An explicit thermal boundary is applied at initialization and after
 remeshing as well as during transport. It can therefore change an initial
 profile immediately. Without custom thermal boundary settings, the legacy
-initial profile is retained until the first transport update applies the
+initial profile stays in place until the first transport update applies the
 default top value.
 
 `bc.mantle_temperature` shapes the initial profiles and supplies the fallback
 value for a fixed base (`tbc_z0 = 1`) when `tbc_val_z0` is unset. It does not
 hold an insulated base fixed. Other fixed faces use `surface_temperature`
 when their explicit value is unset.
+
+### Adiabatic fixed temperature {#adiabatic-boundary}
+
+A fixed face can hold an adiabatic profile. With `bc.tbc_adiabatic_* = yes`,
+each node of the face is held at
+
+$$
+T = T_\mathrm{ref} \exp\left[\gamma\,(d - d_\mathrm{ref})\right],
+\qquad \gamma = \frac{\alpha g}{c_p},
+$$
+
+where $d = -z$ is the node's current depth below $z = 0$, $T_\mathrm{ref}$
+is the face temperature (`bc.tbc_val_*` or its fallback above) and
+$d_\mathrm{ref}$ is `bc.tbc_reference_depth_*` (m, default 0). $\alpha$ is
+`mat.alpha`, $c_p$ is `mat.heat_capacity` and $g$ is `control.gravity`. At
+each node, $\gamma$ averages the materials of the cells whose boundary facets
+touch the node, weighted by facet area (length in 2D). A node shared by two
+adiabatic faces takes one gradient from both. The temperature follows the
+node as the face moves, and it is uniform at $T_\mathrm{ref}$ when gravity
+is zero.
+
+```cfg
+[bc]
+tbc_z0 = 1
+tbc_val_z0 = 1600
+tbc_adiabatic_z0 = yes
+tbc_reference_depth_z0 = 100e3   # 1600 K at 100 km depth
+
+[mat]
+alpha = [3e-5]
+heat_capacity = [1000]
+```
+
+With $g = 10$ m/s², $\gamma = 3 \times 10^{-7}$ m⁻¹, so a base at 20 km
+depth is held at $1600\,e^{-0.024} \approx 1562$ K.
+
+DES stops at startup unless the face has `tbc_* = 1`, a positive
+temperature and a finite reference depth. Every material needs a finite
+`mat.alpha` and a positive, finite `mat.heat_capacity`, and
+`tbc_reference_depth_*` requires `tbc_adiabatic_*` on the same face. The
+heat equation has no adiabatic heating term, so material that rises from
+the face keeps its temperature unless conduction or a heat source changes
+it.
 
 ## Initial temperature profile
 
@@ -99,8 +142,15 @@ radiogenic_folding_depth = 10.e3    # m; e-folding depth of radiogenic heating (
 ### `temperature_option = 3`: continental thermal gradient with adiabatic mantle
 
 A radiogenic continental geotherm, using the same layered `[mat]` properties
-as option 2, capped by an adiabatic mantle below (via `mantle_temperature`
-and gravity). The radiogenic heating of the top layer is driven by the heat
+as option 2, capped by an adiabatic mantle below. With
+`bc.tbc_adiabatic_z0 = yes`, the mantle adiabat uses the $\alpha$ and $c_p$
+of `mat.mattype_asthenosphere` and the base's reference temperature and
+depth, so the initial profile meets the [fixed base](#adiabatic-boundary).
+Otherwise it uses $\alpha / c_p = 4 \times 10^{-8}$ kg/J and
+`bc.mantle_temperature` at $z = 0$. Where the geotherm exceeds the adiabat,
+the temperature takes the adiabat and the markers become
+`mat.mattype_asthenosphere`, so the choice of adiabat can move this initial
+boundary. The radiogenic heating of the top layer is driven by the heat
 flux parameters below instead of `radiogenic_heat_prod`, and can be
 localized under an elliptical "dome" in map view instead of applied
 uniformly:
@@ -125,7 +175,7 @@ radiogenic_heat_dome_azimuth = 0      # dome rotation (degrees, 3D)
 Option 4 starts at `ic.temperature_background`; option 5 uses the linear
 profile between `bc.surface_temperature` and `bc.mantle_temperature` over
 `mesh.zlength`. Both add a Gaussian of amplitude
-`ic.temperature_anomaly_amplitude`, centred at
+`ic.temperature_anomaly_amplitude`, centered at
 `ic.temperature_anomaly_xcenter`/`ycenter`/`zcenter`. The positive widths
 `ic.temperature_anomaly_xwidth`/`ywidth`/`zwidth` are the distances at which
 it falls to $1/e$ of its peak. The y parameters apply in 3D. Zero amplitude gives the unperturbed profile. The
