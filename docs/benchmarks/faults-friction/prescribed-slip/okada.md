@@ -142,8 +142,9 @@ the fault, and its difference nearly halves with the element size.
 
 A smaller version of the 2D thrust runs in DynEarthSol's continuous integration
 (`tests/functional/check_slip_surface.py`). It compares the surface displacement
-on a 1 km mesh with the line-dislocation solution of Singh and Rani (1993). The
-difference is 3.7%, and the test fails above 6%.
+on a 1 km mesh with the solution of Singh and Rani (1993, eqs. 2–4) for a long
+dip-slip fault of finite width. The difference is 3.7%, and the test fails above
+6%.
 
 ## References
 

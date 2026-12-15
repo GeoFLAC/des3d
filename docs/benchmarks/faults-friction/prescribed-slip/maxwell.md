@@ -50,7 +50,8 @@ The elastic half-space field depends on the moduli through
 $\alpha = (\lambda+\mu)/(\lambda+2\mu)$, in terms proportional to 1, $\alpha$ and
 $1/\alpha$. For a Maxwell material with elastic bulk response, the correspondence
 principle turns the last two into exponentials in time (Piombo et al., 2007,
-eqs. 8–17) with the relaxation times
+eqs. 8–17; for the $\alpha$ term also Singh and Rani, 1993, eq. 8) with the
+relaxation times
 
 $$
 t_\alpha = \frac{3K + 4G}{3K}\,\frac{\eta}{G},\qquad
@@ -61,8 +62,8 @@ $1.8\times10^8$ s and $1.2\times10^8$ s here. The reference applies them to
 Okada's field for a very long fault.
 
 At the free surface, the plane-strain displacement does not depend on the moduli
-(Singh and Rani, 1993). It therefore does not change as the material relaxes, and
-the reference there is zero.
+(Singh and Rani, 1993, eqs. 2–3). It therefore does not change as the material
+relaxes, and the reference there is zero.
 
 ## Input and how to run
 
