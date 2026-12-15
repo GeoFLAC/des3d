@@ -58,8 +58,12 @@ set by `bc.tbc_x0` … `bc.tbc_z1` (0 insulated, 1 fixed) with the value
 `bc.tbc_val_*`. By default only the top is fixed, at
 `bc.surface_temperature`. Explicit thermal boundary settings apply from
 initialization; with only the legacy defaults, the initial profile is kept
-until the first transport update applies the top value. See
-[Temperature](../user-guide/model-setup/temperature.md) for the initial
+until the first transport update applies the top value. A fixed face can
+also follow an adiabat, $T_\mathrm{ref} \exp[\gamma (d - d_\mathrm{ref})]$
+with $\gamma = \alpha g / c_p$ (`bc.tbc_adiabatic_*`,
+`bc.tbc_reference_depth_*`; see
+[Adiabatic fixed temperature](../user-guide/model-setup/temperature.md#adiabatic-boundary)).
+See [Temperature](../user-guide/model-setup/temperature.md) for the initial
 profiles. There is no prescribed boundary heat flux; heat can be added
 through the sources below.
 
@@ -142,6 +146,7 @@ affects density.
 | `mat.alpha` | volumetric thermal expansion (1/K) | [3e-5] |
 | `mat.radiogenic_heat_prod` | heat production (W/kg) used by the layered initial profiles | [0] |
 | `bc.tbc_*`, `bc.tbc_val_*` | thermal boundary type and value per side | top fixed |
+| `bc.tbc_adiabatic_*`, `bc.tbc_reference_depth_*` | adiabatic profile on a fixed side and the depth (m) of `tbc_val_*` | no, 0 |
 | `bc.surface_temperature`, `bc.mantle_temperature` | top and mantle temperatures (K) | 273, 1600 |
 | `control.has_shear_heating` | convert viscous and plastic work to heat | no |
 | `control.has_darcy_heat_advection` | heat advection by Darcy flow | no |
