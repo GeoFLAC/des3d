@@ -239,6 +239,8 @@ frictionless base.
 
 ## Next
 
+- [Looking at results in ParaView](./paraview.md) goes further with the output:
+  time series, velocity arrows, deformed layers and profiles.
 - [Elastic loading and equilibrium](./elastic.md) loads a small cell with a
   traction and solves it with the PT solver.
 - [Quasi-static with the explicit solver](./explicit-solver.md) explains the

@@ -1,5 +1,5 @@
 ---
-sidebar_position: 6
+sidebar_position: 7
 slug: /tutorial/parallel
 title: "Running in parallel: OpenMP and MPI"
 description: Time one 3D model on OpenMP threads, MPI ranks and both, and learn which parts of a run speed up and which do not.

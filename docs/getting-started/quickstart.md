@@ -2,7 +2,7 @@
 sidebar_position: 3
 slug: /getting-started/quickstart
 title: Quickstart
-description: Build DynEarthSol, run a small 2D rifting model in about two minutes, and look at the fault it forms.
+description: Build DynEarthSol, run a small 2D rifting model in a few minutes, and look at the fault it forms.
 ---
 
 # Quickstart
@@ -35,7 +35,8 @@ cp ../examples/core-complex.cfg .
 OMP_NUM_THREADS=4 ../dynearthsol2d core-complex.cfg
 ```
 
-The run takes about a minute and a half with four threads. DES prints a
+The run takes a few minutes: four and a half with eight threads on a desktop
+Intel i7. DES prints a
 status line as it goes and finishes with a timing summary.
 
 ### What the model is
@@ -57,7 +58,7 @@ The run writes, under the model name `result3`:
 
 | File | Contents |
 | --- | --- |
-| `result3.save.000000.vtkhdf` … `000033.vtkhdf` | 34 saved frames of all fields; a run can be [restarted](../user-guide/running/restart.md) from any of them |
+| `result3.save.000000.vtkhdf` … `000034.vtkhdf` | 35 saved frames of all fields, every 1500 years; a run can be [restarted](../user-guide/running/restart.md) from any of them |
 | `result3.info` | one line per frame: step, time, time step, wall time, mesh size |
 | `result3.manifest` | how and where the run was built and run ([provenance](../user-guide/running/diagnostics.md#provenance)) |
 
@@ -69,7 +70,8 @@ directly: open the `result3.save.*.vtkhdf` series and colour it by
 ../2vtk.py result3
 ```
 
-This writes `result3.000000.vtu` to `result3.000033.vtu`.
+This writes `result3.000000.vtu` to `result3.000034.vtu`. The
+[ParaView tutorial](../tutorial/fundamentals/paraview.md) goes further with these frames.
 
 Or plot the last frame with Python, using the reader shipped with DES:
 
