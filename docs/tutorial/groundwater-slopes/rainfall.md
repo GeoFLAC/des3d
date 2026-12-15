@@ -13,7 +13,7 @@ Rain falls on a partly saturated soil layer over impermeable bedrock. The water 
 | | |
 | --- | --- |
 | Dimension | 2D |
-| Build | `make ndims=2` from the partly saturated flow source (under review; [DynEarthSol #182](https://github.com/GeoFLAC/DynEarthSol/pull/182)) |
+| Build | `make ndims=2` from [DynEarthSol master](https://github.com/GeoFLAC/DynEarthSol) |
 | Inputs | [rainfall.zip](/downloads/poromechanics/rainfall.zip) |
 | Figure source | DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) |
 

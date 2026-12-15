@@ -23,9 +23,11 @@ SECTIONS = {
     'control': 'Gravity, time stepping, mass scaling, damping, the PT solver, and heat and fluid transport.',
     'bc': 'Velocity, traction, thermal and hydraulic boundary conditions, and surface processes.',
     'fluid_source': 'Fluid supplied or extracted by wells and point sources. Positive rates supply fluid.',
+    'heat_source': 'Heat supplied or removed at points. Positive rates supply heat.',
     'ic': 'Initial temperature, stress, weak zones and material layout.',
     'mat': 'Rheology and material properties. List values hold one entry per material.',
     'monitor': 'Point monitors written as CSV time series.',
+    'slip_source': 'Prescribed fault slip, applied as an eigenstrain in a band of elements around the fault.',
     'debug': 'Diagnostic output.',
 }
 

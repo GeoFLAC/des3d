@@ -6,13 +6,15 @@ title: Checkpointing and restart
 
 # Checkpointing and restart
 
-DES3D writes checkpoint files at regular intervals so that a simulation
-can be resumed after interruption. With unchanged controls, the restart
-tests compare saved physical state with uninterrupted runs. Use one OpenMP
-thread for byte-exact PT continuation; multi-thread ADR reductions can
-change the last bits. The following state is persisted in the checkpoint:
+Every output frame holds the checkpoint data that a restart needs, in a
+`/Checkpoint` group outside the `VTKHDF` group, so ParaView does not show it.
+A run can restart from any frame, and DES3D writes no separate checkpoint
+files. With unchanged controls, the restart tests compare saved physical
+state with uninterrupted runs. Use one OpenMP thread for byte-exact PT
+continuation; multi-thread ADR reductions can change the last bits. The
+checkpoint holds, among other state:
 
-- `dt` and `dt_PT` (time step)
+- `dt` and the time-step controls
 - `max_global_vel_mag`
 - `reference_frame_time`
 - `info_display_next_step`
@@ -32,13 +34,18 @@ restarting_from_modelname = result
 restarting_from_frame = 10
 ```
 
-Replace `result` and `10` with your original model prefix and an output
-frame that has both save and checkpoint files, then run the executable
-with that edited config. Checkpoint frame numbers are output-frame indices,
-not necessarily physical step numbers. Retain the original physical
-controls and set the stopping step/time to permit continuation. DES3D
-requires both restart-selection parameters; rerunning an unchanged fresh
-config does not automatically find a checkpoint.
+Replace `result` and `10` with your original model prefix and any output
+frame, then run the executable with that edited config. Frame numbers are
+output-frame indices, not necessarily physical step numbers. Keep the
+original physical controls and set the stopping step/time to permit
+continuation. DES3D requires both restart-selection parameters; rerunning
+an unchanged fresh config does not automatically find a checkpoint.
+
+A restart also reads the markers, from the frame or, with
+`sim.has_separate_marker_file = yes`, from the frame's marker file
+`<model>.marker.NNNNNN.vtkhdf`. A restart refuses a marker file of another
+write. With `sim.has_marker_output = no`, no frame holds the markers and the
+run cannot restart.
 
 PT restores saved velocity, next-step dt and velocity scale, and does not
 repeat completed initial equilibration. Its optional running scale requires
@@ -52,16 +59,22 @@ A checkpoint written during the ramp of a [prescribed slip
 source](../model-setup/prescribed-slip.md#restart) also holds the source and its
 band. The restart must use the same source.
 
-:::danger Checkpoint/output format revision 4
-The checkpoint and frame file format was bumped from revision 3 to 4.
-A revision (or dimensionality) mismatch between the file and the running
-binary is now a **hard error** with a diagnostic naming the expected and
-actual values, previously it was accepted silently and could be misread.
-A checkpoint with the earlier revision cannot be restarted by the newer
-solver. Preserve the original executable, configuration and data to continue
-it. This restart restriction does not imply that every older saved field
-is unreadable by Python: `Dynearthsol.py` reads frame metadata and available
-fields separately, subject to the schema that reader supports.
+:::danger Frame revision 5.1
+DES3D restarts only from frames of revision 5.1; a frame's `revision` and
+`restart_revision` attributes give the two numbers. A revision or
+dimensionality mismatch between the file and the running binary is a
+**hard error** with a diagnostic naming the expected and actual values: a
+direct restart from an older checkpoint stops with exit code `22`. Convert
+an older checkpoint first, a des-binary `.save`/`.chkpt` pair or a
+`.vtkhdf` frame of an earlier revision:
+
+```bash
+python utils/convert_checkpoint.py modelname FRAME -o DIR
+```
+
+The tool needs NumPy and h5py. It writes a `.vtkhdf` checkpoint frame to
+`DIR` and prints the `restarting_from_modelname` and `restarting_from_frame`
+to set.
 :::
 
 :::danger Conservative MMG remeshing adds new checkpoint records
@@ -75,17 +88,14 @@ original data; the new state is not inferred automatically. See
 for what changed in MMG remeshing itself.
 :::
 
-The optional finite-density hydraulic model also saves the physical
-inventories, numerical split buffer, EOS temperature origin and pending
-thermal/pressure increments. Accepted shear heat is saved as energy, so a
-changed timestep must not reinterpret an old power as a new energy.
-The current shear-heating checkpoint stores its version, pending extensive
-energy and accepted power together; missing members or an unsupported
-version are rejected. A power-only intermediate checkpoint is not converted. These
-model-specific guards apply in addition to the file-format revision. See
-[Poromechanics](../../theory/poromechanics.md#finite-density-water-and-sensible-heat).
+Accepted shear heat is saved as energy, so a changed timestep must not
+reinterpret an old power as a new energy. The shear-heating checkpoint
+stores its version, pending extensive energy and accepted power together;
+missing members or an unsupported version are rejected. A power-only
+intermediate checkpoint is not converted. These model-specific guards apply
+in addition to the file-format revision.
 
-Frame files (HDF5 and plain binary) now also embed the full `.info` row
+Every frame also embeds the full `.info` row
 (steps, time, dt, walltime, node/element/segment counts). If a run's
 `.info` file is lost, `utils/recreate_info.py` rebuilds it from the frame
 files alone; `restart()` also falls back to this embedded metadata

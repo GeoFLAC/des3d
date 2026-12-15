@@ -13,7 +13,7 @@ A saturated sand column drains through its base: the top desaturates, pore press
 | | |
 | --- | --- |
 | Dimension | 2D |
-| Build | `make ndims=2` from the partly saturated flow source (under review; [DynEarthSol #182](https://github.com/GeoFLAC/DynEarthSol/pull/182)) |
+| Build | `make ndims=2` from [DynEarthSol master](https://github.com/GeoFLAC/DynEarthSol) |
 | Inputs | [drainage.zip](/downloads/poromechanics/drainage.zip) |
 | Figure source | DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) |
 

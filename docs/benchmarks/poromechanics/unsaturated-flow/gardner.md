@@ -13,7 +13,7 @@ Water infiltrates a partly saturated column from the top while the base stays at
 | | |
 | --- | --- |
 | Dimension | 3D |
-| Build | `make ndims=3` from the partly saturated flow source (under review; [DynEarthSol #182](https://github.com/GeoFLAC/DynEarthSol/pull/182)) |
+| Build | `make ndims=3` from [DynEarthSol master](https://github.com/GeoFLAC/DynEarthSol) |
 | Inputs | [gardner.zip](/downloads/poromechanics/gardner.zip) |
 | Figure source | DynEarthSol [`3774df0`](https://github.com/GeoFLAC/DynEarthSol/tree/3774df00ba1708a4f70a836d2073f845653aac64) |
 

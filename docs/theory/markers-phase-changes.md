@@ -104,11 +104,8 @@ continental crust, and the pressure is always the lithostatic reference
 pressure. Oceanic crust becomes eclogite above 500 °C and
 $P > -0.3 + 0.0022\,T_K$ GPa, with $T_K$ in kelvin; sediment becomes schist above 650 °C deeper
 than 20 km; serpentinite returns to mantle above 550 °C past the
-(730 °C, 2.1 GPa)–(500 °C, 7.5 GPa) line. With
-`control.has_hydration_processes = yes`, crust and sediment hotter than
-150 °C release water as separate hydrous markers, which rise at
-`control.hydration_migration_speed`; mantle below 550 °C that holds a hydrous
-marker becomes serpentinite.
+(730 °C, 2.1 GPa)–(500 °C, 7.5 GPa) line. Option 1 does not turn mantle
+into serpentinite; option 3 models the water that serpentinizes the mantle.
 
 ## References
 

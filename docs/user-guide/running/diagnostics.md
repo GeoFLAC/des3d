@@ -17,7 +17,7 @@ Every build, run and frame records where it came from:
 |---|---|
 | The build | in the executable, as a `build.snapshot` block: `strings <exe> \| grep '^build\.snapshot\.'` |
 | The run | in `<modelname>.manifest`, beside the model's output |
-| Each frame or checkpoint | a `/provenance` group (HDF5) or a `provenance` record (des-binary) in the file itself |
+| Each frame | a `/provenance` group in the file itself |
 
 The manifest uses the cfg format: `[runtime.model]`, `[runtime.host]`, `[runtime.device]`,
 `[runtime.threads]` and `[runtime.env]` first, then the build's own `[build.*]` sections, closed
