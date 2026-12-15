@@ -1,5 +1,5 @@
 ---
-sidebar_position: 5
+sidebar_position: 6
 slug: /tutorial/gravity
 title: Gravity and initial stress
 description: Start a column under gravity three ways, lithostatic, layered and unstressed, and see which stress each leaves.
