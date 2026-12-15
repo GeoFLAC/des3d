@@ -4,6 +4,6 @@
   "link": {
     "type": "generated-index",
     "slug": "/category/model-setup",
-    "description": "Geometry and meshes, initial and boundary conditions, and weak zones"
+    "description": "Geometry and meshes, initial and boundary conditions, weak zones, prescribed fault slip and material anisotropy"
   }
 }

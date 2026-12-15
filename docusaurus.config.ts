@@ -12,7 +12,9 @@ import rehypeKatex from 'rehype-katex';
 // poromechanics pages and bundles, the theory pages and the parameter
 // reference follow master dc17edc4, with #182, #186 and #187 merged. Pages
 // that need the unmerged #192, or whose inputs give different results on
-// master, still build 3774df0.
+// master, still build 3774df0. The velocity and traction boundary-condition
+// pages follow the per-component input of #146, and the material-anisotropy
+// page documents #186, both at master dc17edc4.
 // RSF theory and tutorials cover #91; tutorial figures come from master 68cc2a0.
 // RSF slip-state update #198. The study bundle targets master dc17edc4.
 // Archived solver results were generated with its ancestor 0d76340b.

@@ -85,7 +85,8 @@ scalar intrinsic permeability (`mat.hydraulic_perm`, m²) times a
 dimensionless symmetric positive-definite tensor, isotropic by default.
 `mat.permeability_factor_tensor = [xx,yy,zz,xy,xz,yz]` gives it in model
 coordinates; `mat.ti_permeability_ratios = [in-plane, axial]` gives a
-transversely isotropic tensor about `mat.ti_axis`. In 2D its x–z part is used. Fluid mass balance closes the system:
+transversely isotropic tensor about `mat.ti_axis`. In 2D its x–z part is used
+([Material anisotropy](../user-guide/model-setup/anisotropy.md)). Fluid mass balance closes the system:
 
 $$
 \frac{\partial \zeta}{\partial t} + \nabla\cdot\mathbf q = Q,

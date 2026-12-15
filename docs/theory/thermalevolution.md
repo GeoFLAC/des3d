@@ -36,7 +36,10 @@ $$
 
 with $M$ the number of nodes per element, the element volume $\Omega_e$
 and the linear shape functions $N_a$, whose gradients are constant in each
-simplex. The thermal mass is lumped:
+simplex. With `mat.ti_conductivity_ratios` or `mat.conductivity_factor_tensor`,
+$k_e D_{ab}$ becomes $\sum_{ij}(\partial N_a/\partial x_i)\,k_{e,ij}\,(\partial N_b/\partial x_j)$
+with the element's conductivity tensor, which also sets the stability bound
+([Material anisotropy](../user-guide/model-setup/anisotropy.md)). The thermal mass is lumped:
 
 $$
 C_{a}=\sum_{e\ni a}\frac{\rho_e c_{p,e}\,\Omega_{e}}{M}.
