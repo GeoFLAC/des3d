@@ -50,7 +50,7 @@ The elastic half-space field depends on the moduli through
 $\alpha = (\lambda+\mu)/(\lambda+2\mu)$, in terms proportional to 1, $\alpha$ and
 $1/\alpha$. For a Maxwell material with elastic bulk response, the correspondence
 principle turns the last two into exponentials in time (Piombo et al., 2007,
-eqs. 8–17; for the $\alpha$ term also Singh and Rani, 1993, eq. 8) with the
+eqs. 8–18 and Table 1; for the $\alpha$ term also Singh and Rani, 1993, eq. 8) with the
 relaxation times
 
 $$

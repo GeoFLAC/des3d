@@ -86,8 +86,10 @@ is centered on the hypocenter. If its top edge would rise above $z = 0$, DES
 moves the patch down dip until the edge is at $z = 0$.
 
 The input above gives a patch 22.4 km long and 11.4 km wide with 0.93 m of slip.
-The relation gives a typical size for the magnitude. Use option 1 when you know
-the size of the rupture.
+The relation gives a typical size for the magnitude. Wells and Coppersmith fit it
+to $M_w$ 4.8–8.1 for strike slip, 4.8–7.6 for reverse and 5.2–7.3 for normal
+faulting, and DES does not check the magnitude against these ranges. Use option 1
+when you know the size of the rupture.
 
 ## A finite-fault model
 
