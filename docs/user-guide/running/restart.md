@@ -48,6 +48,10 @@ increment and the saved ordering that determines whether it has already
 been consumed. Dry checkpoints do not require that hydraulic record. See
 [PT restart and limits](../numerical-controls/solver.md#failure-restart-and-limits).
 
+A checkpoint written during the ramp of a [prescribed slip
+source](../model-setup/prescribed-slip.md#restart) also holds the source and its
+band. The restart must use the same source.
+
 :::danger Checkpoint/output format revision 4
 The checkpoint and frame file format was bumped from revision 3 to 4.
 A revision (or dimensionality) mismatch between the file and the running

@@ -1,0 +1,9 @@
+{
+  "label": "Prescribed fault slip",
+  "position": 5,
+  "link": {
+    "type": "generated-index",
+    "slug": "/category/benchmarks-prescribed-slip",
+    "description": "Displacement from a known earthquake compared with half-space, layered and viscoelastic solutions."
+  }
+}

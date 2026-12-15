@@ -36,6 +36,9 @@ listed below.
 | [Expanding aging patch](./faults-friction/rsf/expanding-patch.md) | Large-speed estimates for length and midpoint state | [Study bundle](/downloads/rsf/slider-nucleation.zip) |
 | [Numerical accuracy](./faults-friction/rsf/numerical-accuracy.md) | Grid and time-step checks against spectral and analytical solutions | [Study bundle](/downloads/rsf/slider-nucleation.zip) |
 | [Fault-zone heating at fixed normal traction](./faults-friction/fault-heat.md) | Thermal weakening by shear heating: shear resistance, temperature and pore pressure against a differential reference | `benchmarks/poromechanics/` |
+| [Buried fault in an elastic half-space](./faults-friction/prescribed-slip/okada.md) | Okada's displacement for prescribed strike slip and thrust in 3D and 2D, with a split-node PyLith model | `benchmarks/prescribed_slip_okada/` |
+| [Strike slip in layered crust](./faults-friction/prescribed-slip/layered.md) | STATIC1D surface displacement and the change made by the layers | [Study bundle](/downloads/prescribed-slip/prescribed-slip.zip) |
+| [Relaxation after a buried thrust](./faults-friction/prescribed-slip/maxwell.md) | Viscoelastic half-space solution and PyLith over one Maxwell time | [Study bundle](/downloads/prescribed-slip/prescribed-slip.zip) |
 | [Poromechanics](./poromechanics/index.md) | Consolidation, groundwater and unsaturated flow, openings, injection and heat transport against analytical and independent solutions | `benchmarks/poromechanics/`, `tests/functional/hydromechanics/` |
 
 ## Other comparisons with reference solutions
@@ -49,6 +52,7 @@ functional test.
 | Maxwell creep (PT) | Continued creep under a held load against a discrete Maxwell reference | PT tutorial bundle | [Maxwell creep](../tutorial/fundamentals/maxwell.md) |
 | Plane-strain elastic update | The 2D plane-strain stress update, including the out-of-plane stress | `tests/functional/plane_strain_elastic/` | – |
 | Homogeneous initial stress | `ic.initial_stress_option = 1` produces the prescribed tensor | `tests/functional/initial_stress/` | [Initial stress](../user-guide/model-setup/initial-stress.md) |
+| Prescribed 2D thrust | Surface displacement against the solution of Singh and Rani (1993) for a long dip-slip fault of finite width | `tests/functional/check_slip_surface.py` | [Buried fault in an elastic half-space](./faults-friction/prescribed-slip/okada.md#limits) |
 | RSF controls | Slip-rate options and the state-change time-step limit | `tests/functional/rsf_controls/` | [Rate-and-state friction](../theory/rsf/index.md) |
 
 Under `tests/residual-assembly-test/`, component checks call the production
@@ -87,5 +91,6 @@ ExodusII and GoSPL builds) and runs the functional tests:
   restart determinism;
 - the plane-strain elastic update and homogeneous initial stress checks;
 - a subset of the RSF simple-shear benchmark;
+- the surface displacement of a prescribed 2D thrust;
 - rejection of malformed input files;
 - a 3D run in a debug build to catch memory errors.
