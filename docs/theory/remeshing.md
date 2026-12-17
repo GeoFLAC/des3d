@@ -97,6 +97,16 @@ If a node's patch is geometrically degenerate (e.g., a boundary node
 with fewer neighbours than degrees of freedom), SPR falls back to a
 simple weighted average of the surrounding element centroid values.
 
+Both the NN and the SPR paths move only the stress relative to the
+[reference pressure](../user-guide/model-setup/initial-stress.md#the-reference-pressure),
+not the large background pressure itself. Before the remap, each old element's
+reference pressure below the old surface is added to its stress; after it,
+each new element's reference below the new surface is subtracted again. The
+reference is the one the initial stress starts from: below the current
+surface, with the relief attenuated with depth and, with water loading, the
+water above the surface included. So a remesh under relief or under water
+does not smear the background stress across the moved surface.
+
 > Zienkiewicz, O. C., & Zhu, J. Z. (1992). The superconvergent patch
 > recovery and a posteriori error estimates. Part 1: The recovery
 > technique. *International Journal for Numerical Methods in
