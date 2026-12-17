@@ -35,7 +35,10 @@ restarting_from_frame = 10
 ```
 
 Replace `result` and `10` with your original model prefix and any output
-frame, then run the executable with that edited config. Frame numbers are
+frame, then run the executable with that edited config. The
+[restart tutorial](../../tutorial/fundamentals/restart.md) resumes an
+interrupted run, extends a finished one and starts a second stage with
+changed inputs. Frame numbers are
 output-frame indices, not necessarily physical step numbers. Keep the
 original physical controls and set the stopping step/time to permit
 continuation. DES3D requires both restart-selection parameters; rerunning

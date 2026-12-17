@@ -4,6 +4,6 @@
   "link": {
     "type": "generated-index",
     "slug": "/category/fundamental-mechanics",
-    "description": "Build a first model, solve it with the PT and the explicit solvers, and start it under gravity."
+    "description": "Build a first model, solve it with the PT and the explicit solvers, start it under gravity, and restart it."
   }
 }
