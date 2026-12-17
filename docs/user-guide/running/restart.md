@@ -59,14 +59,18 @@ A checkpoint written during the ramp of a [prescribed slip
 source](../model-setup/prescribed-slip.md#restart) also holds the source and its
 band. The restart must use the same source.
 
-:::danger Frame revision 5.1
-DES3D restarts only from frames of revision 5.1; a frame's `revision` and
-`restart_revision` attributes give the two numbers. A revision or
-dimensionality mismatch between the file and the running binary is a
-**hard error** with a diagnostic naming the expected and actual values: a
-direct restart from an older checkpoint stops with exit code `22`. Convert
-an older checkpoint first, a des-binary `.save`/`.chkpt` pair or a
-`.vtkhdf` frame of an earlier revision:
+:::danger Frame revision 5.2
+DES3D writes frames of revision 5.2; a frame's `revision` and
+`restart_revision` attributes give the two numbers. Revision 5.2 adds the
+reference pressure that supports side walls with a free normal in a run
+with gravity, taken below the initial surface. A frame of revision 5.1
+still restarts directly when no side wall has a free normal, or when the
+run has no gravity; the console says when the restart builds that support.
+Any other revision or dimensionality mismatch between the file and the
+running binary is a **hard error** with a diagnostic naming the expected
+and actual values: a direct restart stops with exit code `22`. Convert such
+a checkpoint first, a des-binary `.save`/`.chkpt` pair or a `.vtkhdf` frame
+of an earlier revision:
 
 ```bash
 python utils/convert_checkpoint.py modelname FRAME -o DIR
@@ -74,7 +78,9 @@ python utils/convert_checkpoint.py modelname FRAME -o DIR
 
 The tool needs NumPy and h5py. It writes a `.vtkhdf` checkpoint frame to
 `DIR` and prints the `restarting_from_modelname` and `restarting_from_frame`
-to set.
+to set. A converted frame has no record of the initial surface, so its
+free-normal side walls take the reference below the converted frame's
+surface instead.
 :::
 
 :::danger Conservative MMG remeshing adds new checkpoint records

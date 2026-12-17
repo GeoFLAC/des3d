@@ -81,8 +81,8 @@ conditions as `vbc_x0 = 1` with `vbc_val_x0 = -1e-9`, `vbc_x1 = 1` with
 [code tables](#integer-codes). In 2D the x walls are `vf` with `[1e-9, 0]`.
 
 **Normal component and support.** A free normal (`f`) carries the side's
-support: the lithostatic pressure of the rock beyond a side wall, the Winkler
-foundation on `z0` and water loading on `z1`. A normal traction (`t`) is the
+support: on a side wall the reference pressure of the rock beyond it, the
+Winkler foundation on `z0` and water loading on `z1`. A normal traction (`t`) is the
 whole normal traction, without the support, so `t` with 0 makes a side
 traction-free under gravity. With the Winkler foundation or water loading on
 (both are on by default), the normal of `z0` or `z1` must be `f`, and any
@@ -258,15 +258,20 @@ the load on that component.
 ## Support under gravity {#automatic-boundary-support-under-gravity}
 
 With gravity on (`control.gravity != 0`), a side wall whose normal is free
-carries a lithostatic ("Archimedes") pressure from the rock column beyond it
-(through `control.ref_pressure_option`). Without it, a free side wall would
-let material flow out under its own weight.
+carries the pressure of the rock beyond it. Without it, a free side wall would
+let material flow out under its own weight. The pressure is the
+[reference pressure](./initial-stress.md#the-reference-pressure) that the
+interior starts from, below the **initial** surface and fixed for the run, so
+the wall starts on the stress next to it. Where the wall rises above the
+initial surface and that surface lay below the sea, the wall carries only the
+water above it. Where the surface at the wall later moves far, the support and
+the interior drift apart again.
 
 `z0` and `z1` carry support only when their own option is on:
 
 | Side | Support | Controlled by |
 | --- | --- | --- |
-| `z0` (bottom) | Winkler foundation: hydrostatic pressure of a virtual fluid with the local material's density (+ `winkler_delta_rho`) below the model | `has_winkler_foundation` (default **on**), `winkler_delta_rho` (kg/m³) |
+| `z0` (bottom) | Winkler foundation: hydrostatic pressure of a virtual fluid with the local material's density (+ `winkler_delta_rho`) below the model, balanced against a reference column whose rock surface lies at `z = 0` (with water loading, plus the water above `z = 0`) | `has_winkler_foundation` (default **on**), `winkler_delta_rho` (kg/m³) |
 | `z1` (top) | water load on any part of the surface below `control.surf_base_level` | `has_water_loading` (default **on**), `sea_water_density` (kg/m³, default 1030) |
 
 :::caution The Winkler foundation and water loading need a free normal

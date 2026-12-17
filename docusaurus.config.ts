@@ -16,8 +16,12 @@ import rehypeKatex from 'rehype-katex';
 // pages follow the per-component input of #146, and the material-anisotropy
 // page documents #186, both at master dc17edc4.
 // The conservative remap options (#175, #176, #179, #188) on the remeshing
-// page, the adiabatic thermal boundary on the temperature page and the
-// parameter reference follow master 5db05588. #193 is not documented yet.
+// page and the adiabatic thermal boundary on the temperature page follow
+// master 5db05588. #193 is not documented yet.
+// The parameter reference follows master 88a517fa (#137, #192, #197, #202,
+// #210). The reference pressure below the surface and with water loading
+// (#210) is on the initial-stress, boundary-condition and remeshing pages, and
+// frame revision 5.2 on the restart page.
 // RSF theory and tutorials cover #91; tutorial figures come from master 68cc2a0.
 // RSF slip-state update #198. The study bundle targets master dc17edc4.
 // Archived solver results were generated with its ancestor 0d76340b.
