@@ -33,7 +33,7 @@ of them. This tutorial uses that for the three things restarts are for:
 - What a restart needs in the cfg, and what it reads from the frame instead
 - How a resumed run reproduces the uninterrupted one bit for bit
 - How frames are numbered after a restart, and what happens to the files it overwrites
-- Which inputs a second stage can change, and which it cannot
+- Which inputs a restart reads, and which it does not
 
 ## Prerequisites
 
@@ -163,19 +163,30 @@ build a 1380 m footwall high and a 1410 m deep hanging-wall basin by 50 kyr,
 the second stage lowers the high from 840 m to 350 m and lifts the basin
 floor from −1060 m to −920 m: the start of a basin inversion.
 
-What a second stage can change, and what it cannot:
+## Which inputs a restart reads
 
-- **From the cfg:** boundary conditions, material properties, the rheology
-  type and even the number of materials (the markers keep the material they
-  had), surface processes, time step and output controls, and the end time.
-- **From the frame:** the mesh, the markers and all fields. The initial
-  conditions in `[ic]` are not applied again; to seed a new weak zone for the
-  second stage, set `ic.is_restarting_weakzone = yes` with the new zone's
-  `weakzone_*` keys.
-- **Mesh keys:** the domain size and the meshing option come from the frame;
-  a changed `mesh.xlength` or `mesh.meshing_option` is ignored without a
-  warning. `mesh.resolution` and the other remeshing controls take effect at
-  the next remesh.
+The rule: **a restart takes the state from the frame, and everything else from
+the cfg.** The keys that only build the initial state are therefore not used,
+and DES says nothing when they change. The others act from the first step.
+
+| | Keys | On restart |
+| --- | --- | --- |
+| **Initial temperature** | `ic.temperature_option` and its plate ages, `lithospheric_thickness`, `radiogenic_*`, `surface_heat_flux`, `temperature_background`, `temperature_anomaly_*`, the external temperature files (`Temp_filename`, `Nodes_filename`, `Connectivity_filename`) | not used: the temperature comes from the frame |
+| **Initial stress and pore pressure** | `ic.initial_stress_option`, `ic.initial_stress`, `ic.pore_pressure_option`, `ic.pore_pressure_value`, `ic.undrained_uniaxial_load` | not used: the stress and pore pressure come from the frame |
+| **Initial materials and markers** | `ic.mattype_option`, `ic.layer_mattypes`, `ic.mattype_layer_depths`, `markers.init_marker_option`, `markers.init_marker_spacing` | not used: the markers, with their materials, come from the frame |
+| **Weak zone** | `ic.weakzone_*` | used only with `ic.is_restarting_weakzone = yes`, which sets the zone's plastic strain in the elements inside it and keeps the frame's elsewhere |
+| **Initial mesh** | `mesh.meshing_option`, `poly_filename`, `exo_filename`, `refined_zone*` | not used: the mesh comes from the frame |
+| **Domain size** | `mesh.xlength`, `ylength`, `zlength` | the mesh keeps the frame's size, but the mesh-quality checks that decide when to remesh still read these, and `zlength` also the Winkler support at the base; keep them unchanged |
+| **Remeshing** | `mesh.resolution`, `smallest_size`, `largest_size`, the MMG and remap options | used at the next remesh |
+| **Everything else** | boundary conditions, `[mat]` (properties, rheology type, even the number of materials: the markers keep their material), `[control]`, output and end time | used from the first step |
+
+A few keys of the first rows still act later: `ic.temperature_option` and
+`ic.hydrostatic_head` set the temperature and pore pressure of material that
+remeshing adds at the bottom or the sides, as in the original run.
+
+So a second stage changes what acts from now on (forces, properties,
+controls), not the state it starts from, apart from a new weak zone; to change
+that state, start a new run.
 
 ## Things to know
 
