@@ -91,6 +91,16 @@ Element fields such as plastic strain are constant in each element, which is
 why the mesh shows through. The edges also show the mesh adaptation: MMG has
 made the elements finer around the fault.
 
+Some fields are always positive and span several orders of magnitude, such as
+`viscosity` and the strain rate: a weak fault and the strong blocks around it
+differ by a factor of a thousand or more. On a linear colour scale everything
+but the largest values falls into one colour, so show them on a logarithmic
+scale. Either colour by a field that already holds the logarithm, as
+`strain-rate II log10`, or tick **Use Log Scale When Mapping Data To Colors**
+in the **Color Map Editor** (the gear in its header shows the advanced
+options). The log scale needs a positive range, so set the lower end of a
+custom range above zero.
+
 ## Velocity arrows
 
 Colour the mesh by `strain-rate II log10` (range −15.5 to −13), then add a
