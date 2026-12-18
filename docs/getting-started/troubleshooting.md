@@ -42,7 +42,7 @@ See [Installation](./installation.md) for dependencies and build options.
 | --- | --- |
 | Exit `50`: NaN or non-finite value | The run prints the affected fields and the first bad element and node. Common causes are a time step too large (`control.dt_fraction`), a `control.inertial_scaling` so small that inertia dominates (see [mass scaling](../theory/solution-scheme/massscaling.md)), or a badly distorted mesh. |
 | Exit `54`: PT did not converge | See the PT controls in [choosing a mechanical solver](../user-guide/numerical-controls/solver.md). |
-| Exit `40`–`42`: meshing failed | The mesh became too distorted for Triangle, TetGen or MMG to rebuild. Check the quality settings in `[mesh]` and the [remeshing](../theory/remeshing.md) options. |
+| Exit `40`–`42`: meshing failed | Triangle or TetGen could not build the initial mesh, or MMG could not rebuild a mesh that became too distorted. Check the quality settings in `[mesh]` and the [remeshing](../theory/remeshing.md) options. |
 | Warning that element groups may share nodes | A possible OpenMP race. Increase the resolution or use fewer threads. |
 | Very slow on a small mesh | Too many threads for the work: set `OMP_NUM_THREADS=1` (or a few) and `OMP_DYNAMIC=FALSE`. |
 

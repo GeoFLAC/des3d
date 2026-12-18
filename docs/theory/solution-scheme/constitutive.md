@@ -240,9 +240,16 @@ orignal coordinate system.
 After the visco-elastic stress $\boldsymbol{\sigma}_{ve}$ and
 elasto-plastic stress $\boldsymbol{\sigma}_{ep}$ are evaluated, we
 compute the second invariant of the deviatoric components of each. If
-the visco-elastic stress has a smaller second invariant ($J_2$),
-$\boldsymbol{\sigma}_{ve}$ is be used as the updated stress; otherwise,
-$\boldsymbol{\sigma}_{ep}$ is used.
+the visco-elastic stress has a smaller second invariant ($J_2$) **and**
+lies on or inside the Mohr–Coulomb surface with its tension cut-off,
+$\boldsymbol{\sigma}_{ve}$ is used as the updated stress; otherwise,
+$\boldsymbol{\sigma}_{ep}$ is used. A smaller $J_2$ alone does not put
+$\boldsymbol{\sigma}_{ve}$ inside the surface: the allowed $J_2$ depends on
+the mean stress, and the two candidates can differ in their mean stress.
+Both candidates take their volumetric change from the same anti-locked
+volume increment (see [NMD](./nmd.md)). In plane strain, $J_2$ and the
+test include the out-of-plane stress $\sigma_{yy}$, which every rheology
+advances.
 
 The fundamental deformation measures in DynEarthSol are strain rates.
 Thus, the stress update by rate-independent constitutive models like

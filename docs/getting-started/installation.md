@@ -14,8 +14,16 @@ there or pass them in the environment.
 
 ```console
 ./build.sh
-docker run --rm -it dynearthsol/gcc-11
+mkdir -p runs && docker run --rm -it --network none -v "$PWD/runs":/home/human/DynEarthSol/runs dynearthsol/gcc-11
 ```
+
+The shell starts in `~/DynEarthSol`, with `./runs` on the host mounted at
+`~/DynEarthSol/runs`. Run models there: results written there stay on the
+host, and anything written elsewhere in the container is lost when it exits.
+Create `runs` before the first run, since Docker would otherwise create it
+owned by root. `--network none` is optional; the image holds everything a
+build or a run needs. `build.sh` needs Docker with BuildKit and a regular
+clone, not a `git worktree`; the DynEarthSol README has the details.
 
 `GOSPL=1 ./build.sh` builds `dynearthsol/gcc-11-gospl` instead: a 3D executable
 with GoSPL coupling, the `gospl` conda environment and `gospl_extensions`

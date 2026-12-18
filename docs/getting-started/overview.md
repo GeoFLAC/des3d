@@ -27,7 +27,7 @@ with OpenACC.
 | Groundwater, consolidation and slopes | Biot poromechanics, partly saturated flow, groundwater heat transport | [Poromechanics](../theory/poromechanics.md), [poromechanics benchmarks](../benchmarks/poromechanics/index.md), [groundwater and slopes tutorials](../tutorial/groundwater-slopes/embankment.md) |
 | Landscape and tectonics together | Coupling with GoSPL | [Coupling with GoSPL](../tutorial/advanced/couplinggospl.md) |
 | Thermal evolution | Heat conduction in the deforming (Lagrangian) mesh | [Thermal evolution](../theory/thermalevolution.md) |
-| Strongly distorting domains | Adaptive remeshing with Triangle, TetGen or MMG | [Remeshing](../theory/remeshing.md), [MMG](../user-guide/numerical-controls/mmg.md) |
+| Strongly distorting domains | Adaptive remeshing with MMG; Triangle and TetGen build the initial mesh | [Remeshing](../theory/remeshing.md), [MMG](../user-guide/numerical-controls/mmg.md) |
 
 ## How it works, in brief
 
