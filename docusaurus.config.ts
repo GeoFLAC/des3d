@@ -22,6 +22,8 @@ import rehypeKatex from 'rehype-katex';
 // #210). The reference pressure below the surface and with water loading
 // (#210) is on the initial-stress, boundary-condition and remeshing pages, and
 // frame revision 5.2 on the restart page.
+// Output and VTU conversion (#145, #152), the Docker run (#119) and the EVP
+// candidate rule (#161, #213, #217) follow master 98bb7a99.
 // RSF theory and tutorials cover #91; tutorial figures come from master 68cc2a0.
 // RSF slip-state update #198. The study bundle targets master dc17edc4.
 // Archived solver results were generated with its ancestor 0d76340b.
