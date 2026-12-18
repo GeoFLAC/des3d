@@ -60,7 +60,7 @@ from a power-law creep law (Chen & Morgan, 1990):
 $$
 \eta = \tfrac{1}{4}\,\dot\varepsilon_{II}^{\,1/n - 1}
 \left(\tfrac{3}{4}A\right)^{-1/n}
-\exp\!\left(\frac{E + V\sigma_m}{nRT}\right)\times 10^{6}\ \text{Pa s},
+\exp\!\left(\frac{E + PV}{nRT}\right)\times 10^{6}\ \text{Pa s},
 $$
 
 where
@@ -72,14 +72,12 @@ where
 | $E$ | activation energy, J/mol | `mat.visc_activation_energy` |
 | $V$ | activation volume, m³/mol | `mat.visc_activation_volume` |
 | $\dot\varepsilon_{II}$ | second invariant of the strain rate, at least $10^{-30}$ s⁻¹ | |
-| $\sigma_m$ | mean stress, $\mathrm{tr}\,\boldsymbol\sigma/N_{dim}$, positive in tension | |
+| $P$ | pressure, positive in compression: $-(\sigma_{xx}+\sigma_{yy}+\sigma_{zz})/3$ in 3D and in plane strain, $-\mathrm{tr}\,\boldsymbol\sigma/2$ otherwise in 2D | |
 | $T$ | element temperature, the mean of its nodes, K | |
 | $R$ | 8.3144 J/mol/K | |
 
-The factor $10^6$ converts MPa s to Pa s. Because $\sigma_m$ is positive in
-tension, compression ($\sigma_m < 0$) lowers the viscosity when $V > 0$; the
-common form $\exp[(E + PV)/(nRT)]$ with pressure $P = -\sigma_m$ corresponds
-to entering $-V$ here. The result is clipped to
+The factor $10^6$ converts MPa s to Pa s. With $V > 0$, compression raises
+the viscosity, as in the usual form of the law. The result is clipped to
 [`mat.min_viscosity`, `mat.max_viscosity`] (defaults $10^{18}$ and
 $10^{24}$ Pa s). A constant viscosity is obtained with
 `min_viscosity = max_viscosity`, as in the

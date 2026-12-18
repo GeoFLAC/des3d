@@ -10,7 +10,7 @@ toc_max_heading_level: 2
 
 # Configuration parameters
 
-All parameters accepted by DynEarthSol at source revision `88a517faf48cc251902a646f807014d9edded4da`, as printed by
+All parameters accepted by DynEarthSol at source revision `ad517c9273ccda5f59a3a837b3aeaabe3dfda29b`, as printed by
 `dynearthsol2d -h` and `dynearthsol3d -h`. A parameter is written in its section
 of the input file; see [Configuration file](./configuration.md). Defaults that
 differ between 2D and 3D are shown for both.
@@ -244,7 +244,7 @@ Gravity, time stepping, mass scaling, damping, the PT solver, and heat and fluid
 | `has_thermal_diffusion` | yes/no | yes | Solve heat conduction. A moving mesh still advects temperature with conduction off. Darcy heat advection is controlled by control.has\_darcy\_heat\_advection. Radiogenic heat is active with conduction or Darcy heat advection. Saturated hydraulic models use rock/water heat capacity and weight radiogenic heat by the solid volume fraction. |
 | `has_hydraulic_diffusion` | yes/no | no | Does the model have hydraulic diffusion? If not, pore pressure is advected, but not diffused. The third entry (index 2) of 'fluid balance' is net extraction by wells and point sources. Positive values count fluid removed. |
 | `fluid_mass_option` | integer | 0 | Fluid content: 0 linear Biot or fixed-porosity Richards, 1 finite-density water mass with evolving Biot porosity. With retention, model 1 evolves the water-filled pore fraction and requires isothermal flow. |
-| `porosity_evolution_option` | integer | 0 | Porosity: 0 fixed, 1 Eulerian Biot volume/grain-pressure evolution. Option 1 requires 0 &lt; ic.porosity\_by\_mattype &lt; 1 for every material. Linear Biot storage (control.fluid\_mass\_option=0) evaluates 1/M at the initial porosity. With a retention law this requires control.fluid\_mass\_option=1. For evolving porosity with linear Biot storage, remeshing interpolates porosity and pressure without conserving fluid content. |
+| `porosity_evolution_option` | integer | 0 | Porosity: 0 fixed, 1 Eulerian Biot, 2 plastic strain for permeability and output. Both evolving models retain elastic water storage. Initially zero porosity requires finite-density flow. Mixed materials with initially intact solids on a moving mesh use conservative material remapping. Repeated remeshing can broaden a wet/dry front even without Darcy flow. Linear Biot storage (control.fluid\_mass\_option=0) evaluates 1/M at the initial porosity. With a retention law this requires control.fluid\_mass\_option=1. Remeshing transfers pore volume by overlap. Linear storage conserves fluid content on each connected remeshing patch. |
 | `hydraulic_dt_multiplier` | integer | 1 | Integer multiplier of the hydraulic diffusion limit for the automatic mechanics timestep, at least 1. Values above 1 require control.fixed\_dt=0 and hydraulic diffusion. The pressure solver uses its assembled diffusion limit to choose its substep count. With control.has\_PT=true, the explicit hydraulic wave limit does not apply. Check coupling accuracy during rapid transients by reducing the multiplier or timestep. |
 | `has_PT` | yes/no | no | Does the model have Pseudo-transient (PT) loop? |
 | `PT_use_running_scale` | yes/no | no | Use running physical initial-residual scale with a roundoff floor (epsilon=1e-6, C=1000) |
@@ -302,31 +302,37 @@ Velocity, traction, thermal and hydraulic boundary conditions, and surface proce
 | `sea_water_density` | real | 1030 | Density of the loading water (in kg/m^3). Used for the top-boundary water load, for the free-surface stress pin that must match it, and for the water in the initial stress, the side-wall supports and the Winkler base's reference column (control.ref\_pressure\_option), and for the water above the surface in mat.phase\_change\_pressure\_option 1. |
 | `hbc_x0` | integer | 0 | Hydraulic boundary type. 0: no normal flow; 1: hold the initial nodal pressure; 2: prescribed pressure; 3: prescribed Darcy flux. Types 2 and 3 use the face's value and period table. Y faces apply only in 3D. |
 | `hbc_val_x0` | real | 0 | Face value at ratio 1: pressure in Pa for type 2 or outward Darcy flux in m/s for type 3. |
+| `hbc_reference_depth_x0` | real | 0 | Optional reference depth in m below z=0 for type 2. The face value gives pressure at this depth; the boundary pressure is evaluated at each node using the reference water density and gravity. The finite-density model uses the isothermal reservoir EOS at the fluid reference temperature. |
 | `num_hbc_period_x0` | integer | 1 | Number of entries in the face's period table. |
 | `hbc_period_x0_time_in_yr` | list | [0] | Non-decreasing times in years. Repeated times give a step. |
 | `hbc_period_x0_ratio` | list | [1] | Multipliers of the face value, linear between times and held outside them. Pressure uses the end of each substep and flux uses the exact time average. |
 | `hbc_x1` | integer | 0 | Hydraulic boundary type. 0: no normal flow; 1: hold the initial nodal pressure; 2: prescribed pressure; 3: prescribed Darcy flux. Types 2 and 3 use the face's value and period table. Y faces apply only in 3D. |
 | `hbc_val_x1` | real | 0 | Face value at ratio 1: pressure in Pa for type 2 or outward Darcy flux in m/s for type 3. |
+| `hbc_reference_depth_x1` | real | 0 | Optional reference depth in m below z=0 for type 2. The face value gives pressure at this depth; the boundary pressure is evaluated at each node using the reference water density and gravity. The finite-density model uses the isothermal reservoir EOS at the fluid reference temperature. |
 | `num_hbc_period_x1` | integer | 1 | Number of entries in the face's period table. |
 | `hbc_period_x1_time_in_yr` | list | [0] | Non-decreasing times in years. Repeated times give a step. |
 | `hbc_period_x1_ratio` | list | [1] | Multipliers of the face value, linear between times and held outside them. Pressure uses the end of each substep and flux uses the exact time average. |
 | `hbc_y0` | integer | 0 | Hydraulic boundary type. 0: no normal flow; 1: hold the initial nodal pressure; 2: prescribed pressure; 3: prescribed Darcy flux. Types 2 and 3 use the face's value and period table. Y faces apply only in 3D. |
 | `hbc_val_y0` | real | 0 | Face value at ratio 1: pressure in Pa for type 2 or outward Darcy flux in m/s for type 3. |
+| `hbc_reference_depth_y0` | real | 0 | Optional reference depth in m below z=0 for type 2. The face value gives pressure at this depth; the boundary pressure is evaluated at each node using the reference water density and gravity. The finite-density model uses the isothermal reservoir EOS at the fluid reference temperature. |
 | `num_hbc_period_y0` | integer | 1 | Number of entries in the face's period table. |
 | `hbc_period_y0_time_in_yr` | list | [0] | Non-decreasing times in years. Repeated times give a step. |
 | `hbc_period_y0_ratio` | list | [1] | Multipliers of the face value, linear between times and held outside them. Pressure uses the end of each substep and flux uses the exact time average. |
 | `hbc_y1` | integer | 0 | Hydraulic boundary type. 0: no normal flow; 1: hold the initial nodal pressure; 2: prescribed pressure; 3: prescribed Darcy flux. Types 2 and 3 use the face's value and period table. Y faces apply only in 3D. |
 | `hbc_val_y1` | real | 0 | Face value at ratio 1: pressure in Pa for type 2 or outward Darcy flux in m/s for type 3. |
+| `hbc_reference_depth_y1` | real | 0 | Optional reference depth in m below z=0 for type 2. The face value gives pressure at this depth; the boundary pressure is evaluated at each node using the reference water density and gravity. The finite-density model uses the isothermal reservoir EOS at the fluid reference temperature. |
 | `num_hbc_period_y1` | integer | 1 | Number of entries in the face's period table. |
 | `hbc_period_y1_time_in_yr` | list | [0] | Non-decreasing times in years. Repeated times give a step. |
 | `hbc_period_y1_ratio` | list | [1] | Multipliers of the face value, linear between times and held outside them. Pressure uses the end of each substep and flux uses the exact time average. |
 | `hbc_z0` | integer | 0 | Hydraulic boundary type. 0: no normal flow; 1: hold the initial nodal pressure; 2: prescribed pressure; 3: prescribed Darcy flux. Types 2 and 3 use the face's value and period table. Y faces apply only in 3D. |
 | `hbc_val_z0` | real | 0 | Face value at ratio 1: pressure in Pa for type 2 or outward Darcy flux in m/s for type 3. |
+| `hbc_reference_depth_z0` | real | 0 | Optional reference depth in m below z=0 for type 2. The face value gives pressure at this depth; the boundary pressure is evaluated at each node using the reference water density and gravity. The finite-density model uses the isothermal reservoir EOS at the fluid reference temperature. |
 | `num_hbc_period_z0` | integer | 1 | Number of entries in the face's period table. |
 | `hbc_period_z0_time_in_yr` | list | [0] | Non-decreasing times in years. Repeated times give a step. |
 | `hbc_period_z0_ratio` | list | [1] | Multipliers of the face value, linear between times and held outside them. Pressure uses the end of each substep and flux uses the exact time average. |
 | `hbc_z1` | integer | 0 | Hydraulic boundary type. 0: no normal flow; 1: hold the initial nodal pressure; 2: prescribed pressure; 3: prescribed Darcy flux. Types 2 and 3 use the face's value and period table. Y faces apply only in 3D. |
 | `hbc_val_z1` | real | 0 | Face value at ratio 1: pressure in Pa for type 2 or outward Darcy flux in m/s for type 3. |
+| `hbc_reference_depth_z1` | real | 0 | Optional reference depth in m below z=0 for type 2. The face value gives pressure at this depth; the boundary pressure is evaluated at each node using the reference water density and gravity. The finite-density model uses the isothermal reservoir EOS at the fluid reference temperature. |
 | `num_hbc_period_z1` | integer | 1 | Number of entries in the face's period table. |
 | `hbc_period_z1_time_in_yr` | list | [0] | Non-decreasing times in years. Repeated times give a step. |
 | `hbc_period_z1_ratio` | list | [1] | Multipliers of the face value, linear between times and held outside them. Pressure uses the end of each substep and flux uses the exact time average. |
@@ -470,7 +476,7 @@ Initial temperature, stress, weak zones and material layout.
 | `pore_pressure_option` | integer | 0 | Initial pressure: 0 hydrostatic plus the undrained response to ic.undrained\_uniaxial\_load, 1 linear over the mesh x extent between prescribed face pressures, 2 uniform. |
 | `pore_pressure_value` | real | 0 | Uniform initial pressure in Pa for pore\_pressure\_option=2. |
 | `porosity_option` | integer | 0 | Porosity initialization: 0 by material type. |
-| `porosity_by_mattype` | list | [0.0] | Initial pore volume fraction, one value for all materials or one per material. |
+| `porosity_by_mattype` | list | [0.0] | Initial pore volume fraction, one value for all materials or one per material. Defaults to mat.reference\_porosity when supplied, otherwise zero. |
 | `hydrostatic_head` | real | 0 | Hydrostatic zero-pressure elevation in m for pore\_pressure\_option=0. Pressure is rho\_f\*g\*(hydrostatic\_head - z). |
 | `has_body_force_adjustment` | yes/no | no | With control.has\_PT, solve for an initial stress in equilibrium before the first step. Boundary tractions (stress\_bc\_\* and t) are left out of that solve and apply from the first step. |
 | `initial_stress_option` | integer | 0 | How to initialize stress? 0: lithostatic stress and strain from gravity; zero stress when gravity = 0. 1: prescribe a homogeneous absolute Cauchy stress tensor; requires gravity=0. |
@@ -483,7 +489,7 @@ Rheology and material properties. List values hold one entry per material.
 | Parameter | Type | Default | Description |
 | --- | --- | --- | --- |
 | `rheology_type` | text | required | Type of rheology, either 'elastic', 'viscous' (experimental), 'maxwell', 'elasto-plastic', 'elasto-visco-plastic', 'elasto-plastic-rate-state-friction', or 'elasto-visco-plastic-rate-state-friction' (short '-rsf' aliases are also accepted) |
-| `is_plane_strain` | yes/no | no | Use plane-strain constitutive updates in 2D (elastic and elasto-plastic paths). |
+| `is_plane_strain` | yes/no | no | Use plane-strain constitutive updates in 2D: every rheology carries the out-of-plane stress (zero out-of-plane strain). The EVP J2, the activation-volume pressure and the phase-change pressure include it; the hydraulic mean-stress source and the derived stress outputs ('stress I', 'stress II', 's1', 's3', 'effective viscosity') stay in-plane. |
 | `ti_axis` | text | – | Transverse-isotropy symmetry axis [x,y,z], one triplet for all materials or one per material (default [0,0,1]). It stays fixed in model coordinates as the material deforms or rotates. |
 | `ti_stiffness` | text | – | Love's TI stiffnesses in Pa [A=C11, C=C33, L=C44, N=C66, F=C13] in the axis frame, one set for all materials or one per material. They set bulk\_modulus and shear\_modulus, which must be omitted. |
 | `ti_viscosity_ratios` | text | – | Dimensionless Maxwell viscosity multipliers [axis-containing shear, in-plane shear, axial extension], one triplet for all materials or one per material. Omit for isotropic viscosity. |
@@ -492,7 +498,7 @@ Rheology and material properties. List values hold one entry per material.
 | `ti_conductivity_ratios` | text | – | Dimensionless multipliers of therm\_cond [in-plane, along ti\_axis], one pair for all materials or one per material. |
 | `conductivity_factor_tensor` | text | – | Dimensionless multipliers of therm\_cond in model coordinates [xx,yy,zz,xy,xz,yz], one tensor for all materials or one per material. Use instead of ti\_conductivity\_ratios. |
 | `phase_change_option` | integer | 0 | What kind of phase changes? 0: no phase changes. 1: simple rules of subduction-related phase changes. See simple\_subduction() in phasechanges.cxx for more details. 3: subduction phase-change rule engine (see subduction\_phase\_changes() in phasechanges.cxx). A marker converts to a metamorphic product when it crosses a pressure-temperature reaction boundary (pressure: see mat.phase\_change\_pressure\_option; depth: below the local surface; chlorite-out and the first two sediment steps read depth only); each transition activates only when its target mat.mattype\_\* is set to a distinct material and its switch is on (mat.has\_eclogitization and mat.has\_serpentinization default on, mat.has\_hydrous\_mantle\_dehydration and mat.has\_sediment\_metamorphism off). Transitions: oceanic crust-&gt;eclogite (Hacker 2003), mantle&lt;-&gt;serpentinite (Ulmer & Trommsdorff 1995; serpentinization also needs wet crust -- oceanic crust, sediment or sedimentary rock -- within mat.serpentinization\_thickness below the marker, and no deeper than mat.serpentinization\_max\_depth), hydrous mantle-&gt;mantle (Grove 2009), and sediment-&gt;sedimentary rock-&gt;metasediment-&gt;schist (compaction uses geoflac's unsourced thresholds, the next step Montanez & Crossey 2017, the last Wei 2004). 101: custom phase changes (custom\_phase\_change() in phasechanges.cxx). |
-| `phase_change_pressure_option` | integer | 0 | The pressure the mat.phase\_change\_option 3 rules read (options 1 and 101 always use ref\_pressure()). 0: the mean stress of the marker's element, compression positive, in 2D the in-plane mean. Tectonic over- and underpressure move the reaction boundaries. 1: the reference pressure, ref\_pressure() (control.ref\_pressure\_option), at the marker's depth below the local surface. The phase diagrams are drawn for a lithostat, and geoflac reads one. With bc.has\_water\_loading it adds the weight of the water above that surface, unattenuated, as that depth is columnar. |
+| `phase_change_pressure_option` | integer | 0 | The pressure the mat.phase\_change\_option 3 rules read (options 1 and 101 always use ref\_pressure()). 0: the mean stress of the marker's element, compression positive; in plane strain it includes the out-of-plane stress. Tectonic over- and underpressure move the reaction boundaries. 1: the reference pressure, ref\_pressure() (control.ref\_pressure\_option), at the marker's depth below the local surface. The phase diagrams are drawn for a lithostat, and geoflac reads one. With bc.has\_water\_loading it adds the weight of the water above that surface, unattenuated, as that depth is columnar. |
 | `num_materials` | integer | 1 | Number of material types |
 | `mattype_ref` | integer | 0 | Index of reference material. For compute\_dt(), compute\_mass() and ref\_pressure() |
 | `mattype_mantle` | integer | 0 | Index of mantle material. For continental thermal gradient. With mat.phase\_change\_option 3: what serpentinizes above the slab and what serpentinite and hydrous mantle dehydrate to; no rule may start from it, and it must be set in the cfg when option 3 reads it. |
@@ -539,15 +545,18 @@ Rheology and material properties. List values hold one entry per material.
 | `cohesion1` | list | [4e6] | Cohesion of the materials when weakening saturates '[d0, d1, d2, ...]' (in Pa) |
 | `friction_angle0` | list | [30] | Friction angle of the materials when weakening starts '[d0, d1, d2, ...]' (in degree) |
 | `friction_angle1` | list | [5] | Friction angle of the materials when weakening saturates '[d0, d1, d2, ...]' (in degree) |
-| `dilation_angle0` | list | [0] | Dilation angle of the materials when weakening starts '[d0, d1, d2, ...]' (in degree) |
-| `dilation_angle1` | list | [0] | Dilation angle of the materials when weakening saturates '[d0, d1, d2, ...]' (in degree) |
-| `permeability_evolution_option` | integer | 0 | Permeability: 0 fixed, 1 Kozeny-Carman, 2 power law from current porosity. Models 1 and 2 require control.porosity\_evolution\_option=1. |
-| `permeability_exponent` | list | [3] | Positive dimensionless exponent n in k=k0\*(phi/phi0)^n for permeability\_evolution\_option=2. Material exponents use material volume fractions when available and marker counts otherwise. |
+| `dilation_angle0` | list | [0] | Dilation angle at the start of weakening (degrees). With evolving porosity negative angles weaken towards zero as pores close. |
+| `dilation_angle1` | list | [0] | Dilation angle after weakening (degrees). For evolving pores, nonnegative softening sets the opening capacity. Compaction can restore the ability to dilate. |
+| `critical_porosity` | list | [0] | Porosity at which shear dilation stops. Zero estimates it from the positive dilation angles and pls0, pls1. A measured value overrides that estimate per material. Requires plasticity with evolving porosity. |
+| `permeability_evolution_option` | integer | 0 | Permeability: 0 fixed, 1 Kozeny-Carman, 2 power law from current porosity. Models 1 and 2 require evolving porosity. |
+| `reference_porosity` | list | [] | Measurement porosity for bulk\_modulus, shear\_modulus, biot\_coeff and hydraulic\_perm. Defaults to the initial porosity. A different initial state requires a positive reference and finite grain modulus. Finite-density flow updates calibrated isotropic moduli and Biot coupling with storage porosity using spherical modified DEM. |
+| `permeability_reference_porosity` | list | [] | Legacy permeability-only measurement porosity. Cannot be combined with mat.reference\_porosity. |
+| `permeability_exponent` | list | [3] | Positive dimensionless exponent n in k=k\_ref\*(phi/phi\_ref)^n for permeability\_evolution\_option=2. Evaluate each material at the transport porosity before taking the harmonic mean. |
 | `pore_recovery_time` | list | [0] | Recovery time in seconds at pore\_recovery\_temperature; 0 disables recovery. Recovery acts on the Biot porosity change from plastic volumetric strain. The extra pore content proportional to failure\_pressure\_coeff minus biot\_coeff persists. Requires porosity\_evolution\_option=1. |
 | `pore_recovery_temperature` | list | [293] | Reference absolute temperature for pore recovery (K). |
 | `pore_recovery_energy` | list | [0] | Nonnegative activation energy for pore recovery (J/mol); tau=tau0\*(T/T0)\*exp(E/R\*(1/T-1/T0)). |
 | `porosity` | list | [0.0] | Legacy alias for ic.porosity\_by\_mattype. |
-| `hydraulic_perm` | list | [1e-14] | Isotropic intrinsic permeability '[d0, d1, d2, ...]' (m^2). Mixed elements use the harmonic mean over their markers. |
+| `hydraulic_perm` | list | [1e-14] | Isotropic intrinsic permeability at the reference porosity (m^2). Mixed elements use the harmonic mean over their markers. |
 | `dual_porosity_storage` | list | [0] | Immobile matrix reservoir storage per bulk volume in 1/Pa. |
 | `dual_porosity_exchange` | list | [0] | Explicit exchange coefficient between transport and matrix pressure in 1/(Pa s). |
 | `fluid_rho0` | list | [1000] | Reference fluid density for Darcy gravity and saturated mixture weight '[d0, d1, d2, ...]' (kg/m^3) |
