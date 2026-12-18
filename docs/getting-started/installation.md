@@ -97,6 +97,7 @@ command above explicitly after cloning is recommended.
 | `opt`          | `0`, `1`, `2`, `3` | Integer value for optimization level. |
 | `openacc`      | `0`, `1`        | Disable (`0`) or enable (`1`) OpenACC build. |
 | `GPU_CC`       | compute capability, e.g. `80`, `90` | GPU compute capability to target when `openacc=1`. Defaults to the capability of the GPU detected on the host (via `nvidia-smi`), or `80` if none is detected. `make config` prints the value in use. |
+| `NVHPC_HOST_TARGET` | an nvc++ `-tp` target, e.g. `x86-64-v3` | With nvc++, the CPU the host code is compiled for. Blank (the default) lets nvc++ choose the build machine's own CPU. Set it when nvc++ aborts on a machine with AVX-512, or to build for older CPUs. |
 | `openmp`       | `0`, `1`        | Disable (`0`) or enable (`1`) OpenMP build. |
 | `nprof`       | `0`, `1`        | Disable (`0`) or enable (`1`) profiling with nprof. |
 | `gprof`       | `0`, `1`        | Disable (`0`) or enable (`1`) profiling with gprof. |

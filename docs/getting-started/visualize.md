@@ -13,7 +13,9 @@ DES writes each output frame as one **VTKHDF** file,
 conversion. A frame holds the mesh with its node and element fields, the
 markers, and the checkpoint a [restart](../user-guide/running/restart.md)
 reads. The [ParaView tutorial](../tutorial/fundamentals/paraview.md) walks
-through opening a run and making the usual figures.
+through opening a run and making the usual figures, and
+[Output frames and fields](../user-guide/running/output.md) lists what a
+frame holds and when frames are written.
 
 ## Adding calculated fields
 

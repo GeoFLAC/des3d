@@ -20,6 +20,7 @@ full table is in [exit codes](../user-guide/running/diagnostics.md#exit-codes).
 | `omp.h` or `libomp` not found on macOS | `brew install libomp`, then rebuild. |
 | `cmake` not found while building MMG | Install CMake 3.5 or newer (`apt install cmake`, `brew install cmake`). Every build configures the bundled MMG with it. |
 | `unknown make variable(s): usemmg` (or `hdf5`) | Drop the variable: MMG and HDF5 are now part of every build, and `make` refuses variables it does not know. |
+| nvc++ aborts while compiling, naming `X86ISD::SCALEFS` | On a CPU with AVX-512, nvc++'s back end fails for the host code it targets by default. Build with `NVHPC_HOST_TARGET=x86-64-v3`. |
 | `Unsupported compiler` from `check-deps` | Use g++, clang++ or nvc++. Intel's `icpc` and `icpx` and PGI's `pgc++` are not supported. |
 | Missing `nanoflann`, `knn-bvh` or `mmg` sources | The repository uses submodules: clone with `--recursive`, or run `git submodule update --init`. |
 | An option a page uses is not recognized | The executable is from an older revision. Check `./dynearthsol2d -h` and the revision a tutorial was checked with (its *At a glance* box). |

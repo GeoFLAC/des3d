@@ -205,6 +205,13 @@ porosity and other histories advance once per physical step. Scheduled
 flux and source amounts use their exact schedule integrals; prescribed
 pressures are imposed at substep endpoints.
 
+With the automatic time step, the hydraulic diffusion limit also caps the
+mechanical step. `control.hydraulic_dt_multiplier` (an integer, default 1)
+lets one mechanical step span that many diffusion limits, so that the
+pressure is advanced in several substeps per step. Values above 1 require
+hydraulic diffusion and `control.fixed_dt = 0`. Check the coupling during
+rapid transients by lowering the multiplier.
+
 ## Boundary and initial conditions
 
 Each face has a hydraulic type, `bc.hbc_x0` to `bc.hbc_z1` (y faces in 3D

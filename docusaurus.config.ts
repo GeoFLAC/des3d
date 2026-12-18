@@ -24,6 +24,9 @@ import rehypeKatex from 'rehype-katex';
 // frame revision 5.2 on the restart page.
 // Output and VTU conversion (#145, #152), the Docker run (#119) and the EVP
 // candidate rule (#161, #213, #217) follow master 98bb7a99.
+// Output frames (#165, #202, #204), damping (#137), the hydraulic dt multiplier
+// (#197), the creep law (#174, #213), temperature option 91 (#167) and
+// NVHPC_HOST_TARGET (#203) follow master ad517c92, as does the parameter reference.
 // RSF theory and tutorials cover #91; tutorial figures come from master 68cc2a0.
 // RSF slip-state update #198. The study bundle targets master dc17edc4.
 // Archived solver results were generated with its ancestor 0d76340b.
