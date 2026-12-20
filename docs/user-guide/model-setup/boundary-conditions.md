@@ -327,7 +327,20 @@ boundary's normal, built as for the box sides. Three patterns are accepted:
 `v` on the normal with `f` or `t` on the tangents, `v` on every component with
 tangential values 0, or `f` or `t` on every component. A slant boundary keeps
 the normal of the starting mesh through the run and its restarts, even where
-the boundary later bends.
+the boundary later bends. A traction `t` is the exception: on each facet its
+frame turns with the facet, so that a normal traction stays normal to the
+boundary where it bends, like a confining pressure.
+
+**Corners and edges.** Where a slant boundary meets another side, a node on
+both keeps every velocity condition there, values included: a slant boundary
+moving out at 1 cm/yr beside a side held at 0 moves its corner along that
+side. Where two conditions act on the same component, as code `11` does on x
+beside `x0` or `x1`, the side earlier in the order `x0`, `x1`, `y0`, `y1`,
+`z0`, `z1`, `n0`–`n3` keeps it. Where a side holds a velocity that takes the
+corner off the slant boundary's plane, such as a moving side wall beside a
+held slant boundary, the side wins and the slant boundary no longer meets it
+there; nodes on the slant boundary then slide along its plane past the
+corner, which can collapse the elements beside it.
 
 ## Restarts
 
