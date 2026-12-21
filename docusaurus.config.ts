@@ -27,8 +27,9 @@ import rehypeKatex from 'rehype-katex';
 // Output frames (#165, #202, #204), damping (#137), the hydraulic dt multiplier
 // (#197), the creep law (#174, #213), temperature option 91 (#167) and
 // NVHPC_HOST_TARGET (#203) follow master ad517c92.
-// Slant-boundary corners and tractions (#221) on the boundary-condition page,
-// and the parameter reference, follow #221 at e135299b, before its merge.
+// Slant-boundary corners and tractions (#221) on the boundary-condition page
+// follow master de4bee29, as does the parameter reference, which also lists the
+// Duvaut-Lions parameters of #196; #196 is not documented on other pages yet.
 // RSF theory and tutorials cover #91; tutorial figures come from master 68cc2a0.
 // RSF slip-state update #198. The study bundle targets master dc17edc4.
 // Archived solver results were generated with its ancestor 0d76340b.
