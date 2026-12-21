@@ -60,7 +60,7 @@ Lee, Tan & Chang (2024), cut down so that each run takes about 5 minutes on
 - ✅ Python 3 with `numpy` and `matplotlib` for the plots, and optionally
   [ParaView](https://www.paraview.org/) with `2vtk.py`; see
   [Visualizing outputs](../../getting-started/visualize.md)
-- ✅ Read Part 1 of [Tectonic rifting and subduction](./rifting-subduction.md): this
+- ✅ Read [Rifting a brittle crust: a core complex](./core-complex.md): this
   tutorial uses the same Mohr–Coulomb strain softening and the same output
   fields, and does not repeat them
 

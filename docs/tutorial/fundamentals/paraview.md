@@ -127,7 +127,7 @@ lines of equal `horizon` are lines that were horizontal at the start. Add a
 The horizons step across the fault: the one that started at 5 km depth lies
 about 1.2 km higher on the footwall side, to the right, than on the hanging
 wall side after 50 kyr, and bends up as it nears the fault, the rolling hinge
-of the [rifting tutorial](../tectonics/rifting-subduction.md).
+of the [core-complex tutorial](../tectonics/core-complex.md).
 
 ## A profile through time
 

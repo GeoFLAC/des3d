@@ -7,7 +7,7 @@ description: Rift a cold and a warm lithosphere and see how the geotherm sets ho
 
 # Thermal structure: a lithospheric rift
 
-The core complex of [Rifting and subduction](./rifting-subduction.md) Part 1
+The [core complex](./core-complex.md)
 has no temperature: its strength is the same at every depth. Real lithosphere
 gets weaker downward, because creep speeds up steeply with temperature, and
 how fast it does so depends on its thermal history. This tutorial rifts the
@@ -37,7 +37,7 @@ it flows, how deep the faults reach and how high the rift flanks rise.
 
 ## Prerequisites
 
-Part 1 of [Rifting and subduction](./rifting-subduction.md), for plasticity,
+[Rifting a brittle crust: a core complex](./core-complex.md), for plasticity,
 weak zones and remeshing, and
 [Gravity and initial stress](../fundamentals/gravity.md). Put the bundle in a
 new directory inside the DynEarthSol checkout.

@@ -41,8 +41,8 @@ Asia goes.
 
 ## Prerequisites
 
-[Your first model](../fundamentals/first-model.md) and Part 1 of
-[Rifting and subduction](./rifting-subduction.md), for plasticity and
+[Your first model](../fundamentals/first-model.md) and
+[Rifting a brittle crust: a core complex](./core-complex.md), for plasticity and
 remeshing. [Making a complex mesh with `.poly` file](../../user-guide/model-setup/poly-meshes.md)
 explains the `.poly` format. Put the bundle in a new directory inside the
 DynEarthSol checkout.

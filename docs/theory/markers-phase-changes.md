@@ -93,7 +93,7 @@ Each active rule needs its source and target materials set
 `mat.mattype_sediment_rock`, `mat.mattype_metasediment`,
 `mat.mattype_schist`); DES stops at start-up if one is missing, out of
 range or equal to its target. The rules and boundaries follow those of
-GeoFLAC. The [subduction tutorial](../tutorial/tectonics/rifting-subduction.md)
+GeoFLAC. The [subduction tutorial](../tutorial/tectonics/subduction.md)
 uses this option.
 
 ### Option 1: simple subduction rules

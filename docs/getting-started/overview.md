@@ -20,7 +20,7 @@ with OpenACC.
 
 | Problem | Main ingredients | Start here |
 | --- | --- | --- |
-| Rifting, subduction and core complexes | Strain-weakening plasticity, weak zones, remeshing, markers, phase changes | [Rifting and subduction](../tutorial/tectonics/rifting-subduction.md) |
+| Rifting, subduction and core complexes | Strain-weakening plasticity, weak zones, remeshing, markers, phase changes | [A core complex](../tutorial/tectonics/core-complex.md), [Subduction](../tutorial/tectonics/subduction.md) |
 | Convergent wedges | Basal décollement friction, `.poly` geometry | [Convergent wedges](../tutorial/tectonics/accretionary-wedge.md) |
 | Earthquake cycles and slow slip | Rate-and-state friction, global velocity scaling | [Rate-and-state friction](../theory/rsf/index.md), [Creep or earthquakes](../tutorial/tectonics/rsf/earthquake-cycles.md) |
 | Static and slowly loaded equilibrium | Pseudo-transient (PT) mechanics | [Choosing a mechanical solver](../user-guide/numerical-controls/solver.md), [Elastic loading](../tutorial/fundamentals/elastic.md) |

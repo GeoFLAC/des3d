@@ -204,7 +204,7 @@ samples that step. The example runs 100 kyr with fixed walls in about 8 s on
 ## Example 2: a weak zone alone, in a core complex
 
 `examples/gwb-core-complex.cfg` is the bundled `core-complex.cfg`, the model of
-[Tectonic rifting and subduction](./rifting-subduction.md) Part 1, with only its seed
+[the core-complex tutorial](./core-complex.md), with only its seed
 fault taken from a world. Temperature and the single material stay DES's own:
 
 ```cfg
