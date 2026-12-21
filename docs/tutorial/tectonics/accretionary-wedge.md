@@ -198,8 +198,7 @@ normal stress is about 80 MPa, so after softening the base resists about
 ### Stress, strain and failure
 
 How a rock deforms under a growing load is summed up by its stress–strain
-curve. The brittle layer of this model goes through three stages (panel b of
-the figure below):
+curve. The brittle layer of this model goes through three stages:
 
 1. **Elastic.** Stress rises in proportion to strain, and the rock would
    spring back if unloaded. With a shear modulus of 30 GPa the layer is
@@ -211,8 +210,6 @@ the figure below):
    gets weaker, until the plastic strain reaches `pls1` = 0.1; beyond that it
    deforms at a constant, residual strength.
 
-![Strength of the wedge materials: (a) the Mohr–Coulomb failure envelope of the intact brittle layer, with its cohesion c and friction angle φ, the Mohr circle of σ₃ and σ₁ touching it at failure, and the lower envelope after softening, dashed; (b) differential stress against strain for the brittle layer at 1.5 km shortened horizontally: an elastic rise to 92 MPa, softening and a residual of 28 MPa from a plastic strain of 0.1; (c) shear stress against shear strain for the decollement at 3 km, 5.4 to 1.8 MPa at 1° and 10.8 to 7.2 MPa at 5°](../img/wedge/wedge-strength.svg)
-
 **Mohr–Coulomb.** A rock slips on a plane when the shear stress on it
 reaches
 
@@ -222,13 +219,14 @@ $$
 
 its cohesion $c$ plus friction on the normal stress $\sigma_n$ (compression
 positive here). Because $\sigma_n$ grows with depth, so does the strength:
-the frictional part dominates below a few hundred metres. DES checks the
-same criterion in principal stresses,
-$\sigma_1 = N_\phi\,\sigma_3 + 2c\sqrt{N_\phi}$ with
-$N_\phi = (1 + \sin\phi)/(1 - \sin\phi)$: the Mohr circle of $\sigma_1$ and
-$\sigma_3$ touches the envelope (panel a). In the wedge $\sigma_3$ is close
-to the weight of the rock above, $\rho g z$, and $\sigma_1$ is the
-horizontal push. At 1.5 km depth $\sigma_3$ = 39 MPa, and the intact layer
+the frictional part dominates below a few hundred metres. A rock fails when
+the Mohr circle of its largest and smallest principal stresses, $\sigma_1$
+and $\sigma_3$, touches this envelope:
+
+![Mohr–Coulomb failure: the envelope of the intact brittle layer, with its cohesion c and friction angle φ, the Mohr circle of σ₃ and σ₁ touching it at failure, and the lower envelope after softening, dashed](../img/wedge/wedge-strength.svg)
+
+In the wedge $\sigma_3$ is close to the weight of the rock above,
+$\rho g z$, and $\sigma_1$ is the horizontal push. At 1.5 km depth $\sigma_3$ = 39 MPa, and the intact layer
 fails when $\sigma_1$ reaches 131 MPa.
 
 The plane of failure makes an angle of $45° - \phi/2$ with $\sigma_1$, so with
@@ -250,14 +248,10 @@ beside it and keeps slipping, until the growing wedge makes a new thrust
 easier; that is the thrust sequence of Step 3.
 
 **The decollement** softens in cohesion only, from 4 to 0.4 MPa, at a fixed
-friction angle of 1° or 5° (panel c).
+friction angle of 1° or 5°.
 
-The curves are for one element loaded evenly, with $\sigma_3$ held at
-$\rho g z$. In the model the stresses vary from place to place, and only the
-elements inside a band follow the softening branch. The strain axes add the
-elastic strain to twice the plastic strain DES stores, $\kappa$, which is how
-DES measures it in shear. [Rheology](../../theory/rheology.md#plasticity)
-defines the criterion, the tension cut-off and the softening in full.
+[Rheology](../../theory/rheology.md#plasticity) defines the criterion, the
+tension cut-off and the softening in full.
 
 ### Pushing a wall over a fixed base
 
