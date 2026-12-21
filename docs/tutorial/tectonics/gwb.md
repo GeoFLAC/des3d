@@ -235,9 +235,11 @@ elements, and stay identical: frame 3 matches bit for bit.
 ## Example 3: a 3D slab
 
 `examples/gwb-slab-3d.cfg` and `.wb`: a 200 × 100 × 100 km box with a
-continental plate (30 km crust) for x < 80 km, an oceanic plate (7 km crust)
-beyond, a slab dipping from the trench at x = 80 km, and a 10 km-thick fault
-along its top to 60 km depth. In 3D the world has no cross section.
+continental plate (30 km crust) for x < 150 km, an oceanic plate (7 km crust)
+beyond, a slab dipping from the trench at x = 150 km, and a 10 km-thick fault
+along its top to 60 km depth. The slab steepens from 0° to 45° and ends inside
+the box, its top at x ≈ 29 km and 64 km depth. In 3D the world has no cross
+section.
 
 ```bash
 ../dynearthsol3d gwb-slab-3d.cfg
@@ -245,11 +247,11 @@ along its top to 60 km depth. In 3D the world has no cross section.
 
 ![A vertical section through the 3D example at y = 50 km: the temperature at the nodes, and the markers by material with the weak elements of the fault](../img/gwb/gwb-slab-3d.png)
 
-The mesh has 10 131 elements and 40 524 markers (3089 oceanic crust, 1807
-continental crust, 35 628 mantle); 427 elements lie in the fault. The front and
+The mesh has 10 118 elements and 40 472 markers (2646 oceanic crust, 6069
+continental crust, 31 757 mantle); 654 elements lie in the fault. The front and
 back faces are free slip: left free, they bulge outward, since the plates and
 the slab weigh differently and no one reference pressure holds them all. The
-example runs 5 kyr in about 6 s on 4 threads. Run it longer and the dense slab
+example runs 5 kyr in about 7 s on 4 threads. Run it longer and the dense slab
 sinks along the weak interface at velocities far above the 3.15 cm/yr push, and
 the mesh is remeshed often.
 
