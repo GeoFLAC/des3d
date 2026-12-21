@@ -1,5 +1,5 @@
 ---
-sidebar_position: 3
+sidebar_position: 4
 slug: /tutorial/subduction
 title: Subduction
 description: Set up, run and interpret a subduction model with phase changes, a geotherm and a restart with DynEarthSol

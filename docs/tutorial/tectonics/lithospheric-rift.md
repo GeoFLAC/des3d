@@ -1,5 +1,5 @@
 ---
-sidebar_position: 2
+sidebar_position: 3
 slug: /tutorial/lithospheric-rift
 title: "Thermal structure: a lithospheric rift"
 description: Rift a cold and a warm lithosphere and see how the geotherm sets how deep faults reach and how high the rift flanks rise.

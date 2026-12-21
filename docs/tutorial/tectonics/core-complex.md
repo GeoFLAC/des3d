@@ -1,5 +1,5 @@
 ---
-sidebar_position: 1
+sidebar_position: 2
 slug: /tutorial/tectonics
 title: "Rifting a brittle crust: a core complex"
 description: Set up, run and interpret a rifting model of a brittle layer that grows a metamorphic core complex with DynEarthSol
