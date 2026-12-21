@@ -63,5 +63,7 @@ first with `ic.isostasy_adjustment_time_in_yr`, or use a shorter $T_f$.
 solver (not `control.has_PT`). It is not available with
 `control.use_global_velocity_scaling`, which the rate-and-state rheologies
 turn on, nor in MPI or GPU builds. It adds no length scale, so it does not
-make shear bands mesh-independent. The running mean is carried through
-remeshing and restarts.
+make shear bands mesh-independent; the
+[Duvaut–Lions rheologies](../../theory/rheology.md#duvaut-lions-regularization)
+give a band a width instead. The running mean is carried through remeshing
+and restarts.

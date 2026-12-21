@@ -2,7 +2,7 @@
 sidebar_position: 4.5
 slug: /theory/rheology
 title: Rheology
-description: The material laws DES offers, how each updates the stress, the power-law creep viscosity, strain softening, the tension cut-off and how materials mix in an element.
+description: The material laws DES offers, how each updates the stress, the power-law creep viscosity, strain softening, the tension cut-off, the Duvaut–Lions regularization and how materials mix in an element.
 ---
 
 # Rheology
@@ -27,8 +27,13 @@ strain and stress have the components $xx$, $zz$ and $xz$.
 | `elasto-visco-plastic` | Maxwell or elasto-plastic, whichever gives the smaller stress |
 | `elasto-plastic-rate-state-friction` | elasto-plastic, with the friction coefficient from [rate-and-state friction](./rsf/index.md) |
 | `elasto-visco-plastic-rate-state-friction` | elasto-visco-plastic, with rate-and-state friction |
+| `elasto-duvautlions` | elasto-plastic, with the [Duvaut–Lions](#duvaut-lions-regularization) relaxation of the plastic return |
+| `elasto-visco-duvautlions` | elasto-visco-plastic, with the Duvaut–Lions relaxation |
+| `elasto-duvautlions-rate-state-friction` | elasto-plastic with rate-and-state friction, with the Duvaut–Lions relaxation |
+| `elasto-visco-duvautlions-rate-state-friction` | elasto-visco-plastic with rate-and-state friction, with the Duvaut–Lions relaxation |
 
-Short aliases ending in `-rsf` are accepted for the last two.
+Short aliases ending in `-rsf` are accepted for the four rate-and-state
+types.
 
 ## Elasticity
 
@@ -144,6 +149,92 @@ plasticity and hot, weak regions by viscous creep, with no separate switch.
 Plastic strain accumulates only in elements that take the elasto-plastic
 stress.
 
+## Duvaut–Lions regularization {#duvaut-lions-regularization}
+
+The Mohr–Coulomb return does not depend on the strain rate. With strain
+softening, a shear band then has no width of its own: it is as narrow as
+the mesh lets it be, and it narrows each time the mesh is refined. The
+`*-duvautlions` types add a relaxation time $\tau$
+(`mat.duvaut_lions_time`, one value per material). They are a numerical
+regularization: they let the stress overshoot the yield surface and relax
+back over $\tau$, which gives a band a width set by $\tau$ and the loading
+rate.
+
+### The update
+
+Each step, from the elastic trial stress $\sigma^{tr}$ and its
+rate-independent return $\bar\sigma$, the stress becomes
+
+$$
+\sigma = (1 - w)\,\sigma^{tr} + w\,\bar\sigma,\qquad w = \frac{\Delta t}{\tau + \Delta t},
+$$
+
+and the plastic-strain increment of the return is scaled by $w$. With
+$\tau = 0$, $w = 1$ and each type gives its plastic type bit for bit. Under
+steady loading the overstress settles at $2G\tau\dot\kappa$, with $G$ the
+shear modulus and $\dot\kappa$ the rate of the plastic strain DES stores. The
+[simple-shear benchmark](../benchmarks/mechanics/duvaut-lions-simple-shear.md)
+checks both against the Laghost recursion for six relaxation times.
+
+Further rules:
+
+- The initial equilibrium solve keeps the rate-independent return.
+- With `control.has_shear_heating`, the heat includes the work of the
+  overstress.
+- With `mesh.conservative_material_remap`, $\tau$ is averaged over the
+  material volume fractions of an element.
+- In `elasto-visco-duvautlions`, the Maxwell stress may lie outside the
+  yield surface, but no farther than the relaxed plastic stress; where the
+  plastic return is rejected, the run stops with exit code 54, as without
+  Duvaut–Lions.
+- The types work with the explicit and the PT solvers and with MPI. GPU
+  builds refuse them, as untested, and a positive $\tau$ is refused with
+  `mesh.force_balanced_stress_remap`, whose projection onto the yield
+  surface would remove the overstress at each remesh.
+
+### Choosing τ and the mesh
+
+`examples/core-complex-dl.cfg` follows the recipe that `--help` gives:
+
+1. Pick a target band width $W$ and set
+   $\tau \approx W\,\Delta c / (2.3\,G\,V)$, with $\Delta c$ the cohesion
+   lost by softening (`cohesion0 - cohesion1`) and $V$ the slip rate of the
+   fault. The factor 2.3 was measured on that example
+   ($\tau = 3.3\times10^8$ s and $V \approx 2\times10^{-9}$ m/s give
+   $W \approx 1.15$ km), so treat the formula as a scaling.
+2. Give elements of about $W/5$ wherever a fault may start: a refined zone
+   (`mesh.meshing_option = 2`) around the initial weak zone, so that the
+   band forms on fine elements from the start, and MMG refinement by plastic
+   strain (`mesh.mmg_metric_refine_coeff`) to follow faults as they grow.
+3. Stop the refinement at about $W/5$. Its floor is
+   `sqrt(mesh.smallest_size) × mesh.mmg_remesh_defensive_tiny_ratio × mesh.resolution`.
+
+A larger $\tau$ widens the band but raises the overstress, 12–19 MPa on
+that example.
+
+### What it achieves
+
+On the core-complex example, the horizontal width of the main fault at
+40–50 kyr:
+
+| Element size | Without Duvaut–Lions | With $\tau = 3.3\times10^8$ s |
+| --- | ---: | ---: |
+| 250 m (fixed mesh) | 0.75 km | 1.38 km |
+| 167 m (fixed mesh) | 0.52 km | 1.35 km |
+| 125 m (fixed mesh) | 0.33 km | 1.16 km |
+| 62.5 m (fixed mesh) | – | 0.83 km |
+| the example's mesh, about 200–225 m on the fault | 0.48 km | 1.48 km |
+
+The 125 m and 62.5 m runs come from the code before it was merged, the
+others from the merged code. Between 250 and 167 m the band narrows by 31 %
+without the regularization and by 2 % with it. On finer meshes it still
+narrows, much less than without it. Duvaut–Lions therefore reduces the mesh
+dependence of the band width; it does not remove it, and a band narrower
+than about three elements across follows the mesh. The derivation and the
+convergence study are in the theory note,
+[`doc/duvaut-lions-note/`](https://github.com/GeoFLAC/DynEarthSol/tree/master/doc/duvaut-lions-note),
+in the DynEarthSol repository.
+
 ## Several materials in one element
 
 Each element records how many markers of each material it holds. Its
@@ -176,6 +267,7 @@ rules, given in [Material anisotropy](../user-guide/model-setup/anisotropy.md#el
 | `mat.friction_angle0`, `mat.friction_angle1` | friction angle (°) | [30], [5] |
 | `mat.dilation_angle0`, `mat.dilation_angle1` | dilation angle (°) | [0], [0] |
 | `mat.max_tension` | upper limit of the tension cut-off (Pa) | 1e9 |
+| `mat.duvaut_lions_time` | Duvaut–Lions relaxation time $\tau$ (s), for the `*-duvautlions` types | [0] |
 | `mat.is_plane_strain` | plane-strain update in 2D | no |
 
 Most models set their own values. All parameters are listed in the
