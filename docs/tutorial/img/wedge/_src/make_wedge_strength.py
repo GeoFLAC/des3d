@@ -1,9 +1,9 @@
 """Generate ../wedge-strength.svg: Mohr-Coulomb envelopes and stress-strain curves of the
 materials of wedge-phi1.cfg and wedge-phi5.cfg.
 
-(a) Peak and residual envelopes, tau = c + sigma_n tan(phi), of the brittle layer
-    (30 -> 15 deg, 4 -> 0.4 MPa) and of the decollement (1 or 5 deg, 4 -> 0.4 MPa), with
-    the Mohr circles at failure of the brittle layer at 1.5 km depth, sigma3 = rho g z.
+(a) The envelope tau = c + sigma_n tan(phi) of the intact brittle layer (4 MPa, 30 deg),
+    its cohesion intercept and friction angle, and the Mohr circle at failure at 1.5 km
+    depth, sigma3 = rho g z; dashed, the envelope after softening (0.4 MPa, 15 deg).
 (b) The brittle layer at 1.5 km shortened horizontally in plane strain: differential stress
     sigma1 - sigma3 = (N - 1) sigma3 + 2 c sqrt(N), N = (1 + sin phi)/(1 - sin phi), against
     the differential strain e1 - e3 = (sigma1 - sigma3)/(2G) + 2 kappa, with kappa the plastic
@@ -41,42 +41,43 @@ plt.rcParams.update({'font.family': 'sans-serif', 'font.size': 10.5, 'text.color
                      'axes.labelcolor': C['txt'], 'xtick.color': C['txt'], 'ytick.color': C['txt'],
                      'axes.edgecolor': C['grey'], 'svg.fonttype': 'none'})
 fig = plt.figure(figsize=(12, 9.2), facecolor=C['bg'])
-grid = fig.add_gridspec(2, 2, height_ratios=[1.15, 1])
+grid = fig.add_gridspec(2, 2, height_ratios=[1.0, 1])
 axes = [fig.add_subplot(grid[0, :]), fig.add_subplot(grid[1, 0]), fig.add_subplot(grid[1, 1])]
 for ax in axes:
     ax.set_facecolor(C['bg'])
     for side in ('top', 'right'):
         ax.spines[side].set_visible(False)
 
-# (a) envelopes and Mohr circles
+# (a) the brittle layer's envelope and its Mohr circle at failure at 1.5 km
 ax = axes[0]
 sn = np.linspace(0, 140e6, 200)
-for c, phi, col, lab in ((4e6, 30, C['rock'], 'brittle layer'), (4e6, 1, C['dec1'], 'decollement, 1°'),
-                         (4e6, 5, C['dec5'], 'decollement, 5°')):
-    phi1 = 15 if phi == 30 else phi
-    ax.plot(sn / MPa, (c + sn * np.tan(np.radians(phi))) / MPa, color=col, lw=2, label=f'{lab}, peak')
-    ax.plot(sn / MPa, (0.4e6 + sn * np.tan(np.radians(phi1))) / MPa, color=col, lw=2, ls='--',
-            label=f'{lab}, residual')
-for c, phi, ls in ((4e6, 30, '-'), (0.4e6, 15, '--')):
-    s1 = nphi(phi) * s3 + 2 * c * np.sqrt(nphi(phi))
-    t = np.linspace(0, np.pi, 100)
-    ax.plot(((s1 + s3) / 2 + (s1 - s3) / 2 * np.cos(t)) / MPa, (s1 - s3) / 2 * np.sin(t) / MPa,
-            color=C['rock'], lw=1, ls=ls, alpha=0.8)
-    ax.plot([s3 / MPa, s1 / MPa], [0, 0], 'o', color=C['rock'], ms=3.5)
-for x, txt, xy in ((s3 / MPa, 'σ₃ = ρgz at 1.5 km', (22, -8)), (67.3, 'σ₁ after softening', (67.3, -8)),
-                   (130.9, 'σ₁ at peak', (130.9, -8))):
-    ax.annotate(txt, (x, 0), xy, fontsize=9.5, color=C['grey'], ha='center', annotation_clip=False,
-                arrowprops=dict(arrowstyle='-', color=C['grey'], lw=0.8))
-ax.text(100, 47.5, 'Mohr circle at peak', fontsize=9.5, color=C['rock'], ha='center')
-ax.text(53, 15.5, 'after softening', fontsize=9.5, color=C['rock'], ha='center')
-ax.axvline(sn_dec / MPa, color=C['grey'], lw=0.8, ls=':')
-ax.text(sn_dec / MPa + 1.5, 44, 'σₙ on the decollement\nat 3 km', fontsize=9.5, color=C['grey'], va='top')
-ax.set_xlim(0, 140); ax.set_ylim(0, 60)
+phi0 = np.radians(30)
+ax.plot(sn / MPa, (4e6 + sn * np.tan(phi0)) / MPa, color=C['rock'], lw=2.2,
+        label='failure envelope, intact rock')
+ax.plot(sn / MPa, (0.4e6 + sn * np.tan(np.radians(15))) / MPa, color=C['rock'], lw=1.6, ls='--',
+        label='failure envelope after softening')
+s1 = nphi(30) * s3 + 2 * 4e6 * np.sqrt(nphi(30))
+t = np.linspace(0, np.pi, 100)
+ax.plot(((s1 + s3) / 2 + (s1 - s3) / 2 * np.cos(t)) / MPa, (s1 - s3) / 2 * np.sin(t) / MPa,
+        color=C['grey'], lw=1.4)
+ax.plot([s3 / MPa, s1 / MPa], [0, 0], 'o', color=C['txt'], ms=5)
+ax.text(s3 / MPa - 2, 1.5, 'σ₃', fontsize=12, ha='right')
+ax.text(s1 / MPa + 2, 1.5, 'σ₁', fontsize=12, ha='left')
+ax.text((s1 + s3) / 2 / MPa, (s1 - s3) / 2 / MPa + 2, 'Mohr circle at failure', fontsize=10,
+        color=C['grey'], ha='center')
+ax.annotate('c', (0, 4), (-7, 12), fontsize=12, color=C['rock'], annotation_clip=False,
+            arrowprops=dict(arrowstyle='-', color=C['rock'], lw=0.8))
+arc = np.linspace(0, phi0, 30)
+ax.plot(22 * np.cos(arc), 4 + 22 * np.sin(arc), color=C['rock'], lw=0.9)
+ax.plot([0, 28], [4, 4], color=C['rock'], lw=0.9, ls=':')
+ax.text(24, 9.5, 'φ', fontsize=12, color=C['rock'])
+ax.set_xlim(0, 140); ax.set_ylim(0, 75)
 ax.set_aspect('equal')
-ax.set_xlabel('normal stress σₙ (MPa, compression positive)', labelpad=34)
-ax.set_ylabel('shear stress τ (MPa)')
-ax.set_title('(a) Mohr–Coulomb: τ = c + σₙ tan φ', fontsize=11.5, color=C['txt'], loc='left')
-ax.legend(fontsize=9, frameon=False, loc='upper left', ncol=3)
+ax.set_xlabel('normal stress σₙ (compression positive)', labelpad=8)
+ax.set_ylabel('shear stress τ')
+ax.set_xticks([]); ax.set_yticks([])
+ax.set_title('(a) Mohr–Coulomb: slip when τ = c + σₙ tan φ', fontsize=11.5, color=C['txt'], loc='left')
+ax.legend(fontsize=10, frameon=False, loc='upper left')
 
 # (b) brittle layer, differential stress against strain
 ax = axes[1]

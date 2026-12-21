@@ -211,7 +211,7 @@ the figure below):
    gets weaker, until the plastic strain reaches `pls1` = 0.1; beyond that it
    deforms at a constant, residual strength.
 
-![Strength of the wedge materials: (a) the peak and residual Mohr–Coulomb envelopes of the brittle layer and of the 1° and 5° decollements, with the Mohr circles at failure of the brittle layer at 1.5 km depth before and after softening; (b) differential stress against strain for the brittle layer at 1.5 km shortened horizontally: an elastic rise to 92 MPa, softening and a residual of 28 MPa from a plastic strain of 0.1; (c) shear stress against shear strain for the decollement at 3 km, 5.4 to 1.8 MPa at 1° and 10.8 to 7.2 MPa at 5°](../img/wedge/wedge-strength.svg)
+![Strength of the wedge materials: (a) the Mohr–Coulomb failure envelope of the intact brittle layer, with its cohesion c and friction angle φ, the Mohr circle of σ₃ and σ₁ touching it at failure, and the lower envelope after softening, dashed; (b) differential stress against strain for the brittle layer at 1.5 km shortened horizontally: an elastic rise to 92 MPa, softening and a residual of 28 MPa from a plastic strain of 0.1; (c) shear stress against shear strain for the decollement at 3 km, 5.4 to 1.8 MPa at 1° and 10.8 to 7.2 MPa at 5°](../img/wedge/wedge-strength.svg)
 
 **Mohr–Coulomb.** A rock slips on a plane when the shear stress on it
 reaches
