@@ -2,7 +2,7 @@
 sidebar_position: 3
 slug: /tutorial/pt-elastic
 title: Elastic loading and equilibrium
-description: Run a confined elastic cell with both PT schemes, check its analytical response, and interpret convergence and restart.
+description: Run a confined elastic cell with both PT schemes, check its analytical response, and interpret convergence.
 ---
 
 # Elastic loading and equilibrium
@@ -10,8 +10,7 @@ description: Run a confined elastic cell with both PT schemes, check its analyti
 This exercise compresses a 1 m elastic cell with a constant top traction.
 You will run both pseudo-transient schemes, compare the result with an
 analytical elastic response, and see why a held load does not produce
-repeated compression. Finish by restarting from a held state and applying
-a larger load.
+repeated compression.
 
 :::info At a glance
 
@@ -200,56 +199,13 @@ stress includes the later physical stress rotation, so independently
 assembling force from it need not reproduce exactly the printed residual.
 See [the force-output reference](../../getting-started/visualize.md#pt-force-output).
 
-## Restart and double the load
-
-This Python block copies the option-0 config into a new restart config,
-selects the checkpoint at frame 2, and doubles the top traction. Run it
-in the same `pt-tutorial` directory:
-
-```bash
-python - <<'PY'
-import configparser
-
-cfg = configparser.ConfigParser()
-cfg.optionxform = str
-cfg.read("elastic-0.cfg")
-cfg["sim"].update(modelname="elastic-reload", is_restarting="yes",
-                  restarting_from_modelname="elastic-0",
-                  restarting_from_frame="2")
-cfg["bc"]["stress_val_z1"] = "-2e5"
-with open("elastic-reload.cfg", "w") as stream:
-    cfg.write(stream)
-PY
-../dynearthsol2d elastic-reload.cfg > elastic-reload.log 2>&1
-python - <<'PY'
-import sys
-sys.path.insert(0, "..")
-import numpy as np
-from Dynearthsol import Dynearthsol
-
-model = Dynearthsol("elastic-reload")
-stress = model.read_field(3, "stress")[:, 1]
-strain = model.read_field(3, "strain")[:, 1]
-np.testing.assert_allclose(stress, -2e5, rtol=1e-5)
-np.testing.assert_allclose(strain, -0.008571428571, rtol=1e-5)
-print("Reload passed: axial stress about -200 kPa, strain about -0.00857143")
-PY
-```
-
-The changed load must produce a new deformation even though the saved
-velocity was zero. This is a changed-load exercise, not an exact
-continuation comparison. Keep output names distinct for fresh, restarted
-and repeated runs. The [restart reference](../../user-guide/running/restart.md)
-describes unchanged-control continuation.
-
 ## Repeat in 3D or continue to creep
 
 The same elastic inputs run in 3D. From the solver checkout root, build
 `make -j2 ndims=3`, copy the bundle to a **new output directory**,
 then replace `../dynearthsol2d` with `../dynearthsol3d` in the run commands.
 The analysis script detects the dimension. In 3D the cell also has roller
-y sides; the expected confined response is the same. The reload checking
-snippet above is specifically 2D (`zz` is component 1); in 3D it is component 2.
+y sides; the expected confined response is the same.
 
 Continue with [PT Maxwell creep](./maxwell.md) to see a material that keeps
 deforming under the same held traction.
