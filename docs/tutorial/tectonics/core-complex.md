@@ -63,7 +63,10 @@ build recipe.
 
 This tutorial follows the fundamental-mechanics and groundwater tutorials and
 uses what they cover; Mohr–Coulomb plasticity first appears, without softening,
-in the [embankment](../groundwater-slopes/embankment.md). Before starting, ensure you have:
+in the [embankment](../groundwater-slopes/embankment.md), and the
+[convergent wedges](./accretionary-wedge.md#stress-strain-and-failure)
+explain the stress–strain curve, Mohr–Coulomb and strain softening. Before
+starting, ensure you have:
 
 - ✅ DynEarthSol compiled in 2D, `make ndims=2` (a source tree from before
   late November 2026 needs `make ndims=2 usemmg=1`); see
@@ -79,9 +82,8 @@ in the [embankment](../groundwater-slopes/embankment.md). Before starting, ensur
 [Velocity boundary conditions (3D)](../../user-guide/model-setup/vbc-3d.md) and
 [Rate-and-state friction](./rsf/rate-state-friction.mdx) are not needed here: the
 example is 2D with steady wall velocities and no earthquake cycles. The
-next tutorials, [Thermal structure: a lithospheric rift](./lithospheric-rift.md),
-[Subduction](./subduction.md) and [Convergent wedges](./accretionary-wedge.md),
-build on this one; [Coupling with GoSPL](../advanced/couplinggospl.md) later
+next tutorials, [Thermal structure: a lithospheric rift](./lithospheric-rift.md)
+and [Subduction](./subduction.md), build on this one; [Coupling with GoSPL](../advanced/couplinggospl.md) later
 adds surface processes to models like these.
 
 :::caution A default build is not enough
