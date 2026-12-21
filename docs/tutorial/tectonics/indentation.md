@@ -1,5 +1,5 @@
 ---
-sidebar_position: 5
+sidebar_position: 6
 slug: /tutorial/indentation
 title: "Map-view indentation: India and Asia"
 description: Push a rigid India into a plastic Asia in a 2D map view with slant margins, and see how the eastern margins decide whether Asia escapes east or flows around the indenter.
