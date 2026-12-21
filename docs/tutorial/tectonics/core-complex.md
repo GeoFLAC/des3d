@@ -36,6 +36,8 @@ this tutorial, builds on it.
 - How a DES `.cfg` file is organized and which sections matter for tectonics
 - How Mohr–Coulomb plasticity with strain softening produces faults, and how
   a weak zone and the wall velocities decide where and how fast
+- How the base floats on a Winkler foundation, and what that does to the
+  topography
 - How remeshing keeps a Lagrangian mesh usable, what triggers it, and how MMG
   refines along the faults
 - How to read the output: plastic strain, topography and velocity
@@ -137,8 +139,37 @@ are described in [Weak zones](../../user-guide/model-setup/weak-zones.md).
 1 fixes the normal velocity and leaves the shear component free. `vbc_val_x0`
 and `vbc_val_x1` are the normal velocities in m/s, positive toward +x, so a
 negative value on the left wall and a positive one on the right wall pull the
-model apart. The top is a free surface. The bottom carries a Winkler
-foundation, a lithostatic normal stress that lets the base move vertically.
+model apart. The top is a free surface.
+
+### The bottom: a Winkler foundation
+
+The base of the model is not fixed. It rests on a Winkler foundation
+(`bc.has_winkler_foundation`, on by default, so the config does not set it):
+DES treats the space below the model as a fluid as dense as the rock just
+above the base, and pushes on each bottom facet with that fluid's pressure,
+
+$$
+p = p_0 - \rho\,g\,(z + H),
+$$
+
+with $H$ the depth of the model (`zlength`), $z$ the height of the facet
+and $p_0$ the lithostatic pressure at depth $H$ under a reference column
+whose surface is at $z = 0$. At the start the base lies at $z = -H$ and
+carries exactly $p_0$, the weight of the rock above it. Where the base rises,
+the pressure under it falls by $\rho g$ per metre; where it sinks, the
+pressure grows. A column that has lost weight is pushed up and one that has
+gained weight sinks, until each column's weight matches the pressure under
+it: the model floats isostatically. Here that is what lets the footwall of
+the fault rise as slip unloads it, the rolling hinge, while the hanging wall
+drops into a basin.
+
+Because the foundation decides how the base moves vertically, it takes over
+the bottom's velocity condition: an integer `vbc_z0` becomes 0, free, with a
+warning. `bc.winkler_delta_rho` makes the fluid denser than the rock, in
+kg/m³. The [lithospheric rift](./lithospheric-rift.md) and
+[subduction](./subduction.md) tutorials use the same bottom;
+[Support under gravity](../../user-guide/model-setup/boundary-conditions.md#automatic-boundary-support-under-gravity)
+gives the details.
 
 ### Remeshing and markers
 

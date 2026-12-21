@@ -106,11 +106,10 @@ brittle–ductile transition, follows the geotherm. `max_viscosity` and
 isostasy_adjustment_time_in_yr = 50e3   # let the column float to balance before t = 0
 ```
 
-The base of the model rests on a Winkler foundation (`bc.has_winkler_foundation`,
-on by default): it can move, and a restoring pressure pushes back as if the
-model floated on a fluid. Before the first step, DES lets the column settle on
-it for 50 kyr. Hot rock is lighter, by `alpha` per kelvin, so the plate rises
-during this spin-up: in these runs the whole surface lifts by 3.6 km on the
+The base of the model rests on the Winkler foundation of the
+[core complex](./core-complex.md#the-bottom-a-winkler-foundation). Before the
+first step, DES lets the column settle on it for 50 kyr. Hot rock is
+lighter, by `alpha` per kelvin, so the plate rises during this spin-up: in these runs the whole surface lifts by 3.6 km on the
 cold plate and 5.1 km on the warm one. Only differences in elevation mean
 anything, so the topography below is measured from the far field.
 

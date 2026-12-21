@@ -412,7 +412,8 @@ an element quality below `min_quality`, 0.2 here. **Bottom drift** is a bottom
 node more than `max_boundary_distortion` times `resolution`, 6 km here, from
 the 160 km base. The first two are the ordinary triggers and fire throughout.
 Bottom drift belongs to the first million years, 26 of its 28 remeshes, while
-the slab tip sinks through the lower mantle and the Winkler bottom adjusts;
+the slab tip sinks through the lower mantle and the
+[Winkler bottom](./core-complex.md#the-bottom-a-winkler-foundation) adjusts;
 after that it stops. Each remesh moves
 the element count by only a few tens, because the conservative MMG mode
 freezes elements that are not yielding, distorted or tiny. Remeshing takes
