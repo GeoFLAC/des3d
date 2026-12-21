@@ -46,7 +46,8 @@ new directory inside the DynEarthSol checkout.
 
 `rift-cold.cfg` is DES's `examples/rifting-2d.cfg` with comments. A 500 km
 wide, 150 km deep domain holds a crust over a mantle, read from
-`rifting-2d.poly`. Its sides pull apart at 10⁻⁹ m/s each, and a Gaussian seed
+`rifting-2d.poly`; [Making a complex mesh with `.poly` file](../../user-guide/model-setup/poly-meshes.md) explains the
+format. Its sides pull apart at 10⁻⁹ m/s each, and a Gaussian seed
 of plastic strain at 30 km depth in the middle starts the rift.
 `rift-warm.cfg` differs in one line, the plate age.
 

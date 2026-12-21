@@ -59,6 +59,7 @@ of the band at x = 50 km.
 The `.poly` file divides the band into three regions (material IDs 3, 2, 1
 from left to right) so that the central 10 km can be given different
 friction. In these examples all band materials share the same $a$ and $b$.
+[Making a complex mesh with `.poly` file](../../../user-guide/model-setup/poly-meshes.md) explains the `.poly` format.
 
 ## Input and how to run
 
