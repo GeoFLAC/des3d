@@ -93,7 +93,11 @@ foundation without horizontal slip.
 **Traction area.** A traction acts along its frame axis, per unit of each
 facet's actual area. On a facet tilted by θ, a normal `t` on `z1` therefore
 gives 1/cos θ times the vertical load of `stress_bc_z1 = 3`, which is per
-unit of map area.
+unit of map area. The frame of a side wall or a z side is the global axes,
+so its traction keeps its direction where the side bends, a vertical load on
+a sloping top, for example; for a stress along each facet's own normal, use
+`stress_bc_* = 4`. A traction on a [slant boundary](#slant-boundaries)
+instead turns with each facet.
 
 **Time and depth variation.** On a side wall, only a held normal (`v`)
 follows the [period table](#time-varying-velocity) and, in 2D, the
