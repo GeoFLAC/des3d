@@ -1,5 +1,5 @@
 ---
-sidebar_position: 5
+sidebar_position: 6
 slug: /tutorial/indentation
 title: "Map-view indentation: India and Asia"
 description: Push a rigid India into a plastic Asia in a 2D map view with slant margins, and see how the eastern margins decide whether Asia escapes east or flows around the indenter.
@@ -41,8 +41,8 @@ Asia goes.
 
 ## Prerequisites
 
-[Your first model](../fundamentals/first-model.md) and Part 1 of
-[Rifting and subduction](./rifting-subduction.md), for plasticity and
+[Your first model](../fundamentals/first-model.md) and
+[Rifting a brittle crust: a core complex](./core-complex.md), for plasticity and
 remeshing. [Making a complex mesh with `.poly` file](../../user-guide/model-setup/poly-meshes.md)
 explains the `.poly` format. Put the bundle in a new directory inside the
 DynEarthSol checkout.

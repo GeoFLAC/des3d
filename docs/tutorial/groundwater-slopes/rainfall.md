@@ -40,6 +40,8 @@ dynearthsol2d seed.cfg
 dynearthsol2d input.cfg
 ```
 
+The slope's outline and its regions are in `slope.poly`; [Making a complex mesh with `.poly` file](../../user-guide/model-setup/poly-meshes.md) explains the format.
+
 ### Settings that define this example
 
 | Setting | Value | What it does here |

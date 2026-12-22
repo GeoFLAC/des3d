@@ -1,5 +1,5 @@
 ---
-sidebar_position: 2
+sidebar_position: 3
 slug: /tutorial/lithospheric-rift
 title: "Thermal structure: a lithospheric rift"
 description: Rift a cold and a warm lithosphere and see how the geotherm sets how deep faults reach and how high the rift flanks rise.
@@ -7,7 +7,7 @@ description: Rift a cold and a warm lithosphere and see how the geotherm sets ho
 
 # Thermal structure: a lithospheric rift
 
-The core complex of [Rifting and subduction](./rifting-subduction.md) Part 1
+The [core complex](./core-complex.md)
 has no temperature: its strength is the same at every depth. Real lithosphere
 gets weaker downward, because creep speeds up steeply with temperature, and
 how fast it does so depends on its thermal history. This tutorial rifts the
@@ -37,7 +37,7 @@ it flows, how deep the faults reach and how high the rift flanks rise.
 
 ## Prerequisites
 
-Part 1 of [Rifting and subduction](./rifting-subduction.md), for plasticity,
+[Rifting a brittle crust: a core complex](./core-complex.md), for plasticity,
 weak zones and remeshing, and
 [Gravity and initial stress](../fundamentals/gravity.md). Put the bundle in a
 new directory inside the DynEarthSol checkout.
@@ -46,7 +46,8 @@ new directory inside the DynEarthSol checkout.
 
 `rift-cold.cfg` is DES's `examples/rifting-2d.cfg` with comments. A 500 km
 wide, 150 km deep domain holds a crust over a mantle, read from
-`rifting-2d.poly`. Its sides pull apart at 10⁻⁹ m/s each, and a Gaussian seed
+`rifting-2d.poly`; [Making a complex mesh with `.poly` file](../../user-guide/model-setup/poly-meshes.md) explains the
+format. Its sides pull apart at 10⁻⁹ m/s each, and a Gaussian seed
 of plastic strain at 30 km depth in the middle starts the rift.
 `rift-warm.cfg` differs in one line, the plate age.
 
@@ -106,11 +107,10 @@ brittle–ductile transition, follows the geotherm. `max_viscosity` and
 isostasy_adjustment_time_in_yr = 50e3   # let the column float to balance before t = 0
 ```
 
-The base of the model rests on a Winkler foundation (`bc.has_winkler_foundation`,
-on by default): it can move, and a restoring pressure pushes back as if the
-model floated on a fluid. Before the first step, DES lets the column settle on
-it for 50 kyr. Hot rock is lighter, by `alpha` per kelvin, so the plate rises
-during this spin-up: in these runs the whole surface lifts by 3.6 km on the
+The base of the model rests on the Winkler foundation of the
+[core complex](./core-complex.md#the-bottom-a-winkler-foundation). Before the
+first step, DES lets the column settle on it for 50 kyr. Hot rock is
+lighter, by `alpha` per kelvin, so the plate rises during this spin-up: in these runs the whole surface lifts by 3.6 km on the
 cold plate and 5.1 km on the warm one. Only differences in elevation mean
 anything, so the topography below is measured from the far field.
 

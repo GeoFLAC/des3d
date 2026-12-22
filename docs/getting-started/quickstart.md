@@ -115,7 +115,7 @@ layer has hardly deformed.
   [Visualizing outputs](./visualize.md) for more options.
 - Build a model of your own in [Your first model](../tutorial/fundamentals/first-model.md),
   the start of the [tutorials](../tutorial/fundamentals/first-model.md), or go straight to the
-  [rifting and subduction tutorial](../tutorial/tectonics/rifting-subduction.md),
+  [core-complex tutorial](../tutorial/tectonics/core-complex.md),
   which builds on this kind of model.
 - Look up any parameter in the
   [configuration parameters](../reference/parameters.md).

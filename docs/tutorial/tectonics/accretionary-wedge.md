@@ -1,5 +1,5 @@
 ---
-sidebar_position: 3
+sidebar_position: 1
 slug: /tutorial/accretionary-wedge
 title: Convergent wedges and basal friction
 description: The geology of convergent wedges, and a fold-and-thrust wedge over a weak decollement modelled with two basal friction angles in DynEarthSol
@@ -33,6 +33,8 @@ Lee, Tan & Chang (2024), cut down so that each run takes about 5 minutes on
 
 - What convergent wedges are and where they form, what the backstop and the
   decollement are, and why basal friction sets the shape of a wedge
+- What a stress–strain curve is, how Mohr–Coulomb strength grows with
+  depth, and why strain softening turns yielding rock into thrusts
 - How to set up a layered brittle model with `mattype_option = 1`, no mesh
   file needed
 - How to push one wall over a fixed base without a velocity jump at the
@@ -60,9 +62,6 @@ Lee, Tan & Chang (2024), cut down so that each run takes about 5 minutes on
 - ✅ Python 3 with `numpy` and `matplotlib` for the plots, and optionally
   [ParaView](https://www.paraview.org/) with `2vtk.py`; see
   [Visualizing outputs](../../getting-started/visualize.md)
-- ✅ Read Part 1 of [Tectonic rifting and subduction](./rifting-subduction.md): this
-  tutorial uses the same Mohr–Coulomb strain softening and the same output
-  fields, and does not repeat them
 
 :::tip Downloads
 The two configs and the plotting script are here:
@@ -195,6 +194,64 @@ boundary condition. Shear on the base of the wedge is carried by that layer,
 whose strength is `cohesion + tan(φb) × normal stress`; under 3 km of rock the
 normal stress is about 80 MPa, so after softening the base resists about
 1.8 MPa at φb = 1° and 7.2 MPa at φb = 5°.
+
+### Stress, strain and failure
+
+How a rock deforms under a growing load is summed up by its stress–strain
+curve. The brittle layer of this model goes through three stages:
+
+1. **Elastic.** Stress rises in proportion to strain, and the rock would
+   spring back if unloaded. With a shear modulus of 30 GPa the layer is
+   stiff: at 1.5 km depth it reaches its strength after only 0.15 % strain.
+2. **Yield.** The stress cannot rise above the Mohr–Coulomb strength. Any
+   further strain is plastic, permanent, and DES adds it up in the output
+   field `plastic strain`.
+3. **Softening, then residual strength.** As plastic strain grows the rock
+   gets weaker, until the plastic strain reaches `pls1` = 0.1; beyond that it
+   deforms at a constant, residual strength.
+
+**Mohr–Coulomb.** A rock slips on a plane when the shear stress on it
+reaches
+
+$$
+\tau = c + \sigma_n \tan\phi,
+$$
+
+its cohesion $c$ plus friction on the normal stress $\sigma_n$ (compression
+positive here). Because $\sigma_n$ grows with depth, so does the strength:
+the frictional part dominates below a few hundred metres. A rock fails when
+the Mohr circle of its largest and smallest principal stresses, $\sigma_1$
+and $\sigma_3$, touches this envelope:
+
+![Mohr–Coulomb failure: the envelope of the intact brittle layer, with its cohesion c and friction angle φ, the Mohr circle of σ₃ and σ₁ touching it at failure, and the lower envelope after softening, dashed](../img/wedge/wedge-strength.svg)
+
+In the wedge $\sigma_3$ is close to the weight of the rock above,
+$\rho g z$, and $\sigma_1$ is the horizontal push. At 1.5 km depth $\sigma_3$ = 39 MPa, and the intact layer
+fails when $\sigma_1$ reaches 131 MPa.
+
+The plane of failure makes an angle of $45° - \phi/2$ with $\sigma_1$, so with
+a horizontal push a fresh thrust dips at about 30°. DES's plasticity does
+not change volume here (dilation angle 0), and its shear bands dip between
+this Coulomb angle and the 45° of the Roscoe angle, $45° - \psi/2$; the
+[shear-band benchmark](../../benchmarks/geodynamics/localization.md) shows
+where.
+
+**Strain softening.** Cohesion and friction angle fall linearly with plastic
+strain, from 4 MPa and 30° at `pls0` = 0 to 0.4 MPa and 15° at `pls1` = 0.1.
+Without softening, a rock that yields stays as strong as its neighbours, and
+plastic strain spreads over broad regions. With it, an element that has
+yielded is weaker than the rock around it, so further strain gathers there,
+and a narrow band, a thrust, forms. At 1.5 km depth softening lowers the
+stress the layer can carry from 92 to 28 MPa ($\sigma_1$ from 131 to
+67 MPa). An active thrust is therefore much weaker than the intact rock
+beside it and keeps slipping, until the growing wedge makes a new thrust
+easier; that is the thrust sequence of Step 3.
+
+**The decollement** softens in cohesion only, from 4 to 0.4 MPa, at a fixed
+friction angle of 1° or 5°.
+
+[Rheology](../../theory/rheology.md#plasticity) defines the criterion, the
+tension cut-off and the softening in full.
 
 ### Pushing a wall over a fixed base
 
