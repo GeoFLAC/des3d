@@ -479,6 +479,16 @@ where plastic strain accumulates, the floor caps how far it may go, and
 moving one without the other changes the cost of the run more than its
 result.
 
+**The surface converges; the band width does not.** The fault's band is a few
+elements across whatever their size: its median edge fell from 0.43 to
+0.29 km with the finer floor. Plasticity with strain softening has no length
+of its own, so the width of a shear band follows the mesh, while results such
+as the relief above converge. Before reading a band width, or anything that
+depends on it, as a result, run the model at two resolutions and compare. The
+Duvaut–Lions rheologies (`rheology_type = elasto-duvautlions`, see
+`dynearthsol2d --help`) give a band a width of its own and reduce this
+dependence.
+
 Change one parameter at a time, and keep a log of what you changed.
 
 ### Going further: a lithospheric rift

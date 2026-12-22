@@ -394,6 +394,16 @@ Section by section:
   The decollement friction is constant, `friction_angle0 = friction_angle1`,
   and its cohesion softens like the layer's.
 
+**Materials and markers.** A material is an index into every `[mat]` list:
+`rho0 = [2600, 2600]` gives material 0, then material 1, so each list needs
+`num_materials` entries. The materials ride on markers, several in each
+element, which move with the rock and keep their material through remeshing.
+An element's properties are averages over its markers, so an element that a
+layer boundary cuts mixes the two materials.
+[Markers and phase changes](../../theory/markers-phase-changes.md#markers)
+and [Several materials in one element](../../theory/rheology.md#several-materials-in-one-element)
+give the details.
+
 The parameters you will change most often:
 
 | Parameter | What it sets |

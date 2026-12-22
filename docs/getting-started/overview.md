@@ -25,7 +25,7 @@ with OpenACC.
 | Earthquake cycles and slow slip | Rate-and-state friction, global velocity scaling | [Rate-and-state friction](../theory/rsf/index.md), [Creep or earthquakes](../tutorial/tectonics/rsf/earthquake-cycles.md) |
 | Static and slowly loaded equilibrium | Pseudo-transient (PT) mechanics | [Choosing a mechanical solver](../user-guide/numerical-controls/solver.md), [Elastic loading](../tutorial/fundamentals/elastic.md) |
 | Groundwater, consolidation and slopes | Biot poromechanics, partly saturated flow, groundwater heat transport | [Poromechanics](../theory/poromechanics.md), [poromechanics benchmarks](../benchmarks/poromechanics/index.md), [consolidation tutorial](../tutorial/groundwater-slopes/consolidation.md), [slope benchmarks](../benchmarks/poromechanics/slopes/embankment.md) |
-| Landscape and tectonics together | Coupling with GoSPL | [Coupling with GoSPL](../tutorial/advanced/couplinggospl.md) |
+| Landscape and tectonics together | Coupling with GoSPL | [Coupling with GoSPL](../user-guide/model-setup/gospl.md), [GoSPL tutorial](../tutorial/advanced/couplinggospl.md) |
 | Thermal evolution | Heat conduction in the deforming (Lagrangian) mesh | [Thermal evolution](../theory/thermalevolution.md) |
 | Strongly distorting domains | Adaptive remeshing with MMG; Triangle and TetGen build the initial mesh | [Remeshing](../theory/remeshing.md), [MMG](../user-guide/numerical-controls/mmg.md) |
 
@@ -51,7 +51,7 @@ See [Theory](/docs/category/theory) for the formulation.
 | --- | --- |
 | Install and run a first model | [Installation](./installation.md) → [Quickstart](./quickstart.md) |
 | Set up your own model | [User guide](/docs/category/user-guide) and the [configuration file](../reference/configuration.md) |
-| Learn by example | [Tutorials](/docs/category/tutorial) |
+| Learn by example | [Tutorials](/docs/category/tutorial): three paths, groundwater, tectonics and earthquake cycles, after the fundamentals |
 | Model earthquake cycles | [Rate-and-state theory](../theory/rsf/index.md) → [Simple-shear check](../benchmarks/faults-friction/simple-shear.md) → [Creep or earthquakes](../tutorial/tectonics/rsf/earthquake-cycles.md) |
 | Solve for equilibrium | [Choosing a mechanical solver](../user-guide/numerical-controls/solver.md) → [Fundamental mechanics](/docs/category/fundamental-mechanics) |
 | Check or change the code | [Benchmarks](../benchmarks/index.md), [Developer guide](/docs/category/developer-guide) |
