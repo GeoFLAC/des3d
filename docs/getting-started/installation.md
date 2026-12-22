@@ -28,7 +28,7 @@ clone, not a `git worktree`; the DynEarthSol README has the details.
 `GOSPL=1 ./build.sh` builds `dynearthsol/gcc-11-gospl` instead: a 3D executable
 with GoSPL coupling, the `gospl` conda environment and `gospl_extensions`
 included, so no conda setup is needed on the host. See
-[Coupling with GoSPL](../tutorial/advanced/couplinggospl.md#running-with-docker) for how to run it.
+[Coupling with GoSPL](../user-guide/model-setup/gospl.md#running-with-docker) for how to run it.
 
 The rest of this page covers building from source.
 
@@ -101,10 +101,10 @@ command above explicitly after cloning is recommended.
 | `openmp`       | `0`, `1`        | Disable (`0`) or enable (`1`) OpenMP build. |
 | `nprof`       | `0`, `1`        | Disable (`0`) or enable (`1`) profiling with nprof. |
 | `gprof`       | `0`, `1`        | Disable (`0`) or enable (`1`) profiling with gprof. |
-| `usegwb`       | `0`, `1`        | Disable (`0`) or enable (`1`) initial conditions from a [Geodynamic World Builder](../tutorial/tectonics/gwb.md) world. Needs an installed GWB; `GWB_DIR` names it (default `~/opt/WorldBuilder`). |
+| `usegwb`       | `0`, `1`        | Disable (`0`) or enable (`1`) initial conditions from a [Geodynamic World Builder](../user-guide/model-setup/gwb.md) world. Needs an installed GWB; `GWB_DIR` names it (default `~/opt/WorldBuilder`). |
 | `useexo`       | `0`, `1`        | Disable (`0`) or enable (`1`) import of an .exo mesh, usually created with the meshing software, CUBIT. Note: Only a 3D mesh can be imported currently.|
 | `usempi`       | `0`, `1`        | Build the experimental MPI executable (`dynearthsol2d.mpi`, `dynearthsol3d.mpi`). Needs an MPI C++ wrapper and METIS 5 (`METIS_INCLUDE_DIR`, `METIS_LIB_DIR`); see the solver's [MPI quick start](https://github.com/GeoFLAC/DynEarthSol/blob/master/doc/mpi-quickstart.md). |
-| `usegospl`     | `0`, `1`        | Couple the surface processes with GoSPL; see [Coupling with GoSPL](../tutorial/advanced/couplinggospl.md). Not with `usempi=1`. |
+| `usegospl`     | `0`, `1`        | Couple the surface processes with GoSPL; see [Coupling with GoSPL](../user-guide/model-setup/gospl.md). Not with `usempi=1`. |
 
 ### Required libraries
 
@@ -158,7 +158,7 @@ To set the initial temperature, marker materials or weak zone from a
 - set `usegwb = 1`, and `GWB_DIR` if GWB is installed elsewhere. GWB puts its
   library in `bin/`, which `GWB_LIB_DIR` overrides.
 
-See [Initial conditions from Geodynamic World Builder](../tutorial/tectonics/gwb.md).
+See [Initial conditions from Geodynamic World Builder](../user-guide/model-setup/gwb.md).
 
 ## Building
 

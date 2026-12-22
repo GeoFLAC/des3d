@@ -94,7 +94,7 @@ the first bad element and node. A GPU build that finds no device at startup
 exits `52`, after appending its manifest record; see [Provenance](#provenance).
 A failed GoSPL coupling step (built with `usegospl=1`) stops the run with
 `53` instead of silently dropping that interval's erosion; see
-[Coupling with GoSPL](../../tutorial/advanced/couplinggospl.md).
+[Coupling with GoSPL](../model-setup/gospl.md#troubleshooting).
 PT reaching its iteration limit exits with `54` after restoring the
 physical-start mechanical history; a nonfinite PT candidate exits with `50`.
 Stagnation warnings alone do not stop a PT solve. See [PT controls](../numerical-controls/solver.md).
