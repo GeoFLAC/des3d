@@ -29,7 +29,8 @@ import rehypeKatex from 'rehype-katex';
 // NVHPC_HOST_TARGET (#203) follow master ad517c92.
 // Slant-boundary corners and tractions (#221) on the boundary-condition page
 // follow master de4bee29, as does the parameter reference, which also lists the
-// Duvaut-Lions parameters of #196; #196 is not documented on other pages yet.
+// Duvaut-Lions parameters of #196. The Duvaut-Lions rheologies (#196) on the
+// rheology page and the simple-shear benchmark follow master de4bee29.
 // RSF theory and tutorials cover #91; tutorial figures come from master 68cc2a0.
 // RSF slip-state update #198. The study bundle targets master dc17edc4.
 // Archived solver results were generated with its ancestor 0d76340b.

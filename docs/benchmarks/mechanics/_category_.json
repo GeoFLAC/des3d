@@ -4,6 +4,6 @@
   "link": {
     "type": "generated-index",
     "slug": "/category/benchmarks-mechanics",
-    "description": "Elastoplastic and viscoelastic responses compared with closed-form solutions"
+    "description": "Elastoplastic, viscoelastic and Duvaut–Lions viscoplastic responses compared with closed-form and independent solutions"
   }
 }
