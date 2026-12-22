@@ -1,4 +1,5 @@
 ---
+slug: /tutorial/groundwater-slopes/rainfall
 sidebar_position: 4
 title: "Rainfall triggers a shallow slide"
 ---
@@ -40,7 +41,7 @@ dynearthsol2d seed.cfg
 dynearthsol2d input.cfg
 ```
 
-The slope's outline and its regions are in `slope.poly`; [Making a complex mesh with `.poly` file](../../user-guide/model-setup/poly-meshes.md) explains the format.
+The slope's outline and its regions are in `slope.poly`; [Making a complex mesh with `.poly` file](../../../user-guide/model-setup/poly-meshes.md) explains the format.
 
 ### Settings that define this example
 
@@ -65,7 +66,7 @@ The slope's outline and its regions are in `slope.poly`; [Making a complex mesh 
 
 ## Output
 
-See [Running the examples](../../benchmarks/poromechanics/running.md) for output files, the Python reader and ParaView conversion.
+See [Running the examples](../running.md) for output files, the Python reader and ParaView conversion.
 
 | Field | What to look at |
 | --- | --- |

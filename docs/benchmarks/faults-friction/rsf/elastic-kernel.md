@@ -1,5 +1,5 @@
 ---
-sidebar_position: 4
+sidebar_position: 6
 title: "Elastic stiffness of a periodic mode II fault"
 ---
 
@@ -71,7 +71,7 @@ done
 
 </details>
 
-The driver uses the same initial state as the [nucleation example](../../../tutorial/tectonics/rsf/nucleation.md). With `--triangle` it assembles the DES P1 stiffness and eliminates interior displacements. Otherwise it applies the exact symbol above. At wavelength $L_b$ the P1 stiffness error fell from 0.560% to 0.140% as the resolution doubled from 64 to 128 cells per $L_b$.
+The driver uses the same initial state as the [nucleation example](./nucleation.md). With `--triangle` it assembles the DES P1 stiffness and eliminates interior displacements. Otherwise it applies the exact symbol above. At wavelength $L_b$ the P1 stiffness error fell from 0.560% to 0.140% as the resolution doubled from 64 to 128 cells per $L_b$.
 
 At the first crossing of 10 mm/s peak speed, $\sum|V_{\rm DES}-V_{\rm sp}|/\sum|V_{\rm sp}|$ over the entire period is 0.17% for aging and 2.12% for slip. The plot shows a common window. Both drivers share the friction routine and integrator. This isolates the elastic operator, without independently testing the friction law.
 

@@ -87,7 +87,7 @@ weakening and can become unstable
 With `0` the friction follows the current slip rate instantly. This is
 steady-state friction and needs no $D_c$.
 
-The [spring-slider tutorial](../../tutorial/tectonics/rsf/drive-vs-slip.md)
+The [spring-slider benchmark](../../benchmarks/faults-friction/rsf/drive-vs-slip.md)
 compares a drive step with a prescribed slip rate.
 
 ## Slip rate in a continuum element

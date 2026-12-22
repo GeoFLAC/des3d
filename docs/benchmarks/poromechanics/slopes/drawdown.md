@@ -1,4 +1,5 @@
 ---
+slug: /tutorial/groundwater-slopes/drawdown
 sidebar_position: 5
 title: "Rapid drawdown of a reservoir against an embankment"
 ---
@@ -94,13 +95,13 @@ Repeat factors to bracket rest and sliding. Frames 104, 112, 124, 148 and
 | `mat.rho0` | `[2483.9085481287316]` | grain density chosen so the saturated unit weight is 20 kN/m³ |
 | `mat.rheology_type` | `elastic` | elastic during drainage; each trial switches to Mohr–Coulomb elasto-plasticity |
 
-The slope's outline, regions and boundary flags are in `slope.poly`; [Making a complex mesh with `.poly` file](../../user-guide/model-setup/poly-meshes.md) explains the format.
+The slope's outline, regions and boundary flags are in `slope.poly`; [Making a complex mesh with `.poly` file](../../../user-guide/model-setup/poly-meshes.md) explains the format.
 
 [input.cfg](/downloads/poromechanics/drawdown/input.cfg) holds the selected example’s settings; `dynearthsol2d -h` lists every option with its default.
 
 ## Output
 
-See [Running the examples](../../benchmarks/poromechanics/running.md) for output files, the Python reader and ParaView conversion.
+See [Running the examples](../running.md) for output files, the Python reader and ParaView conversion.
 
 | Field | What to look at |
 | --- | --- |

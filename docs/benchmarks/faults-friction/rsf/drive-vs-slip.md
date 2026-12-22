@@ -1,4 +1,5 @@
 ---
+slug: /tutorial/tectonics/rsf/drive-vs-slip
 sidebar_position: 4
 title: "Stepping the drive speed versus prescribing slip"
 ---
@@ -9,7 +10,7 @@ The same 100-fold speed change has different consequences at a moving boundary a
 
 ## Problem setup
 
-![Slider and load point with both laws at two stiffnesses](./img/rsf/drive.png)
+![Slider and load point with both laws at two stiffnesses](./img/drive.png)
 
 **a** Slider pulled through a spring of stiffness $k$. **b** Slider speed divided by the new drive speed $U$. Symbols and labels give the peak of each history.
 
@@ -36,7 +37,7 @@ If sliding settles, $p=-w=\ln R$ and $\Delta\tau_{ss}=(a-b)\sigma\ln R=-0.921$ M
 
 ## Direct comparison with a cell
 
-In the [prescribed cell](../../../benchmarks/faults-friction/rsf/reciprocal-steps.md), elastic simple shear gives $\dot\tau=G\sqrt{2}V_2/H$. With $G=11.56$ GPa and $H=1$ m this slope per effective distance is $16.35$ GPa/m, or $32.697k_c$. Matching the slope leaves two differences. The cell uses the total deformation rate and a Mohr–Coulomb yield surface. The slider uses interface slip and $\tau=\sigma\mu$.
+In the [prescribed cell](./reciprocal-steps.md), elastic simple shear gives $\dot\tau=G\sqrt{2}V_2/H$. With $G=11.56$ GPa and $H=1$ m this slope per effective distance is $16.35$ GPa/m, or $32.697k_c$. Matching the slope leaves two differences. The cell uses the total deformation rate and a Mohr–Coulomb yield surface. The slider uses interface slip and $\tau=\sigma\mu$.
 
 | Quantity | Aging | Slip |
 | --- | ---: | ---: |
@@ -69,7 +70,7 @@ python slider.py > results/sliders.csv
 <details>
 <summary>Full cell input · 100-fold increase with both laws</summary>
 
-The driver generates both complete `input.cfg` files. To run one by hand, copy the corresponding $R=100$ file from [reciprocal steps](../../../benchmarks/faults-friction/rsf/reciprocal-steps.md#run-and-check).
+The driver generates both complete `input.cfg` files. To run one by hand, copy the corresponding $R=100$ file from [reciprocal steps](./reciprocal-steps.md#run-and-check).
 
 ```sh
 set -eu
@@ -80,4 +81,4 @@ python cell.py "$DES" --out results/cell --decades 2 --resolution 1024
 
 </details>
 
-The slider driver compares log speed and log state against DOP853 at the same load distances. Maximum absolute error over 24 histories was below $5.73\times10^{-4}$. For a comparison where both models solve for slip, use [matched elastic layers](../../../benchmarks/faults-friction/rsf/slider-equivalence.md).
+The slider driver compares log speed and log state against DOP853 at the same load distances. Maximum absolute error over 24 histories was below $5.73\times10^{-4}$. For a comparison where both models solve for slip, use [matched elastic layers](./slider-equivalence.md).

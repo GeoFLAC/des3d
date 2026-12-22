@@ -16,7 +16,7 @@ ways and checks each against the stress it should end with:
 - **A.** one material, started from DES's default lithostatic stress;
 - **B.** a lighter upper layer, started the same way;
 - **C.** an unstressed column on which gravity is switched on, the way the
-  [slope tutorials](../groundwater-slopes/embankment.md) start.
+  [slope benchmarks](../../benchmarks/poromechanics/slopes/embankment.md) start.
 
 :::info At a glance
 

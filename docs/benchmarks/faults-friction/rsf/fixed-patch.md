@@ -1,5 +1,5 @@
 ---
-sidebar_position: 5
+sidebar_position: 8
 title: "Why a fixed aging patch selects a half-length of 1.3774 Lb"
 ---
 
@@ -89,7 +89,7 @@ Thus $\Omega$ grows for $a/b<c=0.378072\ldots$. At larger ratios the neglected h
 
 [Download the study files](/downloads/rsf/slider-nucleation.zip) and run the commands from the extracted directory. The bundle README gives the DynEarthSol revision and build settings.
 
-For the transient use the [periodic setup](../../../tutorial/tectonics/rsf/nucleation.md) with $a/b=0.3$ and initial $\Omega$ uniform on $[1,2)$, seed 2008. In the original SI calculation the low-state draw hit the speed floor. The higher-state control tests the large-$\Omega$ limit with a different initial condition. It is excluded from the common-draw comparison.
+For the transient use the [periodic setup](./nucleation.md) with $a/b=0.3$ and initial $\Omega$ uniform on $[1,2)$, seed 2008. In the original SI calculation the low-state draw hit the speed floor. The higher-state control tests the large-$\Omega$ limit with a different initial condition. It is excluded from the common-draw comparison.
 
 <details>
 <summary>Full input · continuum reference</summary>
@@ -124,7 +124,7 @@ done
 
 </details>
 
-At 10 mm/s the fine-grid effective stiffness is $0.59660\,b\sigma/D_c$, about 4.1% below the fixed-patch prediction $0.62193\,b\sigma/D_c$. The coarse-grid value is 0.59653 in the same units. The [stressing-rate half-length](./expanding-patch.md) is $1.339L_b$. The finite-speed profile still has tails outside the ideal patch. See the [reproduction commands](../../../tutorial/tectonics/rsf/nucleation.md#vary-the-friction-parameters) for the shared postprocessing.
+At 10 mm/s the fine-grid effective stiffness is $0.59660\,b\sigma/D_c$, about 4.1% below the fixed-patch prediction $0.62193\,b\sigma/D_c$. The coarse-grid value is 0.59653 in the same units. The [stressing-rate half-length](./expanding-patch.md) is $1.339L_b$. The finite-speed profile still has tails outside the ideal patch. See the [reproduction commands](./nucleation.md#vary-the-friction-parameters) for the shared postprocessing.
 
 ## Test the slider prediction against the clock
 

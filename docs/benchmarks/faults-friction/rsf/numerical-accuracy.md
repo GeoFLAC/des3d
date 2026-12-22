@@ -1,5 +1,5 @@
 ---
-sidebar_position: 7
+sidebar_position: 12
 title: "Which predictions agree within two percent?"
 ---
 
@@ -13,7 +13,7 @@ title: "Which predictions agree within two percent?"
 
 ## Error definitions
 
-Use the [periodic interface](../../../tutorial/tectonics/rsf/nucleation.md), the same random field on the physical grid, and the [spectral reference](./elastic-kernel.md). For a scalar prediction $p$ and measurement $m$ record the signed gap $100(m/p-1)$. A result passes if its absolute value is at most 2%. For velocity fields use
+Use the [periodic interface](./nucleation.md), the same random field on the physical grid, and the [spectral reference](./elastic-kernel.md). For a scalar prediction $p$ and measurement $m$ record the signed gap $100(m/p-1)$. A result passes if its absolute value is at most 2%. For velocity fields use
 
 $$
 E_V=100\frac{\sum_j|V_j^{\rm DES}-V_j^{\rm ref}|}
@@ -49,19 +49,19 @@ The last column compares CFL factors 0.8 and 0.4, using the latter as reference.
 
 - [Fixed aging patch](./fixed-patch.md#recover-the-low-state-initial-condition). Starting from the paper's low-state distribution reduces the stiffness, acceleration and profile errors below 1%. The stressing-rate peaks still lie inside the predicted support.
 - [Expanding aging patch](./expanding-patch.md#separate-the-loading-history-from-the-mesh-error). The smooth initial load brings the midpoint state close to its theoretical value. The half-length retains a strong dependence on initial conditions.
-- [Shrinking slip patch](../../../tutorial/tectonics/rsf/slip-acceleration.md#is-the-shrinking-length-error-numerical). The approximation freezes a coefficient that varies across the patch.
-- [Moving pulse](../../../tutorial/tectonics/rsf/pulse-tip.md#does-the-tip-approximation-describe-the-material-history). The local stress peaks before the observation. A step to the current global maximum misses the history of the material behind the tip.
+- [Shrinking slip patch](./slip-acceleration.md#is-the-shrinking-length-error-numerical). The approximation freezes a coefficient that varies across the patch.
+- [Moving pulse](./pulse-tip.md#does-the-tip-approximation-describe-the-material-history). The local stress peaks before the observation. A step to the current global maximum misses the history of the material behind the tip.
 
 ## Reproduce the checks
 
 [Download the study files](/downloads/rsf/slider-nucleation.zip) and run the commands from the extracted directory. The bundle README gives the DynEarthSol revision and build settings.
 
-Start from the existing [fault archives](../../../tutorial/tectonics/rsf/nucleation.md#vary-the-friction-parameters), including the spectral runs in the [elastic benchmark](./elastic-kernel.md) at 64 and 128 cells. Use the same DES library and triangle file. Run only the additional cases missing from your archive. Keep the new runs in a separate directory because the original summary expects 25 snapshots per run. The following commands assume a CPU allocation with one BLAS and OpenMP thread.
+Start from the existing [fault archives](./nucleation.md#vary-the-friction-parameters), including the spectral runs in the [elastic benchmark](./elastic-kernel.md) at 64 and 128 cells. Use the same DES library and triangle file. Run only the additional cases missing from your archive. Keep the new runs in a separate directory because the original summary expects 25 snapshots per run. The following commands assume a CPU allocation with one BLAS and OpenMP thread.
 
 <details>
 <summary>Baseline input · four spectral controls if missing</summary>
 
-Use the existing `des_rsf.so` from the [22 DES runs](../../../tutorial/tectonics/rsf/nucleation.md#run-and-measure). The [elastic benchmark](./elastic-kernel.md#run-and-check) and `run.sh` already include these controls.
+Use the existing `des_rsf.so` from the [22 DES runs](./nucleation.md#run-and-measure). The [elastic benchmark](./elastic-kernel.md#run-and-check) and `run.sh` already include these controls.
 
 ```sh
 set -eu

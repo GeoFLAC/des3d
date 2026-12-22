@@ -1,4 +1,5 @@
 ---
+slug: /tutorial/tectonics/rsf/lateral-stiffness
 sidebar_position: 5
 title: "Local slip when the mean stiffness is matched"
 ---
@@ -9,7 +10,7 @@ After a threefold increase in drive speed, the single slider peaks at 1.47 times
 
 ## Problem setup
 
-![Along-fault stiffness variation and speed envelope around a single slider prediction](./img/rsf/lateral.png)
+![Along-fault stiffness variation and speed envelope around a single slider prediction](./img/lateral.png)
 
 **a** Modulus ratio in the soft band, with darker shading for softer material. The drawing shortens the horizontal dimension. The dashed sides are periodic. **b** Slip rate divided by the new drive speed $U$. Shading spans the minimum and maximum along the fault in the DES model at each load displacement. The dashed line is the slider, integrated independently (ODE).
 
@@ -72,4 +73,4 @@ python layer.py --case lateral --law slip --rows 16 32 \
 
 In `results/layer/*.npz` inspect `locked_Pa_m`, `peak_mean`, `peak_local` and `peak_slider`. All three speed peaks are stored as multiples of $U$. Multiply by $1000U$ with $U$ in m/s to obtain mm/s. The 16-row locked stiffness has coefficient of variation 0.295. At threefold loading the maximum mean stress discrepancy is 0.055 MPa. At 100-fold loading the local peak changes from 5.38 to 10.89 mm/s when the row count increases from 16 to 32. The latter peak remains mesh-sensitive. The bulk material in this calculation is elastic.
 
-Compare the [uniform limit](../../../benchmarks/faults-friction/rsf/slider-equivalence.md).
+Compare the [uniform limit](./slider-equivalence.md).

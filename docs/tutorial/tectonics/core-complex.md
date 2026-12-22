@@ -63,10 +63,8 @@ build recipe.
 
 ## Prerequisites
 
-This tutorial follows the fundamental-mechanics and groundwater tutorials and
-uses what they cover; Mohr–Coulomb plasticity first appears, without softening,
-in the [embankment](../groundwater-slopes/embankment.md), and the
-[convergent wedges](./accretionary-wedge.md#stress-strain-and-failure)
+This tutorial follows the fundamental-mechanics tutorials and the
+[convergent wedges](./accretionary-wedge.md#stress-strain-and-failure), which
 explain the stress–strain curve, Mohr–Coulomb and strain softening. Before
 starting, ensure you have:
 

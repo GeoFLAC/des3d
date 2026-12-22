@@ -74,23 +74,23 @@ title: "Reference solutions"
 
 <a id="regional"></a>
 
-[Application: seasonal pumping and land subsidence](../../../tutorial/groundwater-slopes/regional.md).
+[Application: seasonal pumping and land subsidence](../slopes/regional.md).
 
 <a id="embankment"></a>
 
-[Factor of safety of an embankment by strength reduction](../../../tutorial/groundwater-slopes/embankment.md).
+[Factor of safety of an embankment by strength reduction](../slopes/embankment.md).
 
 <a id="drawdown"></a>
 
-[Application: rapid drawdown of a reservoir against an embankment](../../../tutorial/groundwater-slopes/drawdown.md).
+[Application: rapid drawdown of a reservoir against an embankment](../slopes/drawdown.md).
 
 <a id="slope"></a>
 
-[Application: pore pressure triggers a translational slide](../../../tutorial/groundwater-slopes/slope.md).
+[Application: pore pressure triggers a translational slide](../slopes/slope.md).
 
 <a id="rainfall"></a>
 
-[Application: rainfall triggers a shallow slide](../../../tutorial/groundwater-slopes/rainfall.md).
+[Application: rainfall triggers a shallow slide](../slopes/rainfall.md).
 
 <a id="rudnicki"></a>
 
