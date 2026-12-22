@@ -22,7 +22,7 @@ and then change one ingredient at a time. It takes about half an hour.
 | | |
 | --- | --- |
 | Dimension | 2D |
-| Build | `make ndims=2`, from a source tree after 30 October 2026 |
+| Build | `make ndims=2` |
 | Run time | 22 minutes to 5 Myr on 6 threads, and two more for the restart |
 | Inputs | `examples/subduction.cfg`, `examples/poly-subduction.poly` and the tutorial package |
 | Checked with | DynEarthSol `68cc2a0` (slab-tip depths, mesh growth and step count as stated; serpentinite and eclogite counts within 10 %; deepest trench point about 1 km deeper than stated, within the run-to-run scatter described under Exercise 1) |
@@ -104,17 +104,6 @@ heating, 3 puts an adiabatic mantle under the continental gradient, and 90
 reads a temperature grid from a file.
 
 ## The model
-
-:::note This tutorial needs a recent master
-The example below, `examples/subduction.cfg`, and the phase-change engine it
-uses (`phase_change_option = 3` on a virtual-topology marker grid) reached
-DynEarthSol `master` on 30 October 2026 with
-[pull request #110](https://github.com/GeoFLAC/DynEarthSol/pull/110). A clone
-or build from before that date does not have them: `git pull` and rebuild
-with `make ndims=2` first. A quick check is
-`./dynearthsol2d --help | grep -c serpentinization`, which must print a
-number above zero.
-:::
 
 The example
 [`examples/subduction.cfg`](https://github.com/GeoFLAC/DynEarthSol/blob/master/examples/subduction.cfg)
@@ -405,12 +394,10 @@ none to about 1900, 42 % of the mesh, at a median size of 2.1 km against the
 `mmg_metric_refine_coeff` shrinks the target size where plastic strain has
 accumulated, along the plate interface and in the wedge, and nowhere else.
 
-The 200 remeshes have three triggers, each checked every
-`quality_check_step_interval` steps. A **tiny element** is one whose area has
-dropped below `smallest_size` times the resolution squared. **Low quality** is
-an element quality below `min_quality`, 0.2 here. **Bottom drift** is a bottom
-node more than `max_boundary_distortion` times `resolution`, 6 km here, from
-the 160 km base. The first two are the ordinary triggers and fire throughout.
+The 200 remeshes split among the three
+[triggers](./core-complex.md#remeshing-and-markers): here `min_quality` is 0.2,
+and a bottom node drifts once it is 6 km from the 160 km base. Tiny elements and
+low quality are the ordinary triggers and fire throughout.
 Bottom drift belongs to the first million years, 26 of its 28 remeshes, while
 the slab tip sinks through the lower mantle and the
 [Winkler bottom](./core-complex.md#the-bottom-a-winkler-foundation) adjusts;

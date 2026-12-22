@@ -31,12 +31,10 @@ the main task.
 
 ## What is rate-and-state friction?
 
-Rate-and-state friction describes resistance that depends on sliding rate and
-a state variable, θ, which evolves with the deformation history. The parameters
-`a` and `b` control the frictional response: at steady sliding, `a−b > 0` is
-velocity strengthening and `a−b < 0` is velocity weakening. Velocity weakening
-can promote instability; the surrounding stiffness, loading and state evolution
-also matter.
+Friction that depends on the sliding rate and on a state variable θ, which
+evolves with the deformation history; at steady sliding `a−b > 0` is velocity
+strengthening and `a−b < 0` velocity weakening. [Rate-and-state
+friction](../../../theory/rsf/index.md) gives the laws and DES's implementation.
 
 Here frictional deformation occupies a **2 km thick band**, rather than an
 infinitely thin fault. Our displacement measure is the horizontal displacement
@@ -54,32 +52,13 @@ Download and extract the <a href={useBaseUrl('/downloads/des-rsf/DES-RSF-Tutoria
 `Tutorial.ipynb`, a browser-readable `Tutorial.html`, model inputs, reference
 outputs and the data behind the five figures.
 
-Use Linux, macOS or Windows Subsystem for Linux (WSL). On Windows, run both DES
-and Jupyter inside WSL. You need a C++ compiler, Make, Boost.Program_options,
-HDF5 and Python 3.10 or later. HDF5 development headers and libraries are
-required: this tutorial reads VTKHDF spatial fields, so keep `hdf5=1` when
-building DES. Installing Python's `h5py` alone does not provide the system
-development package needed to compile DES.
-
-Install the dependencies for your operating system before building.
-
-**Ubuntu 22.04 or later (including Ubuntu in WSL):**
-
-```bash
-sudo apt update
-sudo apt install -y git g++ make libboost-program-options-dev libhdf5-dev pkg-config python3 python3-venv
-```
-
-**macOS:** install the Xcode Command Line Tools (`xcode-select --install`,
-if not already installed) and [Homebrew](https://brew.sh/), then run:
-
-```bash
-brew install boost libomp hdf5 pkg-config python
-```
-
-`libomp` supplies the OpenMP runtime for Apple's compiler. The pinned DES
-revision below automatically locates HDF5 on Ubuntu and macOS; do not pass
-Ubuntu-specific `HDF5_INCLUDE_DIR` or `HDF5_LIB_DIR` paths on macOS.
+Use Linux, macOS or Windows Subsystem for Linux (WSL); on Windows, run both
+DES and Jupyter inside WSL. Install the dependencies of
+[Installation](../../../getting-started/installation.md#requirements), HDF5
+included: this tutorial reads VTKHDF fields, so keep `hdf5=1`. The DES revision
+pinned below still reads its options with Boost.Program_options, so also
+install it (`sudo apt install libboost-program-options-dev` on Ubuntu,
+`brew install boost` on macOS).
 
 ### Build and check DES
 
@@ -107,37 +86,8 @@ and `use_global_velocity_scaling`. The executable must be a 2D HDF5 build.
 Keep this terminal open so `DYNEXE` remains defined. The mesh is small enough
 that one OpenMP thread is appropriate.
 
-**Only if HDF5 auto-detection fails:** first install the HDF5 development
-package listed above. If it is installed but the build still cannot find it,
-check its location and rerun the complete build command with explicit paths.
-These overrides select an existing installation; they do not install HDF5.
-
-On **Ubuntu x86_64**, the serial development package normally uses the paths
-below. Verify them before building; other architectures can use a different
-library directory.
-
-```bash
-ls /usr/include/hdf5/serial/H5Lpublic.h
-ls /usr/lib/x86_64-linux-gnu/hdf5/serial/libhdf5.so
-make -j2 ndims=2 opt=2 openmp=1 hdf5=1 \
-  HDF5_INCLUDE_DIR=/usr/include/hdf5/serial \
-  HDF5_LIB_DIR=/usr/lib/x86_64-linux-gnu/hdf5/serial
-```
-
-On **macOS with Homebrew**, use the installed formula's prefix:
-
-```bash
-ls "$(brew --prefix hdf5)/include/H5Lpublic.h"
-ls "$(brew --prefix hdf5)/lib/libhdf5.dylib"
-make -j2 ndims=2 opt=2 openmp=1 hdf5=1 \
-  HDF5_INCLUDE_DIR="$(brew --prefix hdf5)/include" \
-  HDF5_LIB_DIR="$(brew --prefix hdf5)/lib"
-```
-
-Each multi-line `make` block is one shell command: the trailing backslashes
-continue it onto the next line. Keep the path assignments on that command;
-do not run them as separate commands after `make`. Once the build succeeds,
-continue with the `DYNEXE` exports and help check above.
+If HDF5 is not found, set `HDF5_INCLUDE_DIR` and `HDF5_LIB_DIR` as in
+[Required libraries](../../../getting-started/installation.md#required-libraries).
 
 ### Prepare Python
 

@@ -51,6 +51,8 @@ status line as it goes and finishes with a timing summary.
 
 The weak zone seeds a fault. Cohesion softening then concentrates further
 slip on it, and the mesh is rebuilt as it distorts.
+[Rifting a brittle crust: a core complex](../tutorial/tectonics/core-complex.md)
+explains each setting of this model and runs it further.
 
 ## 3. Look at the output
 
