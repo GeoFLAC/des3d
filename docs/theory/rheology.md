@@ -183,10 +183,12 @@ Further rules:
   overstress.
 - With `mesh.conservative_material_remap`, $\tau$ is averaged over the
   material volume fractions of an element.
-- In `elasto-visco-duvautlions`, the Maxwell stress may lie outside the
-  yield surface, but no farther than the relaxed plastic stress; where the
-  plastic return is rejected, the run stops with exit code 54, as without
-  Duvaut–Lions.
+- In `elasto-visco-duvautlions` and its rate-and-state variant, a successful
+  plastic return allows the Maxwell stress to lie outside the yield surface,
+  but no farther than the relaxed plastic stress. If the plastic return
+  fails, DES exits with code `54` unless the Maxwell stress lies on or
+  inside the yield surface and has a smaller second invariant than the
+  plastic candidate.
 - The types work with the explicit and the PT solvers and with MPI. GPU
   builds refuse them, as untested, and a positive $\tau$ is refused with
   `mesh.force_balanced_stress_remap`, whose projection onto the yield
