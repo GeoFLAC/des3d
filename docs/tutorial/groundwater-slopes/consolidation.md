@@ -181,5 +181,7 @@ layers in a clay speed up its settlement so much.
 
 ## Next
 
-[Pore pressure triggers a slide](./slope.md) uses the same keys, with gravity,
-a `.poly` mesh and plasticity, to load a slope by rising groundwater.
+The [slope benchmarks](../../benchmarks/poromechanics/slopes/slope.md) use the
+same keys, with gravity, a `.poly` mesh and plasticity: rising groundwater,
+rainfall and rapid drawdown load a slope until it slides, and DES is compared
+with limit-equilibrium estimates.

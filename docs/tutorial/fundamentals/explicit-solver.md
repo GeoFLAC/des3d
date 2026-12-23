@@ -218,7 +218,7 @@ iterates each physical step to equilibrium and can take steps of any size; see
 For models whose speed changes a lot over time, such as earthquake cycles,
 `use_global_velocity_scaling = yes` sets c from the fastest-moving node
 instead of the boundary speed; the
-[rate-and-state tutorial](../tectonics/rsf/rate-state-friction.mdx) uses it.
+[rate-and-state tutorial](../rsf/rate-state-friction.mdx) uses it.
 
 ## Next
 

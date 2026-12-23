@@ -92,7 +92,9 @@ Option 11 hands the surface to GoSPL, a landscape evolution model with
 river incision, hillslope processes and deposition. Every coupling
 interval DES sends the velocity of its top surface; GoSPL evolves its own
 surface and returns the height change. The setup, build and parameters are
-in the [GoSPL tutorial](../tutorial/advanced/couplinggospl.md).
+in [Coupling with GoSPL](../user-guide/model-setup/gospl.md), and the
+[GoSPL tutorial](../tutorial/advanced/couplinggospl.md) works through an
+example.
 
 ## Parameters
 

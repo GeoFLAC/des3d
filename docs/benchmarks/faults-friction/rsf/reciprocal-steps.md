@@ -474,4 +474,4 @@ python cell.py "$DES" --out results/cell --resolution 512 1024 \
 
 Read `dynamic_friction` and `state_variable` in the two monitor files. The first record precedes the step, so use the right limit above at zero. At $R=100$, halving the step reduces the maximum aging error in $q$ from 0.00257 to 0.00128. The slip error is below $2\times10^{-14}$.
 
-The cancellation assumes prescribed, constant post-step speed. See [load-point control](../../../tutorial/tectonics/rsf/drive-vs-slip.md), the [work integral](../../../theory/rsf/weakening-work.md) and the [spatial profiles during nucleation](../../../tutorial/tectonics/rsf/nucleation.md#slip-rate-accumulated-slip-and-state).
+The cancellation assumes prescribed, constant post-step speed. See [load-point control](./drive-vs-slip.md), the [work integral](../../../theory/rsf/weakening-work.md) and the [spatial profiles during nucleation](./nucleation.md#slip-rate-accumulated-slip-and-state).

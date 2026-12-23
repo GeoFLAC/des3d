@@ -15,7 +15,7 @@ What does the area under a weakening curve measure? A controlled velocity step s
 
 **a** Sketch of the breakdown work at one site. The shaded area lies above the minimum stress $\tau_m$, between the slip at the peak and at the minimum. **b** Medians at two cutoffs on the periodic fault. Whiskers span the middle 50% of sampled sites and are about as small as the symbols for the slip law.
 
-This page compares two experiments. Both use $b=0.01$, $a/b=0.8$, $D_c=0.4$ mm and a compressive reference stress of 100 MPa. The [velocity step](../../benchmarks/faults-friction/rsf/reciprocal-steps.md) uses a prescribed cell. The [nucleation test](../../tutorial/tectonics/rsf/nucleation.md) uses a periodic interface and DES elastic elements.
+This page compares two experiments. Both use $b=0.01$, $a/b=0.8$, $D_c=0.4$ mm and a compressive reference stress of 100 MPa. The [velocity step](../../benchmarks/faults-friction/rsf/reciprocal-steps.md) uses a prescribed cell. The [nucleation test](../../benchmarks/faults-friction/rsf/nucleation.md) uses a periodic interface and DES elastic elements.
 
 ## Deriving the step integral
 
@@ -57,7 +57,7 @@ $$
 L_\infty=\frac{L_b}{\pi}\left(\frac{b}{b-a}\right)^2 .
 $$
 
-At $a/b=0.8$ this predicts a **half-length** of 36.80 m. The total length of cells moving above 10% of peak speed is a different observable. The [expanding-patch benchmark](../../benchmarks/faults-friction/rsf/expanding-patch.md) compares this prediction with the spacing of the stressing-rate peaks. The [slip-law pulse test](../../tutorial/tectonics/rsf/pulse-tip.md) compares the corresponding slip-law integral with a crack-tip profile.
+At $a/b=0.8$ this predicts a **half-length** of 36.80 m. The total length of cells moving above 10% of peak speed is a different observable. The [expanding-patch benchmark](../../benchmarks/faults-friction/rsf/expanding-patch.md) compares this prediction with the spacing of the stressing-rate peaks. The [slip-law pulse test](../../benchmarks/faults-friction/rsf/pulse-tip.md) compares the corresponding slip-law integral with a crack-tip profile.
 
 ## Run and check
 

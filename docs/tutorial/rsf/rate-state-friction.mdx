@@ -22,21 +22,19 @@ the main task.
 | | |
 | --- | --- |
 | Dimension | 2D |
-| Build | `make ndims=2 hdf5=1` (VTKHDF output is required) |
-| Run time | not recorded; reference outputs are included in the download |
+| Build | `make ndims=2` |
+| Run time | about 1.5 min for Example 1 and 30 s for Example 2, on one thread; reference outputs are included in the download |
 | Inputs | the workshop files (`DES-RSF-Tutorial.zip`) |
-| Checked with | DynEarthSol `1b4e94f` |
+| Checked with | DynEarthSol `f074408` |
 
 :::
 
 ## What is rate-and-state friction?
 
-Rate-and-state friction describes resistance that depends on sliding rate and
-a state variable, θ, which evolves with the deformation history. The parameters
-`a` and `b` control the frictional response: at steady sliding, `a−b > 0` is
-velocity strengthening and `a−b < 0` is velocity weakening. Velocity weakening
-can promote instability; the surrounding stiffness, loading and state evolution
-also matter.
+Friction that depends on the sliding rate and on a state variable θ, which
+evolves with the deformation history; at steady sliding `a−b > 0` is velocity
+strengthening and `a−b < 0` velocity weakening. [Rate-and-state
+friction](../../theory/rsf/index.md) gives the laws and DES's implementation.
 
 Here frictional deformation occupies a **2 km thick band**, rather than an
 infinitely thin fault. Our displacement measure is the horizontal displacement
@@ -54,90 +52,28 @@ Download and extract the <a href={useBaseUrl('/downloads/des-rsf/DES-RSF-Tutoria
 `Tutorial.ipynb`, a browser-readable `Tutorial.html`, model inputs, reference
 outputs and the data behind the five figures.
 
-Use Linux, macOS or Windows Subsystem for Linux (WSL). On Windows, run both DES
-and Jupyter inside WSL. You need a C++ compiler, Make, Boost.Program_options,
-HDF5 and Python 3.10 or later. HDF5 development headers and libraries are
-required: this tutorial reads VTKHDF spatial fields, so keep `hdf5=1` when
-building DES. Installing Python's `h5py` alone does not provide the system
-development package needed to compile DES.
+Use Linux, macOS or Windows Subsystem for Linux (WSL); on Windows, run both
+DES and Jupyter inside WSL. You also need [Your first model](../fundamentals/first-model.md)
+and the [explicit-solver tutorial](../fundamentals/explicit-solver.md), whose
+mass scaling this tutorial watches change during slip.
 
-Install the dependencies for your operating system before building.
+### Build DES
 
-**Ubuntu 22.04 or later (including Ubuntu in WSL):**
-
-```bash
-sudo apt update
-sudo apt install -y git g++ make libboost-program-options-dev libhdf5-dev pkg-config python3 python3-venv
-```
-
-**macOS:** install the Xcode Command Line Tools (`xcode-select --install`,
-if not already installed) and [Homebrew](https://brew.sh/), then run:
-
-```bash
-brew install boost libomp hdf5 pkg-config python
-```
-
-`libomp` supplies the OpenMP runtime for Apple's compiler. The pinned DES
-revision below automatically locates HDF5 on Ubuntu and macOS; do not pass
-Ubuntu-specific `HDF5_INCLUDE_DIR` or `HDF5_LIB_DIR` paths on macOS.
-
-### Build and check DES
-
-This exercise was checked against the public DES revision
-[`1b4e94f1c333fdade9dc512cf9cb20e10e8e9aad`](https://github.com/GeoFLAC/DynEarthSol/tree/1b4e94f1c333fdade9dc512cf9cb20e10e8e9aad).
-Use a separate checkout so an existing working copy is preserved.
+Build DES as in [Installation](../../getting-started/installation.md). The
+workshop was checked with revision
+[`f074408`](https://github.com/GeoFLAC/DynEarthSol/tree/f07440846a37ad52b95cec2ae353cae6ac30d85c);
+to reproduce its reference results exactly, build that revision in a separate
+checkout:
 
 ```bash
 git clone --recursive https://github.com/GeoFLAC/DynEarthSol.git DynEarthSol-tutorial
 cd DynEarthSol-tutorial
-git checkout 1b4e94f1c333fdade9dc512cf9cb20e10e8e9aad
-git submodule update --init --recursive
-make config ndims=2 opt=2 openmp=1 hdf5=1
-make -j2 ndims=2 opt=2 openmp=1 hdf5=1
-export DYNEXE="$PWD/dynearthsol2d"
-export OMP_NUM_THREADS=1
-export OMP_DYNAMIC=FALSE
-"$DYNEXE" --help
+git checkout f074408
+make -j2 ndims=2
 ```
 
-Check that `make config` reports `hdf5 1` and existing HDF5 include and library
-directories for your installation. The same build commands work on Ubuntu and
-macOS. Check that the help lists `rsf_slip_rate_projection_option`, `rsf_dtheta_max`
-and `use_global_velocity_scaling`. The executable must be a 2D HDF5 build.
-Keep this terminal open so `DYNEXE` remains defined. The mesh is small enough
-that one OpenMP thread is appropriate.
-
-**Only if HDF5 auto-detection fails:** first install the HDF5 development
-package listed above. If it is installed but the build still cannot find it,
-check its location and rerun the complete build command with explicit paths.
-These overrides select an existing installation; they do not install HDF5.
-
-On **Ubuntu x86_64**, the serial development package normally uses the paths
-below. Verify them before building; other architectures can use a different
-library directory.
-
-```bash
-ls /usr/include/hdf5/serial/H5Lpublic.h
-ls /usr/lib/x86_64-linux-gnu/hdf5/serial/libhdf5.so
-make -j2 ndims=2 opt=2 openmp=1 hdf5=1 \
-  HDF5_INCLUDE_DIR=/usr/include/hdf5/serial \
-  HDF5_LIB_DIR=/usr/lib/x86_64-linux-gnu/hdf5/serial
-```
-
-On **macOS with Homebrew**, use the installed formula's prefix:
-
-```bash
-ls "$(brew --prefix hdf5)/include/H5Lpublic.h"
-ls "$(brew --prefix hdf5)/lib/libhdf5.dylib"
-make -j2 ndims=2 opt=2 openmp=1 hdf5=1 \
-  HDF5_INCLUDE_DIR="$(brew --prefix hdf5)/include" \
-  HDF5_LIB_DIR="$(brew --prefix hdf5)/lib"
-```
-
-Each multi-line `make` block is one shell command: the trailing backslashes
-continue it onto the next line. Keep the path assignments on that command;
-do not run them as separate commands after `make`. Once the build succeeds,
-continue with the `DYNEXE` exports and help check above.
+`./dynearthsol2d --help` should list `rsf_slip_rate_projection_option`,
+`rsf_dtheta_max` and `use_global_velocity_scaling`.
 
 ### Prepare Python
 
@@ -152,20 +88,17 @@ python -m jupyterlab
 ```
 
 Open `Tutorial.ipynb` and a JupyterLab terminal (File → New → Terminal).
-Run each example's `bash` block in that terminal; run its `python` block as a
-notebook cell. In the terminal, run these three commands once before Example 1,
-replacing the executable path with the absolute path from the build step:
+Run each example's `bash` block in that terminal and its `python` block as a
+notebook cell. In the terminal, name the executable once, with its absolute
+path, and run on one thread, which suits a mesh this small (see
+[Running on several cores](../../getting-started/run.md#running-on-several-cores-openmp)):
 
 ```bash
 export DYNEXE="/absolute/path/to/DynEarthSol-tutorial/dynearthsol2d"
 export OMP_NUM_THREADS=1
-export OMP_DYNAMIC=FALSE
 ```
 
-A JupyterLab terminal normally inherits these variables if they were exported
-before JupyterLab started. Repeating the commands makes the run settings explicit.
-Keep this terminal for both examples; repeat the three commands if you open a
-new terminal.
+Repeat these two lines if you open a new terminal.
 
 To study the results without running DES, use the supplied reference paths in
 the notebook's setup cell. The reference figures and numerical data are included
@@ -178,7 +111,7 @@ of 4 and 6 km. The upper boundary moves in the positive x direction at
 10⁻⁹ m/s and has zero vertical velocity; the bottom is fixed. The side boundaries
 do not impose a velocity. Both examples use the same geometry and loading.
 
-![Figure 1: model geometry, monitor positions and the friction contrast in both examples.](../../img/des-rsf/01_model_and_friction.png)
+![Figure 1: model geometry, monitor positions and the friction contrast in both examples.](../img/des-rsf/01_model_and_friction.png)
 
 *Figure 1.* (a) Model geometry, boundary loading and monitor positions;
 depth is exaggerated by 2.5×. P0 and P1 sample the upper and lower faces of the
@@ -199,7 +132,7 @@ in Example 2: a central VW patch lies between VS flanks.
 ### Geometry, material IDs and friction
 
 `decollement.poly` defines 14 vertices, 18 segments and five material regions;
-[Making a complex mesh with `.poly` file](../../../user-guide/model-setup/poly-meshes.md) explains the format.
+[Making a complex mesh with `.poly` file](../../user-guide/model-setup/poly-meshes.md) explains the format.
 The band order from left to right is **3–2–1**, while arrays in `[mat]` are
 indexed by material ID **0,1,2,3,4**. The lower and upper hosts are IDs 0 and 4.
 Their very large cohesion keeps them elastic in this exercise.
@@ -236,11 +169,12 @@ histories use exactly the same quantity.
 
 ### Step 1: prepare and inspect the inputs
 
-Start in the extracted tutorial directory. Use a fresh run-directory name when
-repeating a calculation; `mkdir` below deliberately stops if it already exists.
+In the tutorial directory (`$TUTORIAL_DIR`, set above), make a run
+directory; `mkdir` stops if it already exists, so use a fresh name to repeat a
+run:
 
 ```bash
-export TUTORIAL_DIR="$PWD"
+cd "$TUTORIAL_DIR"
 mkdir -p "$TUTORIAL_DIR/results"
 export RUN_DIR="$TUTORIAL_DIR/results/example1"
 mkdir "$RUN_DIR" && mkdir "$RUN_DIR/output" && \
@@ -248,13 +182,11 @@ mkdir "$RUN_DIR" && mkdir "$RUN_DIR/output" && \
 sed -n '/^\[mat\]/,/^\[monitor\]/p' "$RUN_DIR/example1_uniform_vw.cfg"
 ```
 
-In `[sim]`, `max_time_in_yr=850` is physical model time.
-`output_time_interval_in_yr=25` sets the normal field-save interval to 25 model
-years; `output_step_interval=1000000` also requests a save after that many
-solver steps. `earthquake_output_step_interval=1000` requests more frequent
-fields during a detected rapid episode. In `[monitor]`, `step_interval=10`
-saves monitor points every ten solver steps. These are output intervals, not
-the solver's physical time step.
+The run lasts 850 model years and saves fields every 25 years, as in
+[Your first model](../fundamentals/first-model.md#sim-what-to-run-and-what-to-write).
+Two settings are particular to this model: `earthquake_output_step_interval=1000`
+saves fields more often while the band slips rapidly, and `[monitor]` records
+the three monitor points every 10 steps.
 
 ### Step 2: run DES and inspect its output
 
@@ -263,8 +195,7 @@ cd "$RUN_DIR"
 "$DYNEXE" example1_uniform_vw.cfg
 ```
 
-Wait for the solver to finish successfully. Confirm the startup log reports
-one OpenMP thread. Then inspect the files:
+It takes about a minute and a half. When it finishes, look at the files:
 
 ```bash
 head -n 2 output/monitor_point_0.csv
@@ -274,11 +205,11 @@ ls output/model.save.*.vtkhdf | head
 printf 'Example 1 output: %s\n' "$RUN_DIR"
 ```
 
-CSV coordinates and displacement use metres, velocities m/s, times seconds
-and stresses Pa. Compare the requested `query_x/query_z` with the selected
-`coord_x/coord_z`: P0/P1 should match x = 50000 m exactly, while P2 can use a
-nearby interior mesh node. VTKHDF `save` files contain spatial fields;
-`chkpt` files are restart checkpoints.
+The [point-monitor guide](../../user-guide/running/point-monitors.md#what-gets-written)
+lists the CSV columns, in SI units. Compare the requested `query_x/query_z`
+with the selected `coord_x/coord_z`: P0 and P1 sit exactly at x = 50000 m, on
+the vertices the `.poly` file put there, while P2 can use a nearby interior
+node.
 
 ### Step 3: load the results in the notebook
 
@@ -328,14 +259,11 @@ P0/P1, not every slipping region in the model, and can miss peaks between
 saved samples. The defaults are `threshold=1e-3` and `merge_gap_s=86400`;
 the plotting helpers below use those same defaults internally.
 
-The plotting cells use the directories selected by `RUN` and `SECOND`.
-Plot your selected runs first, answer the observation questions, then open
-**Reference result and interpretation** to compare with Figures 2–5.
-If you selected the reference paths, you are analysing supplied results
-rather than a new calculation. Sections explicitly labeled **supplied data**
-always use the bundled reference arrays, independently of `RUN` and `SECOND`.
-The basic workshop saves fewer spatial fields than some reference runs;
-compare physical trends and actual saved times rather than exact images.
+The plotting cells use `RUN` and `SECOND`; cells labeled **supplied data**
+always read the bundled reference arrays. Plot your runs, answer the
+questions, then open **Reference result and interpretation**. The workshop
+saves fewer fields than some reference runs, so compare trends and the actual
+saved times rather than exact images.
 
 ## Worked example 1: from loading to rapid slip
 
@@ -347,33 +275,17 @@ pseudo-density?
 
 Plot six panels from `RUN` on a shared model-time axis: speed, mean
 solver time step, pseudo-density, displacement, stress and state.
-`plot_history` calculates the
-mean time step as `diff(time_s) / diff(step)` between consecutive monitor
-records and plots it at each interval's midpoint. The workshop records every
-10 solver steps, so this is an interval average, not an individual step's dt.
-It resolves the time-step trend more densely than the spatial field saves,
-but can smooth short-lived extrema. Both the supplied Figure 2 and your plot
-use this same monitor-based calculation.
+The mean time step is `diff(time_s) / diff(step)` between monitor records,
+an average over 10 steps that can smooth the shortest extremes.
 
-The pseudo-density panel represents numerical inertia from mass scaling,
-not physical rock density. `pseudo_density_samples(history)` uses the run's
-cfg and estimates the global speed as the largest vector speed
-`sqrt(vx**2 + vz**2)` at P0, P1 and P2, floored by the prescribed boundary-speed
-bound. This is different from the across-band relative speed used to detect
-events. It then applies `rho_pseudo = K / min(S * V_est, sqrt(M / rho))**2`,
-where `S` is `inertial_scaling`, `rho` is the configured constant `rho0`, and `M` is the
-shear modulus by default, or the bulk modulus for
-`mass_scaling_reference_speed=bulk`. The helper requires uniform elastic
-moduli and physical density, as in these workshop models.
-
-With the workshop's default shear-speed ceiling, `K=50 GPa`, `G=30 GPa`
-and `rho=2700 kg/m³`, pseudo-density cannot fall below `rho*K/G=4500 kg/m³`.
-The solver uses the global maximum element-mean speed; three monitor points
-only approximate that value and can miss motion elsewhere. The curve is
-therefore labeled **monitor-based estimate**, not an exact record of solver
-pseudo-density. It provides a densely sampled view of mass-scaling changes.
-Mean dt alone cannot determine pseudo-density because other constraints,
-including the RSF state limit, also control dt.
+The pseudo-density panel is the numerical inertia of
+[mass scaling](../fundamentals/explicit-solver.md), not the rock's density.
+With global velocity scaling it follows the fastest motion in the model
+([reference speed](../../theory/solution-scheme/massscaling.md#reference-speed-for-global-velocity-scaling)),
+and `pseudo_density_samples(history)` estimates it from the largest speed at
+the three monitor points. It is therefore labeled **monitor-based estimate**:
+the solver uses the fastest element anywhere, which the monitors can miss.
+With these moduli it cannot fall below `rho*K/G = 4500 kg/m³`.
 
 ```python
 # Plot speed, mean dt, monitor-estimated pseudo-density, displacement, stress and theta.
@@ -389,7 +301,7 @@ represent numerical controls rather than physical material properties.
 <details>
 <summary>Reference result and interpretation — Figure 2</summary>
 
-![Figure 2: speed, mean solver time step, monitor-estimated pseudo-density, displacement, shear stress and state over 850 model years.](../../img/des-rsf/02_full_history.png)
+![Figure 2: speed, mean solver time step, monitor-estimated pseudo-density, displacement, shear stress and state over 850 model years.](../img/des-rsf/02_full_history.png)
 
 *Figure 2.* Six panels from the supplied Example 1 reference run. Read
 vertically at each event: speed rises, mean solver dt shrinks, estimated
@@ -399,7 +311,7 @@ pseudo-density is estimated from the largest speed at the three monitor
 points. All six panels use monitor CSV data and the run's material/control
 settings, without reading spatial field files.
 
-The supplied Example 1 has two detected episodes, near 648.255 and 836.241
+The supplied Example 1 has two detected episodes, near 648.171 and 833.922
 years. Here an episode groups across-band speeds of at least 1 mm/s with
 the one-model-day gap rule described above. Use these as comparison values,
 not a requirement that every modified run reproduce the same timing.
@@ -450,14 +362,14 @@ not a recurrence distribution. Then compare with the reference below.
 <details>
 <summary>Reference result and interpretation — Figure 3</summary>
 
-![Figure 3: the first uniform-VW event from slow loading through rapid slip to recovery.](../../img/des-rsf/03_event_mechanics.png)
+![Figure 3: the first uniform-VW event from slow loading through rapid slip to recovery.](../img/des-rsf/03_event_mechanics.png)
 
 *Figure 3.* Time is measured from the sampled speed peak. The continuous
 symlog axis is linear within ±10 s and logarithmic outside, so both slow tails
 and the rapid interval remain visible. Shading spans the first to last
 10⁻³ m/s threshold exceedance in this episode.
 
-The sampled peak reaches approximately 1.92 m/s. Most displacement accumulates
+The sampled peak reaches approximately 1.88 m/s. Most displacement accumulates
 while the band moves rapidly and stress is released; the recovery continues
 well beyond the rapid interval. Equal distances along this time axis are not
 equal durations.
@@ -581,14 +493,14 @@ Open the reference to inspect its spatial distribution and animation.
 <details>
 <summary>Reference result and interpretation — Figure 4</summary>
 
-![Figure 4: divergence and out-of-plane curl of velocity during the first VS–VW–VS event.](../../img/des-rsf/04_divergence_curl.png)
+![Figure 4: divergence and out-of-plane curl of velocity during the first VS–VW–VS event.](../img/des-rsf/04_divergence_curl.png)
 
 *Figure 4.* Top: divergence of velocity. Bottom: its out-of-plane curl. Times
 are seconds after the first event's analysis threshold crossing. The bracket
 marks the central VW interval. The full band is visible, with values beyond
 each fixed colour range saturated.
 
-[View the velocity-gradient animation](../../img/des-rsf/04_divergence_curl.gif).
+[View the velocity-gradient animation](../img/des-rsf/04_divergence_curl.gif).
 Its frames have nonuniform physical time intervals; read their timestamps
 rather than interpreting playback speed as physical time.
 
@@ -682,7 +594,7 @@ offsets obscure the comparison? Then open the reference below.
 <details>
 <summary>Reference result and interpretation — Figure 5</summary>
 
-![Figure 5: successive displacement profiles and displacement histories at the VS flanks and VW centre.](../../img/des-rsf/05_vs_vw_comparison.png)
+![Figure 5: successive displacement profiles and displacement histories at the VS flanks and VW centre.](../img/des-rsf/05_vs_vw_comparison.png)
 
 *Figure 5.* Top strip: positions of the VS flanks and central VW patch.
 Upper plot: cumulative across-band horizontal displacement versus x at
@@ -691,9 +603,9 @@ warm colours resolve the second rapid episode. Lower plot: time histories of the
 same displacement at x = 25 km (left VS), 50 km (central VW) and 75 km (right VS). Circles and dotted lines identify the
 interseismic snapshots shown above.
 
-All curves use the same zero at 674.465 years, after the first event. VS
+All curves use the same zero at 685.861 years, after the first event. VS
 flanks accumulate displacement steadily while the VW centre falls behind.
-Near 743.974 years, the centre makes a rapid displacement jump and catches up.
+Near 756.431 years, the centre makes a rapid displacement jump and catches up.
 The finite band still deforms between events: “locked” here means a relative
 displacement deficit, not exactly zero motion.
 
@@ -709,7 +621,7 @@ with np.load(FIGURES / "05_displacement_histories.npz") as data:
     positions = data["x_km"].copy()
     sample_times = data["time_s"].copy()
     displacements = data["displacement_m"].copy()
-index = int(np.argmin(abs(sample_times / tt.YEAR - 740.8)))
+index = int(np.argmin(abs(sample_times / tt.YEAR - 753.45)))
 print(f"At {sample_times[index] / tt.YEAR:.3f} yr:")
 for x, displacement in zip(positions, displacements[index]):
     print(f"  x = {x:.0f} km: {displacement:.3f} m")
@@ -727,24 +639,25 @@ For denser observations with unchanged physical parameters, the download also
 includes `figure2_dense.cfg`, `figure5_dense.cfg` and `figure4_wave.cfg`. Copy
 one together with `decollement.poly` into a fresh directory containing `output/`
 and pass its filename to DES, just as above. The first two run for 850 years;
-the wavefield case stops at 700 years and saves fields every ten steps. It can
-produce hundreds of megabytes of output. These are the observation settings
+the wavefield case stops at 700 years and saves fields every ten steps, about
+1 GB of output. These are the observation settings
 used to prepare the figures; data and figures are already supplied for the
-workshop.
+workshop. `python resources/make_figures.py --wave RUN --dense RUN` rebuilds
+Figures 3–5 from those runs, and `python resources/plot_history_figure.py`
+Figure 2.
 
 ## Troubleshooting
 
+For build errors, a missing `.poly` file or a slow run, see
+[Troubleshooting](../../getting-started/troubleshooting.md). Particular to
+this tutorial:
+
 | Symptom | Check |
 | --- | --- |
-| HDF5 headers or library not found during the build | Install `libhdf5-dev` on Ubuntu or `hdf5` with Homebrew on macOS, remove old explicit HDF5 path overrides, and rerun the build with `hdf5=1`. Python's `h5py` is not a substitute for these build dependencies. |
-| `omp.h` or `libomp` not found on macOS | Run `brew install libomp`, then rerun the build. |
-| Executable not found | Set `DYNEXE` to the absolute path of the compatible 2D executable, then check `test -x "$DYNEXE"`. |
-| Unknown RSF option | Check the solver revision and `--help`; an older generic DES build may lack these controls. |
-| `.poly` file not found | Run inside the case directory containing both the cfg and `decollement.poly`. |
-| No VTKHDF fields | Confirm an HDF5-enabled build and successful completion; look under the run's `output/`. |
-| Missing results in a notebook cell | Correct `RUN`/`SECOND`, or deliberately select the supplied reference paths. |
-| Very slow execution on a small mesh | Set `OMP_NUM_THREADS=1` and `OMP_DYNAMIC=FALSE` before starting DES. |
-| Event snapshots differ from a published figure | Check the cfg's output cadence and actual stored times; the basic workshop uses fewer field saves. |
+| Executable not found | Set `DYNEXE` to the absolute path of the 2D executable, then check `test -x "$DYNEXE"`. |
+| Unknown or retired option | The executable is from another revision than the workshop files; check `--help`. |
+| Missing results in a notebook cell | Correct `RUN`/`SECOND`, or select the supplied reference paths. |
+| Event snapshots differ from a published figure | Check the cfg's output cadence and the actual saved times; the basic workshop saves fewer fields. |
 
 ## Next steps
 
@@ -752,5 +665,7 @@ Use the supplied `.poly` guide to change the central patch width, or compare
 both detected events without changing the inputs. Keep each run separate and
 record one change at a time.
 
-For the broader context, see the [DES documentation](https://geoflac.github.io/DynEarthSol/docs/intro)
-and [Lapusta et al. (2000)](https://doi.org/10.1029/2000JB900250).
+[Creep or earthquakes](./earthquake-cycles.md) follows the same band through
+many cycles, and the [rate-and-state theory](../../theory/rsf/index.md) gives
+the laws. For the physics of slip events in a continuum, see
+[Lapusta et al. (2000)](https://doi.org/10.1029/2000JB900250).

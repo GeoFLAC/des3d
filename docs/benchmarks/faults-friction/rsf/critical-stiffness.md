@@ -36,7 +36,7 @@ k_c=(b-a)\sigma/D_c,\quad \omega_c^2=(b-a)/a,\quad
 \Delta u=2\pi D_c\sqrt{a/(b-a)} .
 $$
 
-The last expression is a distance per cycle. Divide by $U$ for time. With $b=2a$ a 0.1% control step gives $6.28319D_c$. The finite step is larger and needs the [nonlinear equations](../../../tutorial/tectonics/rsf/drive-vs-slip.md).
+The last expression is a distance per cycle. Divide by $U$ for time. With $b=2a$ a 0.1% control step gives $6.28319D_c$. The finite step is larger and needs the [nonlinear equations](./drive-vs-slip.md).
 
 ## Small-step stress history
 

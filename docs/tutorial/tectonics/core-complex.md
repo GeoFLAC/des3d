@@ -63,18 +63,13 @@ build recipe.
 
 ## Prerequisites
 
-This tutorial follows the fundamental-mechanics and groundwater tutorials and
-uses what they cover; Mohr–Coulomb plasticity first appears, without softening,
-in the [embankment](../groundwater-slopes/embankment.md), and the
-[convergent wedges](./accretionary-wedge.md#stress-strain-and-failure)
+This tutorial follows the fundamental-mechanics tutorials and the
+[convergent wedges](./accretionary-wedge.md#stress-strain-and-failure), which
 explain the stress–strain curve, Mohr–Coulomb and strain softening. Before
 starting, ensure you have:
 
-- ✅ DynEarthSol compiled in 2D, `make ndims=2` (a source tree from before
-  late November 2026 needs `make ndims=2 usemmg=1`); see
-  [Build](../../getting-started/installation.md) and [Running DES3D](../../getting-started/run.md). MMG is a
-  git submodule that `make` fetches and builds for you; the build is described
-  in [Adaptive mesh refinement with MMG](../../user-guide/numerical-controls/mmg.md)
+- ✅ DynEarthSol compiled in 2D, `make ndims=2` (a plain `make` builds only
+  the 3D executable); see [Build](../../getting-started/installation.md)
 - ✅ Python 3 with `numpy` for `2vtk.py`, and
   [ParaView](https://www.paraview.org/) or another VTK viewer; see
   [Visualizing outputs](../../getting-started/visualize.md)
@@ -82,23 +77,11 @@ starting, ensure you have:
   model seeds a fault with a planar weak zone
 
 [Velocity boundary conditions (3D)](../../user-guide/model-setup/vbc-3d.md) and
-[Rate-and-state friction](./rsf/rate-state-friction.mdx) are not needed here: the
+[Rate-and-state friction](../rsf/rate-state-friction.mdx) are not needed here: the
 example is 2D with steady wall velocities and no earthquake cycles. The
 next tutorials, [Thermal structure: a lithospheric rift](./lithospheric-rift.md)
 and [Subduction](./subduction.md), build on this one; [Coupling with GoSPL](../advanced/couplinggospl.md) later
 adds surface processes to models like these.
-
-:::caution A default build is not enough
-A plain `make` builds the 3D executable, and that is what the build
-instructions and the first tutorial leave you with. This tutorial needs the 2D
-executable, `make ndims=2`, which takes a few minutes on a laptop and leaves
-the 3D executable in place.
-:::
-
-:::tip Which build?
-The example is 2D; a 3D build (`make`) runs the same physics at a much
-higher cost.
-:::
 
 ## How the model works
 
@@ -174,10 +157,12 @@ gives the details.
 ### Remeshing and markers
 
 A Lagrangian mesh follows the material, so elements distort as faults slip.
-When the worst element quality drops below `min_quality` (checked every
-`quality_check_step_interval` steps), or a boundary moves by more than
-`max_boundary_distortion` × `resolution`, DES rebuilds the mesh and maps the
-fields onto it. `remeshing_option = 1` restores the bottom boundary to its
+Every `quality_check_step_interval` steps DES checks three triggers: a
+**tiny element**, whose area has dropped below `smallest_size` × `resolution`²;
+**low quality**, the worst element quality below `min_quality`; and **boundary
+drift**, a boundary node more than `max_boundary_distortion` × `resolution`
+from where it started. Any of them rebuilds the mesh and maps the fields onto
+it. `remeshing_option = 1` restores the bottom boundary to its
 initial depth. Markers carry material identity across remeshes. With MMG the
 rebuild is adaptive: elements are sized from accumulated plastic strain, so
 faults get finer elements and the quiet far field stays coarse. See
@@ -331,7 +316,8 @@ OMP_NUM_THREADS=6 ../dynearthsol2d core-complex.cfg
 ```
 
 As shipped the file stops at 50 kyr, which is enough to see the fault break
-through and the footwall start to rise. The figures below run to 100 kyr,
+through and the footwall start to rise; if you did the
+[Quickstart](../../getting-started/quickstart.md), you already have this run. The figures below run to 100 kyr,
 when the dome is fully formed; to reproduce them, change one line:
 
 ```cfg
@@ -492,6 +478,17 @@ lesson is that the two parameters work as a pair: the target asks for refinement
 where plastic strain accumulates, the floor caps how far it may go, and
 moving one without the other changes the cost of the run more than its
 result.
+
+**The surface converges; the band width does not.** The fault's band is a few
+elements across whatever their size: its median edge fell from 0.43 to
+0.29 km with the finer floor. Plasticity with strain softening has no length
+of its own, so the width of a shear band follows the mesh, while results such
+as the relief above converge. Before reading a band width, or anything that
+depends on it, as a result, run the model at two resolutions and compare. The
+[Duvaut–Lions rheologies](../../theory/rheology.md#duvaut-lions-regularization)
+(`rheology_type = elasto-duvautlions`) give a band a width of its own and
+reduce this dependence; `examples/core-complex-dl.cfg` is this model with
+them.
 
 Change one parameter at a time, and keep a log of what you changed.
 

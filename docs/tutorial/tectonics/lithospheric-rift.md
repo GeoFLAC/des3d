@@ -70,7 +70,10 @@ a half-space that has cooled from `bc.mantle_temperature` (1600 K) for the
 plate's age, under a surface held at `bc.surface_temperature` (273 K). DES
 takes the diffusivity κ = k/(ρc) from the material of element 0. Heat
 conduction (`control.has_thermal_diffusion`) is on by default, so the
-temperature then evolves, and it moves with the rock as the mesh deforms.
+temperature then evolves, and it moves with the rock as the mesh deforms;
+[Thermal evolution](../../theory/thermalevolution.md) gives the equation and
+[Cooling of a half-space](../../benchmarks/heat/half-space-cooling.md) checks
+conduction alone.
 Other starting geotherms, such as a continental one with radiogenic crust, are
 `temperature_option` 1 to 3; see `--help` and
 [Temperature](../../user-guide/model-setup/temperature.md).
@@ -98,7 +101,10 @@ yielding, whose strength grows with pressure. Near the surface, where it is
 cold, creep is too stiff and the rock yields: it is brittle and faults. At
 depth creep wins and the rock flows. The depth where they cross, the
 brittle–ductile transition, follows the geotherm. `max_viscosity` and
-`min_viscosity` bound the creep law.
+`min_viscosity` bound the creep law. [Viscous flow and the creep
+law](../../theory/rheology.md#viscous-flow-and-the-creep-law) and
+[Elasto-visco-plastic](../../theory/rheology.md#elasto-visco-plastic) give the
+laws.
 
 ### Isostasy
 

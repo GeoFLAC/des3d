@@ -80,7 +80,7 @@ The first digit is the category (`1x` is yours to fix, `2x` the environment,
 | `40` / `41` / `42` | Triangle or TetGen / MMG / mesh quality or topology |
 | `50` / `51` / `52` | NaN or non-finite value / marker or geometry lookup / resource exhausted |
 | `53` | GoSPL coupling step failed |
-| `54` | PT mechanical solve did not converge |
+| `54` | Mechanical solve did not converge: PT iterations, or no admissible Mohr–Coulomb return |
 | `60` / `61` | Assertion violated / unreachable branch |
 
 Errors in the configuration file stop the run with `10` or `11` and a message
@@ -94,7 +94,7 @@ the first bad element and node. A GPU build that finds no device at startup
 exits `52`, after appending its manifest record; see [Provenance](#provenance).
 A failed GoSPL coupling step (built with `usegospl=1`) stops the run with
 `53` instead of silently dropping that interval's erosion; see
-[Coupling with GoSPL](../../tutorial/advanced/couplinggospl.md).
+[Coupling with GoSPL](../model-setup/gospl.md#troubleshooting).
 PT reaching its iteration limit exits with `54` after restoring the
 physical-start mechanical history; a nonfinite PT candidate exits with `50`.
 Stagnation warnings alone do not stop a PT solve. See [PT controls](../numerical-controls/solver.md).

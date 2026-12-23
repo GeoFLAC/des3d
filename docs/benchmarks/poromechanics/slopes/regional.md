@@ -1,4 +1,5 @@
 ---
+slug: /tutorial/groundwater-slopes/regional
 sidebar_position: 6
 title: "Seasonal pumping and land subsidence"
 ---
@@ -61,7 +62,7 @@ dynearthsol3d input.cfg
 
 ## Output
 
-See [Running the examples](../../benchmarks/poromechanics/running.md) for output files, the Python reader and ParaView conversion.
+See [Running the examples](../running.md) for output files, the Python reader and ParaView conversion.
 
 | Field | What to look at |
 | --- | --- |

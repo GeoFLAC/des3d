@@ -1,5 +1,6 @@
 ---
-sidebar_position: 6
+slug: /tutorial/tectonics/rsf/nucleation
+sidebar_position: 7
 title: "Expanding and migrating nucleation zones"
 ---
 
@@ -9,7 +10,7 @@ A single slider records one velocity. A spatial model can distinguish a widening
 
 ## Problem setup
 
-![A periodic fault and the extent of fast slip at five matched peak speeds](./img/rsf/fronts.png)
+![A periodic fault and the extent of fast slip at five matched peak speeds](./img/fronts.png)
 
 **a** Periodic fault with a random initial state $\Omega_0(x)$. **b** Region slipping at 10% of the peak speed or faster, labeled with its length $W_{0.1}$.
 
@@ -19,11 +20,11 @@ Start with uniform $V_0=10^{-9}$ m/s and draw $\Omega_0=V_0\theta_0/D_c$ uniform
 
 ## Slip rate, accumulated slip and state
 
-![Five matched peak speeds for aging on the left and slip on the right. Rows show slip rate, added slip and the state ratio.](./img/rsf/profiles.png)
+![Five matched peak speeds for aging on the left and slip on the right. Rows show slip rate, added slip and the state ratio.](./img/profiles.png)
 
 Read **down each column** at the same position along the fault. Then compare the two columns at the same color. Each color marks the first crossing of a target peak speed from $10^{-6}$ to $10^{-2}$ m/s. The two laws reach these stages at different times. All panels use the same spatial window. The bars above retain only the part of each speed profile at or above 10% of its peak.
 
-**a–b · Slip rate.** For aging the fast region spreads on both sides and stays fast inside, a crack-like pattern. For slip the fast region narrows and moves right, a pulse-like pattern. At $x/L_b=44$ the speed at the last stage is 35.4% of the peak for aging and 0.022% for slip. The lines are DES results. The open circles show the final [spectral reference](../../../benchmarks/faults-friction/rsf/elastic-kernel.md).
+**a–b · Slip rate.** For aging the fast region spreads on both sides and stays fast inside, a crack-like pattern. For slip the fast region narrows and moves right, a pulse-like pattern. At $x/L_b=44$ the speed at the last stage is 35.4% of the peak for aging and 0.022% for slip. The lines are DES results. The open circles show the final [spectral reference](./elastic-kernel.md).
 
 **c–d · Added slip.** The reference time $t_0$ is the first crossing of $10^{-8}$ m/s, earlier than the first color shown. At each point,
 
@@ -33,11 +34,11 @@ $$
 
 The largest added slip grows from $9.26D_c$ to $37.01D_c$ across the displayed aging profiles and from $3.86D_c$ to $5.02D_c$ for slip. The inset in d magnifies the same slip profiles over $42\le x/L_b\le47$. The shared vertical scale shows how a narrow high-speed pulse can pass a point with relatively little additional slip.
 
-**e–f · Departure from steady state.** The dashed line marks $\Omega=1$. For aging the two large peaks in $\Omega$ move apart. For slip the strongest peak stays close to the advancing edge. At any instant the friction excess over steady friction at the **local** speed is $(\mu-\mu_{ss}(V))/b=\ln\Omega$. This gives a direct connection to the [reciprocal velocity steps](../../../benchmarks/faults-friction/rsf/reciprocal-steps.md).
+**e–f · Departure from steady state.** The dashed line marks $\Omega=1$. For aging the two large peaks in $\Omega$ move apart. For slip the strongest peak stays close to the advancing edge. At any instant the friction excess over steady friction at the **local** speed is $(\mu-\mu_{ss}(V))/b=\ln\Omega$. This gives a direct connection to the [reciprocal velocity steps](./reciprocal-steps.md).
 
 ## Deriving the evolution equations
 
-The [elastic half-space solution](../../../benchmarks/faults-friction/rsf/elastic-kernel.md) gives a restoring operator $\mathcal K$ with Fourier multiplier $G'|\xi|/2$ and zero mean mode. For $\dot\tau_\infty=0.01$ Pa/s, the differentiated friction law at fixed compression $\sigma$ must balance the elastic stressing rate.
+The [elastic half-space solution](./elastic-kernel.md) gives a restoring operator $\mathcal K$ with Fourier multiplier $G'|\xi|/2$ and zero mean mode. For $\dot\tau_\infty=0.01$ Pa/s, the differentiated friction law at fixed compression $\sigma$ must balance the elastic stressing rate.
 
 $$
 \sigma\left(a\frac{\dot V}{V}+b\frac{\dot\theta}{\theta}\right)
@@ -108,15 +109,15 @@ $$
 | 0.001 mm/s | 21.17 m | 13.80 m |
 | 10 mm/s | 40.97 m | 2.71 m |
 
-The aging region grows in both directions. The slip region narrows and moves right. Changing the seed can reverse that direction. The final ordering persists at 5% and 20%. The lengths count all fast cells. Compare these widths with the [half-length measured from stress-rate peaks](../../../benchmarks/faults-friction/rsf/expanding-patch.md). Slower material behind the front can keep slipping.
+The aging region grows in both directions. The slip region narrows and moves right. Changing the seed can reverse that direction. The final ordering persists at 5% and 20%. The lengths count all fast cells. Compare these widths with the [half-length measured from stress-rate peaks](./expanding-patch.md). Slower material behind the front can keep slipping.
 
 These are quasi-static interface solutions. They do not establish dynamic rupture, a universal law-to-shape correspondence, or spontaneous localization in a finite-thickness DES plastic layer. See [weakening work](../../../theory/rsf/weakening-work.md) for the energy diagnostic.
 
 ## Vary the friction parameters
 
-For aging, compare the [fixed-patch limit](../../../benchmarks/faults-friction/rsf/fixed-patch.md) with the [expanding patch](../../../benchmarks/faults-friction/rsf/expanding-patch.md). For slip, first examine [when the velocity peak starts to move](./slip-acceleration.md), then [align the profiles on the stress maximum](./pulse-tip.md).
+For aging, compare the [fixed-patch limit](./fixed-patch.md) with the [expanding patch](./expanding-patch.md). For slip, first examine [when the velocity peak starts to move](./slip-acceleration.md), then [align the profiles on the stress maximum](./pulse-tip.md).
 
-These four pages use the same 22 DES runs at two resolutions. Keep `triangle.txt`, `des_rsf.so` and the two $a/b=0.8$ files from [the paired test](#run-and-measure). The next block completes the archive, including the [high-state control](../../../benchmarks/faults-friction/rsf/fixed-patch.md#numerical-check). Skip cases already present.
+These four pages use the same 22 DES runs at two resolutions. Keep `triangle.txt`, `des_rsf.so` and the two $a/b=0.8$ files from [the paired test](#run-and-measure). The next block completes the archive, including the [high-state control](./fixed-patch.md#numerical-check). Skip cases already present.
 
 <details>
 <summary>Full sweep input · 20 additional DES runs and extraction for all 22</summary>

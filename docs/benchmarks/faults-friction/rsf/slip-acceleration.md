@@ -1,5 +1,6 @@
 ---
-sidebar_position: 7
+slug: /tutorial/tectonics/rsf/slip-acceleration
+sidebar_position: 10
 title: "When does a slip-law patch start to migrate?"
 ---
 
@@ -9,11 +10,11 @@ A narrow patch can stay nearly in place or move along the fault. To tell these c
 
 ## Compare the profiles first
 
-![Speed and state profiles for slip-law faults with a/b of 0.5 and 0.6](./img/rsf/contraction.png)
+![Speed and state profiles for slip-law faults with a/b of 0.5 and 0.6](./img/contraction.png)
 
 Start from the [periodic half-space problem](./nucleation.md) with identical random initial state, loading and $D_c$. Change $a$ only. Set $x_0$ to the position of maximum velocity when $V_{\max}$ first crosses $10^{-6}$ m/s. The dotted line stays at this position throughout each run. The colors represent successively higher peak speeds, independent of the elapsed time.
 
-**Left column.** The two flanks stay nearly symmetric. The outer dashed lines mark the [aging solution](../../../benchmarks/faults-friction/rsf/fixed-patch.md) at $x_0\pm L_n$, where $L_n=1.3774L_b$. The shaded band is $2L_S$ wide, the estimate derived below for the much shorter slip-law patch at the last snapshot. **Right column.** The right flank accelerates, and the peak moves away from $x_0$. The two final fast lengths are almost equal.
+**Left column.** The two flanks stay nearly symmetric. The outer dashed lines mark the [aging solution](./fixed-patch.md) at $x_0\pm L_n$, where $L_n=1.3774L_b$. The shaded band is $2L_S$ wide, the estimate derived below for the much shorter slip-law patch at the last snapshot. **Right column.** The right flank accelerates, and the peak moves away from $x_0$. The two final fast lengths are almost equal.
 
 ## Why the active region can shrink
 
@@ -29,11 +30,11 @@ $$
 L_S\simeq\frac{1.3774 L_b}{\ln\Omega_p}.
 $$
 
-At $a/b=0.5$, $\Omega_p$ grows from 48.54 to 233.48. The estimate falls from $0.355L_b$ to $0.253L_b$. The [stressing-rate peaks](../../../benchmarks/faults-friction/rsf/expanding-patch.md) give half-lengths of $0.442L_b$ and $0.322L_b$. The estimate captures the direction and underestimates the final half-length by about 22%. The bottom row shows why freezing $\ln\Omega$ across the entire patch is a strong approximation.
+At $a/b=0.5$, $\Omega_p$ grows from 48.54 to 233.48. The estimate falls from $0.355L_b$ to $0.253L_b$. The [stressing-rate peaks](./expanding-patch.md) give half-lengths of $0.442L_b$ and $0.322L_b$. The estimate captures the direction and underestimates the final half-length by about 22%. The bottom row shows why freezing $\ln\Omega$ across the entire patch is a strong approximation.
 
 ## Deriving the local acceleration diagnostic
 
-![Acceleration factor, state at a fixed site, peak migration and length above ten percent of maximum velocity](./img/rsf/acceleration.png)
+![Acceleration factor, state at a fixed site, peak migration and length above ten percent of maximum velocity](./img/acceleration.png)
 
 Solid curves use 128 cells per $L_b$. Circles sample the 64-cell runs. The horizontal coordinate is the instantaneous **global** maximum, used as a common stage marker. Quantities in the upper row use $V$ and $\theta$ at the fixed $x_0$ of each calculation. The dashed line in panel a marks $C_0=1$.
 
@@ -58,7 +59,7 @@ $$
 \Omega/\Omega_i=(V/V_i)^{1-1/C_0}.
 $$
 
-The same exponent appeared for [aging at large state](../../../benchmarks/faults-friction/rsf/fixed-patch.md), with a different acceleration factor. Following a moving maximum instead of a fixed position would generally add a spatial transport term to the state derivative.
+The same exponent appeared for [aging at large state](./fixed-patch.md), with a different acceleration factor. Following a moving maximum instead of a fixed position would generally add a spatial transport term to the state derivative.
 
 ## What the fixed site records
 
@@ -76,13 +77,13 @@ Use the [shared run commands](./nucleation.md#vary-the-friction-parameters) and 
 
 At $a/b=0.5$ and 10 mm/s the predicted $L_S/L_b$ is 0.2526. The DES calculation gives 0.3224 and the spectral calculation 0.3216 on the same 128-cell grid. They agree within 0.3%. The DES value exceeds the estimate by 27.6% **relative to theory**. The 22% quoted above uses the measurement as denominator.
 
-At the two stressing-rate peaks the mean of $\ln\Omega$ is 10.09, versus 5.45 at the velocity maximum. Freezing this coefficient at its central value loses a factor of 1.85 at the edges. This directly tests the assumption used in the derivation. Replacing it with a fitted constant would obscure the spatial variation. The [numerical checks](../../../benchmarks/faults-friction/rsf/numerical-accuracy.md) retain the original estimate and its residual.
+At the two stressing-rate peaks the mean of $\ln\Omega$ is 10.09, versus 5.45 at the velocity maximum. Freezing this coefficient at its central value loses a factor of 1.85 at the edges. This directly tests the assumption used in the derivation. Replacing it with a fitted constant would obscure the spatial variation. The [numerical checks](./numerical-accuracy.md) retain the original estimate and its residual.
 
 ## Run and check
 
 [Download the study files](/downloads/rsf/slider-nucleation.zip) and run the commands from the extracted directory. The bundle README gives the DynEarthSol revision and build settings.
 
-Export `DES` with the absolute path to the Linux 2D checkout including submodules and `3x3-C/lib3x3.a`. Run from the study directory. These runs are part of the [22-case archive](./nucleation.md#vary-the-friction-parameters). Reuse existing files. The shared `front_metrics.py` extraction needs all 22 cases. The [accuracy checks](../../../benchmarks/faults-friction/rsf/numerical-accuracy.md#reproduce-the-checks) use the additional files in `results/checks`.
+Export `DES` with the absolute path to the Linux 2D checkout including submodules and `3x3-C/lib3x3.a`. Run from the study directory. These runs are part of the [22-case archive](./nucleation.md#vary-the-friction-parameters). Reuse existing files. The shared `front_metrics.py` extraction needs all 22 cases. The [accuracy checks](./numerical-accuracy.md#reproduce-the-checks) use the additional files in `results/checks`.
 
 <details>
 <summary>Full input · slip at a/b = 0.5, 0.6 and 0.7</summary>

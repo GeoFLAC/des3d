@@ -50,15 +50,8 @@ Lee, Tan & Chang (2024), cut down so that each run takes about 5 minutes on
 
 ## Prerequisites
 
-- ✅ DynEarthSol compiled in 2D, `make ndims=2` (a source tree from before
-  late November 2026 needs `make ndims=2 usemmg=1`); see
-  [Build](../../getting-started/installation.md), [Running DES3D](../../getting-started/run.md) and
-  [Adaptive mesh refinement with MMG](../../user-guide/numerical-controls/mmg.md). MMG refines the mesh
-  along the faults as they form
-- ✅ A DynEarthSol version that includes
-  [PR #113](https://github.com/GeoFLAC/DynEarthSol/pull/113), which makes
-  `remeshing_option = 12` work. Without it the first MMG remesh scatters the
-  mesh (see [Troubleshooting](#troubleshooting))
+- ✅ DynEarthSol compiled in 2D, `make ndims=2`; see
+  [Build](../../getting-started/installation.md)
 - ✅ Python 3 with `numpy` and `matplotlib` for the plots, and optionally
   [ParaView](https://www.paraview.org/) with `2vtk.py`; see
   [Visualizing outputs](../../getting-started/visualize.md)
@@ -273,14 +266,10 @@ back to vertical at the position of its top.
 
 ### What sets the cost
 
-With the default quasi-static scheme, the time step is
-
-```
-dt = 0.5 × (smallest element height) / (push velocity × inertial_scaling)
-```
-
-so the number of steps for a given shortening does not depend on the push
-velocity:
+The explicit solver's time step is set by the smallest element and by
+`inertial_scaling`, as [Quasi-static with the explicit
+solver](../fundamentals/explicit-solver.md) explains, so the number of steps
+for a given shortening does not depend on the push velocity:
 
 ```
 steps ≈ 2 × shortening × inertial_scaling / (smallest element height)
@@ -293,9 +282,8 @@ and how small elements may get (`resolution` and `smallest_size`). The DES
 default `inertial_scaling = 1e5` would need 30 million steps; this tutorial
 uses 3e3.
 
-Is 3e3 enough for a quasi-static solution? DES solves the dynamic equations
-with the density scaled up, and a smaller `inertial_scaling` lets inertia
-matter more. Rerun with 1e4 to 100 kyr (3.4 times the steps) and the wedge is
+Is 3e3 enough for a quasi-static solution? A smaller `inertial_scaling` lets
+inertia matter more ([Mass scaling](../../theory/solution-scheme/massscaling.md)). Rerun with 1e4 to 100 kyr (3.4 times the steps) and the wedge is
 the same to within 0.3 km of width and 0.1 km of height; the one difference is
 that the second thrust breaks 10 kyr earlier, in the same place. When a
 thrust nucleates is sensitive to small differences like this one, where it
@@ -396,7 +384,7 @@ Section by section:
   above).
 - **`[bc]`** pushes the left wall, tapered across the decollement, against a
   free-slip right wall over a no-slip base. `bottom_shear_zone_thickness` is in
-  metres (`--help` said km before PR #113). The Winkler foundation is off
+  metres. The Winkler foundation is off
   because the base is fixed, and water loading is off because the surface
   stays above sea level.
 - **`[ic]`** makes two horizontal layers. `mattype_layer_depths` is a fraction
@@ -405,6 +393,16 @@ Section by section:
 - **`[mat]`** has the brittle layer (index 0) and the decollement (index 1).
   The decollement friction is constant, `friction_angle0 = friction_angle1`,
   and its cohesion softens like the layer's.
+
+**Materials and markers.** A material is an index into every `[mat]` list:
+`rho0 = [2600, 2600]` gives material 0, then material 1, so each list needs
+`num_materials` entries. The materials ride on markers, several in each
+element, which move with the rock and keep their material through remeshing.
+An element's properties are averages over its markers, so an element that a
+layer boundary cuts mixes the two materials.
+[Markers and phase changes](../../theory/markers-phase-changes.md#markers)
+and [Several materials in one element](../../theory/rheology.md#several-materials-in-one-element)
+give the details.
 
 The parameters you will change most often:
 
@@ -678,8 +676,6 @@ All rows were observed while building this tutorial.
 
 | Symptom | Cause and fix |
 |---------|---------------|
-| After the first remesh, `dt` jumps to about 5e5 yr and the run ends at once, with `prepare_interpolation` warnings | An MMG build of DynEarthSol without [PR #113](https://github.com/GeoFLAC/DynEarthSol/pull/113), where `remeshing_option = 12` scatters the mesh. Update DynEarthSol |
-| The node count drops by half at the first remesh and plastic strain is spread over the whole wedge, with no discrete thrusts | A build without MMG and without [PR #113](https://github.com/GeoFLAC/DynEarthSol/pull/113): each remesh deletes interior nodes. Update DynEarthSol |
 | `Error: tangled mesh (post-remesh): boundary segments ... cross` on the pushing wall | The push was tapered with `vbc_x1 = 1` and the `vbc_val_x1_ratio*` table, which leaves the vertical velocity of the wall free; the wall folds over itself in the decollement. Push from the left wall with `vbc_x0 = 3`, which fixes it |
 | Strain diffuse even with the fix | The mesh is too coarse: thrusts need several elements across the 3 km layer. Keep `resolution` at 250 or below, which starts at edges of about 360 m and lets MMG refine the faults to about 180 m |
 | The run takes much longer than 5 minutes | `inertial_scaling` left at the default 1e5 (33 times the steps), or `smallest_size` lowered |

@@ -1,5 +1,6 @@
 ---
-sidebar_position: 8
+slug: /tutorial/tectonics/rsf/pulse-tip
+sidebar_position: 11
 title: "Does the slip-law pulse follow the crack-tip solution?"
 ---
 
@@ -9,7 +10,7 @@ title: "Does the slip-law pulse follow the crack-tip solution?"
 
 ## Follow each pulse in the laboratory frame
 
-![Columns for a/b of 0.8, 0.9 and 0.95, with slip rate, accumulated slip, stress change and state in each column](./img/rsf/pulse_fields.png)
+![Columns for a/b of 0.8, 0.9 and 0.95, with slip rate, accumulated slip, stress change and state in each column](./img/pulse_fields.png)
 
 Use the [periodic interface](./nucleation.md) and the same initial draw in all columns. Each color marks the first crossing of a target peak speed. Columns cover different distances with the same horizontal scale. Read down a column at one fixed $x$. The peak of $V$ passes a point, the slip remains, and the stress changes sign relative to its earlier value.
 
@@ -19,22 +20,22 @@ Between peak speeds of $10^{-6}$ and $10^{-2}$ m/s, the velocity maximum moves b
 
 ## Align the pulses on their stress peaks
 
-![Slip behind the stress maximum before and after scaling by the square root of the logarithmic velocity ratio](./img/rsf/pulse_tip.png)
+![Slip behind the stress maximum before and after scaling by the square root of the logarithmic velocity ratio](./img/pulse_tip.png)
 
 For each snapshot, interpolate the **shear stress maximum** using a parabola through three grid points. Define $x'>0$ behind this tip, reversing the axis for right-moving fronts. The top row subtracts the slip at the tip from the slip at each point behind it. The lower row also divides by $\sqrt{\ln R_i}$. The dashed line is the leading near-tip prediction, extended across the window to show where it breaks down. Use targets from $10^{-5}$ m/s at 0.8 and from $10^{-6}$ m/s at 0.9 and 0.95. The figure shows decade crossings. The archive retains quarter decades.
 
-The stress peak, the velocity peak and the [elastic stressing-rate peaks](../../../benchmarks/faults-friction/rsf/expanding-patch.md) are three distinct measurements. For the final fine-grid snapshots the stress maximum is ahead of the speed maximum by 6.54, 5.79 and 4.82 cells respectively. We use the sign of this separation to orient the profiles.
+The stress peak, the velocity peak and the [elastic stressing-rate peaks](./expanding-patch.md) are three distinct measurements. For the final fine-grid snapshots the stress maximum is ahead of the speed maximum by 6.54, 5.79 and 4.82 cells respectively. We use the sign of this separation to orient the profiles.
 
 ## Derive the amplitude without fitting
 
-Let $\theta_i$ be the state just ahead of the front, and approximate the rapid local speed change by a step to $V_{\max}$. Define $R_i=V_{\max}\theta_i/D_c>1$. Under that approximation the [slip-law response](../../../benchmarks/faults-friction/rsf/reciprocal-steps.md) above steady strength is $b\sigma\ln(R_i)e^{-\delta/D_c}$. Its area gives the estimate
+Let $\theta_i$ be the state just ahead of the front, and approximate the rapid local speed change by a step to $V_{\max}$. Define $R_i=V_{\max}\theta_i/D_c>1$. Under that approximation the [slip-law response](./reciprocal-steps.md) above steady strength is $b\sigma\ln(R_i)e^{-\delta/D_c}$. Its area gives the estimate
 
 $$
 G_c^{\rm step}\simeq b\sigma\ln R_i\int_0^\infty e^{-\delta/D_c}\,d\delta
 =b\sigma D_c\ln R_i .
 $$
 
-To obtain the elastic prefactor, take a mode II crack of half-length $L$ under uniform stress drop $\Delta\tau$. The first sine mode of the [half-space operator](../../../benchmarks/faults-friction/rsf/fixed-patch.md) maps $\sqrt{1-\xi^2}$ to $T=-1$. Multiplying by $2L\Delta\tau/G'$ gives the slip producing that drop. At $x=L-x'$,
+To obtain the elastic prefactor, take a mode II crack of half-length $L$ under uniform stress drop $\Delta\tau$. The first sine mode of the [half-space operator](./fixed-patch.md) maps $\sqrt{1-\xi^2}$ to $T=-1$. Multiplying by $2L\Delta\tau/G'$ gives the slip producing that drop. At $x=L-x'$,
 
 $$
 \delta(x)=\frac{2\Delta\tau}{G'}\sqrt{L^2-x^2}
@@ -67,7 +68,7 @@ Use the [shared run commands](./nucleation.md#vary-the-friction-parameters). In 
 
 ## Does the tip approximation describe the material history?
 
-![The global speed during local peak stress and the slip predicted from two work estimates](./img/rsf/pulse_history.png)
+![The global speed during local peak stress and the slip predicted from two work estimates](./img/pulse_history.png)
 
 **a** At the 10 mm/s observation identify the material point $0.5L_b$ behind the stress peak. Read the global maximum speed when this site experienced peak stress. For $a/b=0.8$ it was only $8.4\times10^{-6}$ m/s ($0.0084$ mm/s). The front has accelerated by a factor of about 1,200 since then. The factors at 0.9 and 0.95 are about 6 and 1.9. These are ratios of global speeds, not the local velocity jump.
 
@@ -81,13 +82,13 @@ Use the [shared run commands](./nucleation.md#vary-the-friction-parameters). In 
 
 The slope is $\ln[\delta'(0.75L_b)/\delta'(0.25L_b)]/\ln 3$. A square root gives 0.5. At 0.8 even the shape differs substantially. At 0.9 and 0.95 the slope is closer, but the stress minimum is only $0.367L_b$ and $0.422L_b$ behind the tip. The measurement is close to the weakening region. The required separation of scales is weak.
 
-Using the measured local work reduces the amplitude discrepancy at 0.8, but leaves differences of roughly 9–11% over the three runs. This substitution tests sensitivity. It cannot identify $G_c$ from $W_b$. At 0.8, refining both grids from 128 to 256 changes the normalized amplitude from 1.0678 to 1.0690, still far from 1.596. The [mesh tests](../../../benchmarks/faults-friction/rsf/numerical-accuracy.md) separate this persistent discrepancy from the discretization error.
+Using the measured local work reduces the amplitude discrepancy at 0.8, but leaves differences of roughly 9–11% over the three runs. This substitution tests sensitivity. It cannot identify $G_c$ from $W_b$. At 0.8, refining both grids from 128 to 256 changes the normalized amplitude from 1.0678 to 1.0690, still far from 1.596. The [mesh tests](./numerical-accuracy.md) separate this persistent discrepancy from the discretization error.
 
 ## Run and check
 
 [Download the study files](/downloads/rsf/slider-nucleation.zip) and run the commands from the extracted directory. The bundle README gives the DynEarthSol revision and build settings.
 
-Export `DES` with the absolute path to the Linux 2D checkout including submodules and `3x3-C/lib3x3.a`. Run from the study directory. These runs are part of the [22-case archive](./nucleation.md#vary-the-friction-parameters). Reuse existing files. The shared `front_metrics.py` extraction needs all 22 cases. The [accuracy checks](../../../benchmarks/faults-friction/rsf/numerical-accuracy.md#reproduce-the-checks) use the additional files in `results/checks`.
+Export `DES` with the absolute path to the Linux 2D checkout including submodules and `3x3-C/lib3x3.a`. Run from the study directory. These runs are part of the [22-case archive](./nucleation.md#vary-the-friction-parameters). Reuse existing files. The shared `front_metrics.py` extraction needs all 22 cases. The [accuracy checks](./numerical-accuracy.md#reproduce-the-checks) use the additional files in `results/checks`.
 
 <details>
 <summary>Full input · slip at a/b = 0.8, 0.9 and 0.95</summary>
@@ -114,7 +115,7 @@ done
 <details>
 <summary>Additional input · 256-cell pulse and elastic refinement</summary>
 
-Keep the build from the first block. The first pair doubles both grids at $a/b=0.8$. The last run refines only the elastic mesh. Compare it with the [128-sample spectral reference](../../../benchmarks/faults-friction/rsf/elastic-kernel.md#run-and-check).
+Keep the build from the first block. The first pair doubles both grids at $a/b=0.8$. The last run refines only the elastic mesh. Compare it with the [128-sample spectral reference](./elastic-kernel.md#run-and-check).
 
 ```sh
 set -eu

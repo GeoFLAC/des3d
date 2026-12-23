@@ -157,10 +157,12 @@ const config: Config = {
       },
       items: [
         {to: '/docs/intro', position: 'left', label: 'Overview'},
+        {to: '/docs/getting-started/quickstart', position: 'left', label: 'Quickstart'},
         {to: '/docs/category/getting-started', position: 'left', label: 'Getting started'},
-        {to: '/docs/category/user-guide', position: 'left', label: 'User guide'},
         {to: '/docs/category/tutorial', position: 'left', label: 'Tutorials'},
+        {to: '/docs/category/user-guide', position: 'left', label: 'User guide'},
         {to: '/docs/category/theory', position: 'left', label: 'Theory'},
+        {to: '/docs/benchmarks', position: 'left', label: 'Benchmarks'},
         {to: '/docs/category/reference', position: 'left', label: 'Reference'},
         {
           type: 'docsVersionDropdown',
@@ -186,10 +188,12 @@ const config: Config = {
           title: 'Documentation',
           items: [
             {label: 'Overview', to: '/docs/intro'},
+            {label: 'Quickstart', to: '/docs/getting-started/quickstart'},
             {label: 'Getting started', to: '/docs/category/getting-started'},
-            {label: 'User guide', to: '/docs/category/user-guide'},
             {label: 'Tutorials', to: '/docs/category/tutorial'},
+            {label: 'User guide', to: '/docs/category/user-guide'},
             {label: 'Theory', to: '/docs/category/theory'},
+            {label: 'Benchmarks', to: '/docs/benchmarks'},
             {label: 'Reference', to: '/docs/category/reference'},
             {label: 'Developer guide', to: '/docs/category/developer-guide'},
           ],

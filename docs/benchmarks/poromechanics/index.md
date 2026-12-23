@@ -12,7 +12,7 @@ Saturated poromechanics is part of DynEarthSol since [GeoFLAC/DynEarthSol#134](h
 
 Benchmarks of coupled fluid flow, heat and deformation in DES. Each page sets up one problem, gives the input file and the commands to run it, says which output to look at, and compares the result with an analytical or independent reference solution, with the limits of that comparison.
 
-The applications built on these checks, slides, rapid drawdown, embankment stability and land subsidence, are in the [Groundwater and slopes](../../tutorial/groundwater-slopes/embankment.md) tutorials.
+The applications built on these checks, slides, rapid drawdown, embankment stability and land subsidence, compare DES with limit-equilibrium and analytical estimates in [Slopes and land subsidence](./slopes/embankment.md).
 
 Every example ships its input file and any mesh or restart files it needs, so it runs as is with DES built from this source. See [Running the examples](./running.md).
 

@@ -21,7 +21,7 @@ which differ only in those parameters, for 1000 years each:
 
 The same model also shows how global velocity scaling carries one
 simulation through centuries of loading and seconds of rupture. See
-[rate-and-state friction](../../../theory/rsf/index.md) for the
+[rate-and-state friction](../../theory/rsf/index.md) for the
 equations and for global velocity scaling.
 
 :::info At a glance
@@ -30,15 +30,15 @@ equations and for global velocity scaling.
 | --- | --- |
 | Dimension | 2D |
 | Build | `make ndims=2` |
-| Run time | about 10 minutes per case on 3 threads |
+| Run time | about 8 minutes per case on 3 threads |
 | Inputs | `examples/rate_and_state_friction/` in the DynEarthSol repository |
-| Checked with | DynEarthSol `68cc2a0` |
+| Checked with | DynEarthSol `f074408` |
 
 :::
 
 ## Setup
 
-![Model setup](../../img/rsf/cycles-setup.png)
+![Model setup](../img/rsf/cycles-setup.png)
 
 *Figure 1.* The model, with depth exaggerated twice. The top moves right at
 the loading rate and the base is fixed. P is the monitor point on the top
@@ -59,7 +59,7 @@ of the band at x = 50 km.
 The `.poly` file divides the band into three regions (material IDs 3, 2, 1
 from left to right) so that the central 10 km can be given different
 friction. In these examples all band materials share the same $a$ and $b$.
-[Making a complex mesh with `.poly` file](../../../user-guide/model-setup/poly-meshes.md) explains the `.poly` format.
+[Making a complex mesh with `.poly` file](../../user-guide/model-setup/poly-meshes.md) explains the `.poly` format.
 
 ## Input and how to run
 
@@ -72,8 +72,8 @@ python3 plot_rsf_time_series.py -o rsf_time_series.png
 ```
 
 The runner creates one output folder per case and runs the three inputs one
-after another. On a laptop each case takes about 10 minutes with three
-OpenMP threads (`OMP_NUM_THREADS=3`). You can also run a single case
+after another. Each case takes about 8 minutes with three OpenMP threads
+(`OMP_NUM_THREADS=3`) on an Intel i7-10700. You can also run a single case
 directly:
 
 ```bash
@@ -122,8 +122,9 @@ Each case writes to its own folder (`ep_rsf_eq/`, `ep_rsf_creep/`,
 `ep_rsf_creep_largeDc/`):
 
 - `<case>.save.*.vtkhdf` field frames: one every 100 years, plus one every 500
-  steps while an event is under way. Every frame can also be restarted from. The earthquake case has 40 frames
-  (about 0.7 GB), the creep cases 11 (about 0.2 GB).
+  steps while an event is under way. Every frame can also be restarted from.
+  The earthquake case has 39 frames (about 0.4 GB), the creep cases 11
+  (about 0.1 GB).
 - `<case>.info`: one line per frame with the step, time (s) and time step
   (s).
 - `monitor_point_0.csv`: the history at P every 10 steps, with
@@ -146,7 +147,7 @@ print(f'{speed.max():.2f} m/s peak; dt from {dt.min():.2g} to {dt.max():.2g} s')
 
 ## Result
 
-![Thousand-year histories](../../img/rsf/cycles-history.png)
+![Thousand-year histories](../img/rsf/cycles-history.png)
 
 *Figure 2.* Histories at P for the three cases: (a) speed, (b) shear stress
 σxz, (c) friction coefficient, (d) state variable.
@@ -160,35 +161,35 @@ column.
 **After yield (from about 620 years)** the cases separate:
 
 - **Velocity strengthening** ($a-b>0$). The band creeps at the loading rate
-  and the shear stress stays near 57 MPa. Any acceleration raises friction
+  and the shear stress stays between 58 and 60 MPa. Any acceleration raises friction
   and damps itself.
 - **Velocity weakening** ($a-b<0$, $D_c$ = 1 mm). The band fails in three
-  earthquakes, at 632, 791 and 950 years, about 159 years apart. Peak speed
-  at P is 0.7–1.6 m/s. Shear stress at P drops by 11–21 MPa in each event
+  earthquakes, at 630, 789 and 951 years, 159–161 years apart. Peak speed
+  at P is 1.2–1.7 m/s. Shear stress at P drops by 14–16 MPa in each event
   and then reloads.
 - **Velocity weakening with large $D_c$** (100 mm). The band yields and then
-  creeps while its stress slowly declines, from 59 to 53 MPa by 1000 years.
-  No event occurs. With a 100 times larger $D_c$, weakening is spread over
+  creeps. Its stress still rises, to 61.5 MPa near 720 years, and then slowly
+  declines, to 58 MPa by 1000 years. No event occurs. With a 100 times larger $D_c$, weakening is spread over
   100 times more slip, and the critical stiffness $k_c=(b-a)\sigma/D_c$
   falls by the same factor, which favours stable sliding.
 
-![First earthquake](../../img/rsf/cycles-event.png)
+![First earthquake](../img/rsf/cycles-event.png)
 
 *Figure 3.* The first earthquake at P, from 400 s before to 300 s after
 peak speed: (a) speed, (b) shear stress, (c) friction coefficient.
 
-**Inside an event.** Speed at P rises from about $10^{-5}$ m/s to 1.6 m/s
+**Inside an event.** Speed at P rises from about $10^{-5}$ m/s to 1.7 m/s
 in the last few seconds before the peak, and stays above 1 mm/s for about
-12 s. The friction coefficient
+24 s. The friction coefficient
 falls from 0.55 to near zero at peak slip rate, because the state collapses
 as the band slips many times $D_c$. It then heals back toward 0.45–0.47
-within minutes as slip slows. The shear stress swings below its final value
-and settles at 35 MPa, a static drop of about 21 MPa.
+within minutes as slip slows. The shear stress swings down to about 27 MPa
+and settles at 45 MPa, a static drop of about 14 MPa.
 
 **Global velocity scaling at work.** In the earthquake case the time step
 ranges from $3.9\times10^{5}$ s (4.5 days) during loading to
 $4.7\times10^{-3}$ s at peak slip, a factor of $10^{8}$. Each event takes
-about 2300–2700 steps; the whole 1000-year run takes 98,000 steps. Without
+about 3900–6200 steps; the whole 1000-year run takes 98,000 steps. Without
 the scaling the run would need about $10^{13}$ steps at the event time step.
 
 ## Things to try
@@ -204,10 +205,10 @@ the scaling the run would need about $10^{13}$ steps at the event time step.
 - **Record seismic moment.** Set `sim.seismic_moment_calculate_output = yes`
   to write each event's start and end times and moment to
   `seismic_moment_magnitude.txt`. The moment is per unit length out of the
-  plane in 2D (see [Earthquake output](../../../theory/rsf/index.md#earthquake-output)).
-  Each of the three earthquakes gives about $1.5\times10^{16}$ N·m/m, that
-  is 5 m of average slip on the 100 km layer; it is followed by a few short
-  entries five to seven orders of magnitude smaller, as the speed crosses the
+  plane in 2D (see [Earthquake output](../../theory/rsf/index.md#earthquake-output)).
+  The three earthquakes give $1.2$–$1.6\times10^{16}$ N·m/m, that is 4–5.5 m
+  of average slip on the 100 km layer; each is followed by five to seven short
+  entries six to seven orders of magnitude smaller, as the speed crosses the
   thresholds again while the model rings down.
 - **Limit the state change per step.** Add
   `control.rsf_slip_rate_projection_option = 1` and
@@ -221,8 +222,8 @@ the scaling the run would need about $10^{13}$ steps at the event time step.
 - **Resolution.** The band elements (about 215 m) are much larger than the
   nucleation length $L_b = G'D_c/(b\sigma)$ of the 1 mm case, about 20 m
   for the lithostatic normal stress at 5 km depth. Event timing and size here are mesh
-  dependent. In the first event the state also reaches its lower bound of
-  $10^{-12}$ s.
+  dependent. In the first two events the state also reaches its lower bound
+  of $10^{-12}$ s.
 - **Damped inertia.** Force damping stays on during events, and the
   default shear wave-speed cap keeps the scaled density above the physical
   density. The ruptures are therefore damped, quasi-dynamic events, not

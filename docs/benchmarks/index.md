@@ -32,15 +32,20 @@ listed below.
 | [Reciprocal velocity steps](./faults-friction/rsf/reciprocal-steps.md) | Aging and slip relaxation for equal and opposite log-speed steps | [Study bundle](/downloads/rsf/slider-nucleation.zip) |
 | [Critical slider stiffness](./faults-friction/rsf/critical-stiffness.md) | Linear stability and independent integration of Ruina’s single-state slider | [Study bundle](/downloads/rsf/slider-nucleation.zip) |
 | [Elastic layers and a slider](./faults-friction/rsf/slider-equivalence.md) | Series stiffness and the uniform-slip solution | [Study bundle](/downloads/rsf/slider-nucleation.zip) |
+| [Stepping the drive speed versus prescribing slip](./faults-friction/rsf/drive-vs-slip.md) | Load-point control of a spring slider against a prescribed cell, from the same friction law | [Study bundle](/downloads/rsf/slider-nucleation.zip) |
+| [Local slip when the mean stiffness is matched](./faults-friction/rsf/lateral-stiffness.md) | The first departure from uniform slip of a fault with the slider's stiffness | [Study bundle](/downloads/rsf/slider-nucleation.zip) |
 | [Periodic fault elasticity](./faults-friction/rsf/elastic-kernel.md) | Plane-strain Fourier stiffness for each wavelength | [Study bundle](/downloads/rsf/slider-nucleation.zip) |
+| [Expanding and migrating nucleation zones](./faults-friction/rsf/nucleation.md) | The contrast of Ampuero and Rubin (2008) between aging-law and slip-law nucleation on a periodic fault | [Study bundle](/downloads/rsf/slider-nucleation.zip) |
 | [Fixed aging patch](./faults-friction/rsf/fixed-patch.md) | No-healing solution for the patch length and central stiffness | [Study bundle](/downloads/rsf/slider-nucleation.zip) |
 | [Expanding aging patch](./faults-friction/rsf/expanding-patch.md) | Large-speed estimates for length and midpoint state | [Study bundle](/downloads/rsf/slider-nucleation.zip) |
+| [When does a slip-law patch start to migrate?](./faults-friction/rsf/slip-acceleration.md) | A local acceleration diagnostic for the slip-law patch | [Study bundle](/downloads/rsf/slider-nucleation.zip) |
+| [Does the slip-law pulse follow the crack-tip solution?](./faults-friction/rsf/pulse-tip.md) | The crack-tip amplitude of a migrating slip pulse, derived without fitting | [Study bundle](/downloads/rsf/slider-nucleation.zip) |
 | [Numerical accuracy](./faults-friction/rsf/numerical-accuracy.md) | Grid and time-step checks against spectral and analytical solutions | [Study bundle](/downloads/rsf/slider-nucleation.zip) |
 | [Fault-zone heating at fixed normal traction](./faults-friction/fault-heat.md) | Thermal weakening by shear heating: shear resistance, temperature and pore pressure against a differential reference | `benchmarks/poromechanics/` |
 | [Buried fault in an elastic half-space](./faults-friction/prescribed-slip/okada.md) | Okada's displacement for prescribed strike slip and thrust in 3D and 2D, with a split-node PyLith model | `benchmarks/prescribed_slip_okada/` |
 | [Strike slip in layered crust](./faults-friction/prescribed-slip/layered.md) | STATIC1D surface displacement and the change made by the layers | [Study bundle](/downloads/prescribed-slip/prescribed-slip.zip) |
 | [Relaxation after a buried thrust](./faults-friction/prescribed-slip/maxwell.md) | Viscoelastic half-space solution and PyLith over one Maxwell time | [Study bundle](/downloads/prescribed-slip/prescribed-slip.zip) |
-| [Poromechanics](./poromechanics/index.md) | Consolidation, groundwater and unsaturated flow, openings, injection and heat transport against analytical and independent solutions | `benchmarks/poromechanics/`, `tests/functional/hydromechanics/` |
+| [Poromechanics](./poromechanics/index.md) | Consolidation, groundwater and unsaturated flow, openings, injection, heat transport, and slopes and land subsidence, against analytical, limit-equilibrium and independent solutions | `benchmarks/poromechanics/`, `tests/functional/hydromechanics/` |
 
 ## Other comparisons with reference solutions
 

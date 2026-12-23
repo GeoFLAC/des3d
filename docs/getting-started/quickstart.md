@@ -1,5 +1,5 @@
 ---
-sidebar_position: 3
+sidebar_position: 2
 slug: /getting-started/quickstart
 title: Quickstart
 description: Build DynEarthSol, run a small 2D rifting model in a few minutes, and look at the fault it forms.
@@ -51,6 +51,8 @@ status line as it goes and finishes with a timing summary.
 
 The weak zone seeds a fault. Cohesion softening then concentrates further
 slip on it, and the mesh is rebuilt as it distorts.
+[Rifting a brittle crust: a core complex](../tutorial/tectonics/core-complex.md)
+explains each setting of this model and runs it further.
 
 ## 3. Look at the output
 

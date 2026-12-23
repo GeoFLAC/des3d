@@ -1,5 +1,5 @@
 ---
-sidebar_position: 6
+sidebar_position: 9
 title: "How long is an expanding aging-law patch?"
 ---
 
@@ -13,7 +13,7 @@ title: "How long is an expanding aging-law patch?"
 
 ## Two length measurements on the same snapshot
 
-Use the [periodic mode II setup](../../../tutorial/tectonics/rsf/nucleation.md), aging law, $L_b=4.624$ m, remote stress rate 0.01 Pa/s and initial $\Omega$ drawn uniformly on $[0,1)$ with seed 2008. The top panels show the same fine-grid snapshot at a peak speed of 10 mm/s.
+Use the [periodic mode II setup](./nucleation.md), aging law, $L_b=4.624$ m, remote stress rate 0.01 Pa/s and initial $\Omega$ drawn uniformly on $[0,1)$ with seed 2008. The top panels show the same fine-grid snapshot at a peak speed of 10 mm/s.
 
 1. Apply the stored [elastic kernel](./elastic-kernel.md) to the velocity. It returns $\dot\tau_{el}/(b\sigma)$ in inverse seconds. Uniform loading has no effect on the peak positions.
 2. Unwrap the period about the velocity maximum. Find the highest positive stressing rate on either side. Refine each grid maximum by fitting a parabola through the point and its two neighbors. For samples $y_-,y_0,y_+$, the vertex offset in cells is $(y_--y_+)/[2(y_--2y_0+y_+)]$.
@@ -80,7 +80,7 @@ For nearly constant $C_\Omega$, $d(1/V)/dt=-C_\Omega/D_c$ gives the extrapolated
 
 At 0.5 the predicted length even falls below the fixed-patch scale. At 0.9 the predicted full length occupies about half the periodic domain. Both limits call for caution. These finite-speed snapshots cannot establish convergence to an infinite-domain asymptote.
 
-Use the [shared run commands](../../../tutorial/tectonics/rsf/nucleation.md#vary-the-friction-parameters). The reported fine-grid fields are `L_Lb` and `omega_center` in `output/front_metrics.csv`. At 0.8 the coarse-grid values are 4.584 and 1.561. A [slip-law pulse](../../../tutorial/tectonics/rsf/pulse-tip.md) requires a different edge diagnostic.
+Use the [shared run commands](./nucleation.md#vary-the-friction-parameters). The reported fine-grid fields are `L_Lb` and `omega_center` in `output/front_metrics.csv`. At 0.8 the coarse-grid values are 4.584 and 1.561. A [slip-law pulse](./pulse-tip.md) requires a different edge diagnostic.
 
 ## Separate the loading history from the mesh error
 
@@ -108,7 +108,7 @@ The final row matches the paper's Fig. 8 observation speed. Its length still fal
 
 [Download the study files](/downloads/rsf/slider-nucleation.zip) and run the commands from the extracted directory. The bundle README gives the DynEarthSol revision and build settings.
 
-Export `DES` with the absolute path to the Linux 2D checkout including submodules and `3x3-C/lib3x3.a`. Run from the study directory. These runs are part of the [22-case archive](../../../tutorial/tectonics/rsf/nucleation.md#vary-the-friction-parameters). Reuse existing files. The shared `front_metrics.py` extraction needs all 22 cases. The [accuracy checks](./numerical-accuracy.md#reproduce-the-checks) use the additional files in `results/checks`.
+Export `DES` with the absolute path to the Linux 2D checkout including submodules and `3x3-C/lib3x3.a`. Run from the study directory. These runs are part of the [22-case archive](./nucleation.md#vary-the-friction-parameters). Reuse existing files. The shared `front_metrics.py` extraction needs all 22 cases. The [accuracy checks](./numerical-accuracy.md#reproduce-the-checks) use the additional files in `results/checks`.
 
 <details>
 <summary>Full input · aging at a/b = 0.5, 0.7, 0.8 and 0.9</summary>

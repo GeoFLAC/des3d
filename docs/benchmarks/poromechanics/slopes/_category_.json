@@ -1,0 +1,9 @@
+{
+  "label": "Slopes and land subsidence",
+  "position": 8.5,
+  "link": {
+    "type": "generated-index",
+    "slug": "/category/poromechanics-slopes",
+    "description": "Slides, rainfall, rapid drawdown, embankment stability and pumping subsidence: DES against limit-equilibrium and analytical estimates"
+  }
+}

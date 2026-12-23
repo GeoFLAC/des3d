@@ -26,7 +26,7 @@ u-\delta=\sum_i h_i\Delta\gamma_i=\Delta\tau\sum_i h_i/G_i,
 \qquad k_{\rm eff}=\left(\sum_i h_i/G_i\right)^{-1}.
 $$
 
-Differentiation gives $\dot\tau=k_{\rm eff}(U-V)$. The homogeneous case gives $G/(2H)$. With $G=8.67$ GPa, this equals $8k_c$ for $k_c=(b-a)\sigma/D_c$. The complete nonlinear traction and slip histories follow the [same slider equations](../../../tutorial/tectonics/rsf/drive-vs-slip.md) as long as uniformity persists.
+Differentiation gives $\dot\tau=k_{\rm eff}(U-V)$. The homogeneous case gives $G/(2H)$. With $G=8.67$ GPa, this equals $8k_c$ for $k_c=(b-a)\sigma/D_c$. The complete nonlinear traction and slip histories follow the [same slider equations](./drive-vs-slip.md) as long as uniformity persists.
 
 The displacement fraction across the soft part is its compliance fraction. With $G_{\rm in}=G_{\rm out}/4$,
 
@@ -69,4 +69,4 @@ for case in ("uniform", "layered"):
 
 </details>
 
-The NPZ files store `stress_error_MPa` and the locked shear field `gamma`. For the full suite, `compare.py` computes `shear_fraction` from that field and writes it to `output/layer_summary.csv`. At matched load displacement, maximum absolute stress differences from the independent DOP853 slider were 0.0000125 MPa and 0.0000512 MPa. The separate locked test gave 25% and 57.1% of displacement in the inner quarter. A single effective stiffness does not uniquely determine that partition. See [lateral variation](../../../tutorial/tectonics/rsf/lateral-stiffness.md) for the first loss of uniformity.
+The NPZ files store `stress_error_MPa` and the locked shear field `gamma`. For the full suite, `compare.py` computes `shear_fraction` from that field and writes it to `output/layer_summary.csv`. At matched load displacement, maximum absolute stress differences from the independent DOP853 slider were 0.0000125 MPa and 0.0000512 MPa. The separate locked test gave 25% and 57.1% of displacement in the inner quarter. A single effective stiffness does not uniquely determine that partition. See [lateral variation](./lateral-stiffness.md) for the first loss of uniformity.

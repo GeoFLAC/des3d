@@ -27,8 +27,8 @@ Two related questions are covered in this section.
   point on a slipping fault.
 
 Check the law [in simple shear](../../benchmarks/faults-friction/simple-shear.md)
-or follow the tutorials on [earthquake cycles](../../tutorial/tectonics/rsf/earthquake-cycles.md)
-and [slip events in a shear band](../../tutorial/tectonics/rsf/rate-state-friction.mdx).
+or follow the tutorials on [earthquake cycles](../../tutorial/rsf/earthquake-cycles.md)
+and [slip events in a shear band](../../tutorial/rsf/rate-state-friction.mdx).
 
 ## Friction law
 
@@ -87,7 +87,7 @@ weakening and can become unstable
 With `0` the friction follows the current slip rate instantly. This is
 steady-state friction and needs no $D_c$.
 
-The [spring-slider tutorial](../../tutorial/tectonics/rsf/drive-vs-slip.md)
+The [spring-slider benchmark](../../benchmarks/faults-friction/rsf/drive-vs-slip.md)
 compares a drive step with a prescribed slip rate.
 
 ## Slip rate in a continuum element
