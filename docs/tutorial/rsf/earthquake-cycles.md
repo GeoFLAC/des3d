@@ -21,7 +21,7 @@ which differ only in those parameters, for 1000 years each:
 
 The same model also shows how global velocity scaling carries one
 simulation through centuries of loading and seconds of rupture. See
-[rate-and-state friction](../../../theory/rsf/index.md) for the
+[rate-and-state friction](../../theory/rsf/index.md) for the
 equations and for global velocity scaling.
 
 :::info At a glance
@@ -38,7 +38,7 @@ equations and for global velocity scaling.
 
 ## Setup
 
-![Model setup](../../img/rsf/cycles-setup.png)
+![Model setup](../img/rsf/cycles-setup.png)
 
 *Figure 1.* The model, with depth exaggerated twice. The top moves right at
 the loading rate and the base is fixed. P is the monitor point on the top
@@ -59,7 +59,7 @@ of the band at x = 50 km.
 The `.poly` file divides the band into three regions (material IDs 3, 2, 1
 from left to right) so that the central 10 km can be given different
 friction. In these examples all band materials share the same $a$ and $b$.
-[Making a complex mesh with `.poly` file](../../../user-guide/model-setup/poly-meshes.md) explains the `.poly` format.
+[Making a complex mesh with `.poly` file](../../user-guide/model-setup/poly-meshes.md) explains the `.poly` format.
 
 ## Input and how to run
 
@@ -146,7 +146,7 @@ print(f'{speed.max():.2f} m/s peak; dt from {dt.min():.2g} to {dt.max():.2g} s')
 
 ## Result
 
-![Thousand-year histories](../../img/rsf/cycles-history.png)
+![Thousand-year histories](../img/rsf/cycles-history.png)
 
 *Figure 2.* Histories at P for the three cases: (a) speed, (b) shear stress
 σxz, (c) friction coefficient, (d) state variable.
@@ -172,7 +172,7 @@ column.
   100 times more slip, and the critical stiffness $k_c=(b-a)\sigma/D_c$
   falls by the same factor, which favours stable sliding.
 
-![First earthquake](../../img/rsf/cycles-event.png)
+![First earthquake](../img/rsf/cycles-event.png)
 
 *Figure 3.* The first earthquake at P, from 400 s before to 300 s after
 peak speed: (a) speed, (b) shear stress, (c) friction coefficient.
@@ -204,7 +204,7 @@ the scaling the run would need about $10^{13}$ steps at the event time step.
 - **Record seismic moment.** Set `sim.seismic_moment_calculate_output = yes`
   to write each event's start and end times and moment to
   `seismic_moment_magnitude.txt`. The moment is per unit length out of the
-  plane in 2D (see [Earthquake output](../../../theory/rsf/index.md#earthquake-output)).
+  plane in 2D (see [Earthquake output](../../theory/rsf/index.md#earthquake-output)).
   Each of the three earthquakes gives about $1.5\times10^{16}$ N·m/m, that
   is 5 m of average slip on the 100 km layer; it is followed by a few short
   entries five to seven orders of magnitude smaller, as the speed crosses the

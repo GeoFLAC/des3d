@@ -198,4 +198,4 @@ dependence or the coupling between slip and elastic unloading that controls
 earthquake nucleation. Under PT, the prescribed motion balances the forces
 at the first iteration, so the PT run checks the accepted constitutive
 history, not iterative convergence. The [earthquake-cycle
-tutorial](../../tutorial/tectonics/rsf/earthquake-cycles.md) adds those effects.
+tutorial](../../tutorial/rsf/earthquake-cycles.md) adds those effects.

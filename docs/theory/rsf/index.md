@@ -27,8 +27,8 @@ Two related questions are covered in this section.
   point on a slipping fault.
 
 Check the law [in simple shear](../../benchmarks/faults-friction/simple-shear.md)
-or follow the tutorials on [earthquake cycles](../../tutorial/tectonics/rsf/earthquake-cycles.md)
-and [slip events in a shear band](../../tutorial/tectonics/rsf/rate-state-friction.mdx).
+or follow the tutorials on [earthquake cycles](../../tutorial/rsf/earthquake-cycles.md)
+and [slip events in a shear band](../../tutorial/rsf/rate-state-friction.mdx).
 
 ## Friction law
 

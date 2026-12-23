@@ -77,7 +77,7 @@ starting, ensure you have:
   model seeds a fault with a planar weak zone
 
 [Velocity boundary conditions (3D)](../../user-guide/model-setup/vbc-3d.md) and
-[Rate-and-state friction](./rsf/rate-state-friction.mdx) are not needed here: the
+[Rate-and-state friction](../rsf/rate-state-friction.mdx) are not needed here: the
 example is 2D with steady wall velocities and no earthquake cycles. The
 next tutorials, [Thermal structure: a lithospheric rift](./lithospheric-rift.md)
 and [Subduction](./subduction.md), build on this one; [Coupling with GoSPL](../advanced/couplinggospl.md) later

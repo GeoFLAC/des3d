@@ -69,7 +69,7 @@ Then, in any order:
 After *Quasi-static with the explicit solver*, and the
 [rate-and-state theory](../theory/rsf/index.md):
 
-1. [Slip events in a shear band](./tectonics/rsf/rate-state-friction.mdx).
-2. [Creep or earthquakes](./tectonics/rsf/earthquake-cycles.md).
+1. [Slip events in a shear band](./rsf/rate-state-friction.mdx).
+2. [Creep or earthquakes](./rsf/earthquake-cycles.md).
 3. The [rate-and-state benchmarks](../benchmarks/faults-friction/rsf/reciprocal-steps.md):
    sliders, nucleation and slip pulses against theory.
