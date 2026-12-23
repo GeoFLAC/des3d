@@ -49,7 +49,7 @@ See [Theory](/docs/category/theory) for the formulation.
 
 | If you want to | Read |
 | --- | --- |
-| Install and run a first model | [Installation](./installation.md) → [Quickstart](./quickstart.md) |
+| Install and run a first model | [Quickstart](./quickstart.md), with [Installation](./installation.md) for the dependencies and build options |
 | Set up your own model | [User guide](/docs/category/user-guide) and the [configuration file](../reference/configuration.md) |
 | Learn by example | [Tutorials](/docs/category/tutorial): three paths, groundwater, tectonics and earthquake cycles, after the fundamentals |
 | Model earthquake cycles | [Rate-and-state theory](../theory/rsf/index.md) → [Simple-shear check](../benchmarks/faults-friction/simple-shear.md) → [Creep or earthquakes](../tutorial/tectonics/rsf/earthquake-cycles.md) |

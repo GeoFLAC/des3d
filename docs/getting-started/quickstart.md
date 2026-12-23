@@ -1,5 +1,5 @@
 ---
-sidebar_position: 3
+sidebar_position: 2
 slug: /getting-started/quickstart
 title: Quickstart
 description: Build DynEarthSol, run a small 2D rifting model in a few minutes, and look at the fault it forms.
