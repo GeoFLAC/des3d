@@ -221,7 +221,7 @@ prescribed fault slip, surface processes beyond simple diffusion, and output.
 ## Choosing a setup
 
 The measurements give the advice of
-[Running DynEarthSol](../../getting-started/run.md#running-on-several-computers-mpi):
+[Running DynEarthSol](../../getting-started/run.md#running-with-mpi):
 threads up to the physical cores on one computer; MPI only when one computer
 is not enough, with few ranks per computer and several threads each, started
 with `--bind-to none`; and a timing of a few hundred steps of your own model

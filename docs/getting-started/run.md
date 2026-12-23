@@ -42,43 +42,59 @@ number of physical cores, not hardware threads, and fewer when other jobs
 share the computer. The line `[runtime][threads] ... omp_threads=8` at the
 start of the run, also in the run's `.manifest` file, confirms what it used.
 
-## Running on several computers: MPI
+## Running with MPI
 
 A build with `usempi=1` adds the executables `dynearthsol2d.mpi` and
 `dynearthsol3d.mpi` (see [Installation](./installation.md#optional-libraries)).
-They read the same configuration files; you choose the number of processes,
-the *ranks*, with the MPI launcher:
+They read the same configuration files and split the mesh among several
+processes, the *ranks*, which can run on several computers. The MPI launcher
+sets the number of ranks, and `OMP_NUM_THREADS` the threads of each rank.
+
+On one computer, with Open MPI:
 
 ```console
-OMP_NUM_THREADS=1 mpirun -n 8 dynearthsol3d.mpi input.cfg     # 8 ranks
-OMP_NUM_THREADS=4 mpirun --bind-to none -n 2 dynearthsol3d.mpi input.cfg   # 2 ranks of 4 threads
+OMP_NUM_THREADS=1 mpirun -n 8 dynearthsol3d.mpi input.cfg
+OMP_NUM_THREADS=4 mpirun -n 2 --bind-to none dynearthsol3d.mpi input.cfg
 ```
 
-- **Set `OMP_NUM_THREADS` for MPI runs too.** It is the number of threads of
-  each rank, so ranks × threads is the number of cores the run uses. Left
-  unset, every rank takes every hardware thread and they compete for the
-  cores.
-- **Let a rank's threads use their own cores.** Open MPI binds each rank to
-  one core by default, so the threads of a rank then share that core and run
-  no faster than one. Add `--bind-to none` when ranks have several threads, or
-  give each rank its cores with `--map-by slot:PE=4` for 4 threads. The line
-  `[runtime][threads] ... omp_num_procs=` shows how many hardware threads a
-  rank can use.
-- **Prefer few ranks with several threads.** The time steps are spread over
-  the ranks, but the setup, remeshing and output are done by the first rank
-  alone, on its own threads.
-- **On one computer, threads alone are usually as fast.** MPI pays off when a
-  model needs more cores or memory than one computer has.
-- **The MPI build is experimental.** A run that uses an option it does not
-  support stops at startup and names the option, and GoSPL coupling cannot be
-  built with it.
+The first runs 8 ranks of one thread, the second 2 ranks of 4 threads. Open
+MPI binds each rank to one core by default, so the 4 threads of a rank would
+share that core: `--bind-to none` lets them use their own. Other MPI libraries
+have their own binding options.
 
-The start of the run prints `[runtime][mpi] ranks=...`. On a cluster, launch
-through the scheduler (for example `srun` under Slurm) with as many cores
-reserved as ranks × threads. The [parallel tutorial](../tutorial/fundamentals/parallel.md)
-times one model on threads, ranks and mixtures of both, and the solver's
+On several computers, list them in a host file for `mpirun --hostfile`, or
+let the scheduler start the ranks. Under Slurm, for 2 computers with 2 ranks
+of 8 threads each:
+
+```bash
+#SBATCH --nodes=2
+#SBATCH --ntasks-per-node=2
+#SBATCH --cpus-per-task=8
+export OMP_NUM_THREADS=$SLURM_CPUS_PER_TASK
+srun dynearthsol3d.mpi input.cfg
+```
+
+Three rules:
+
+- **Always set `OMP_NUM_THREADS`.** Left unset, every rank takes every
+  hardware thread of its computer, and the ranks compete for the cores.
+- **Use few ranks with several threads each.** The time steps are spread over
+  the ranks, but setup, remeshing and output are done by the first rank alone,
+  on its own threads. On one computer, threads alone are usually faster than
+  ranks; MPI pays off when a model needs more cores or memory than one
+  computer has.
+- **Check what the run got.** The start of the run prints
+  `[runtime][mpi] ranks=..., threads_per_rank=...` and
+  `[runtime][threads] ... omp_num_procs=...`, the hardware threads a rank can
+  use; `omp_num_procs=2` with 4 threads per rank means the threads share a
+  core.
+
+The MPI build is experimental: a run that uses an option it does not support
+stops at startup and names the option, and GoSPL coupling cannot be built with
+it. The [parallel tutorial](../tutorial/fundamentals/parallel.md) times one
+model on threads, ranks and mixtures of both, and the solver's
 [MPI notes](https://github.com/GeoFLAC/DynEarthSol/blob/master/doc/mpi.md)
-describe how the work is divided and the GPU version.
+describe how the work is divided.
 
 ## Running on NVIDIA GPUs: OpenACC
 
