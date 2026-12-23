@@ -54,8 +54,7 @@ outputs and the data behind the five figures.
 
 Use Linux, macOS or Windows Subsystem for Linux (WSL); on Windows, run both
 DES and Jupyter inside WSL. Install the dependencies of
-[Installation](../../../getting-started/installation.md#requirements), HDF5
-included: this tutorial reads VTKHDF fields, so keep `hdf5=1`. The DES revision
+[Installation](../../../getting-started/installation.md#requirements). The DES revision
 pinned below still reads its options with Boost.Program_options, so also
 install it (`sudo apt install libboost-program-options-dev` on Ubuntu,
 `brew install boost` on macOS).
@@ -87,7 +86,7 @@ Keep this terminal open so `DYNEXE` remains defined. The mesh is small enough
 that one OpenMP thread is appropriate.
 
 If HDF5 is not found, set `HDF5_INCLUDE_DIR` and `HDF5_LIB_DIR` as in
-[Required libraries](../../../getting-started/installation.md#required-libraries).
+[When `make` does not find a dependency](../../../getting-started/installation.md#finding-dependencies).
 
 ### Prepare Python
 

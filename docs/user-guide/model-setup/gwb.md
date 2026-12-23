@@ -18,7 +18,6 @@ examples.
 
 ## Building with GWB
 
-
 - ✅ GWB (CMake 3.5 or newer, a C++14 compiler) built as a shared library and
   installed, in under a minute on 4 cores:
   ```bash
@@ -31,10 +30,10 @@ examples.
   ```
   The `OFF` options skip parts DES does not use; with Python on, the install
   also runs GWB's `setup.py install` into the active Python. GWB installs its
-  library in `bin/`, not `lib/`. Its `gwb-dat`, which prints a world's fields
+  library in `bin/`, not `lib/`, which is where DES looks; `GWB_LIB_DIR`
+  overrides it. Its `gwb-dat`, which prints a world's fields
   at given points, is not installed and stays in `WorldBuilder/build/bin/`.
-- ✅ DynEarthSol with [GeoFLAC/DynEarthSol#117](https://github.com/GeoFLAC/DynEarthSol/pull/117),
-  which adds option 936, built with `usegwb=1` (and `GWB_DIR` if GWB is not in
+- ✅ DynEarthSol built with `usegwb=1` (and `GWB_DIR` if GWB is not in
   `~/opt/WorldBuilder`); see [Build](../../getting-started/installation.md):
   ```bash
   make ndims=2 usegwb=1 GWB_DIR=$HOME/opt/WorldBuilder
