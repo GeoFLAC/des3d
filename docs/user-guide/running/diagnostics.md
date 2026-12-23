@@ -80,7 +80,7 @@ The first digit is the category (`1x` is yours to fix, `2x` the environment,
 | `40` / `41` / `42` | Triangle or TetGen / MMG / mesh quality or topology |
 | `50` / `51` / `52` | NaN or non-finite value / marker or geometry lookup / resource exhausted |
 | `53` | GoSPL coupling step failed |
-| `54` | PT mechanical solve did not converge |
+| `54` | Mechanical solve did not converge: PT iterations, or no admissible Mohr–Coulomb return |
 | `60` / `61` | Assertion violated / unreachable branch |
 
 Errors in the configuration file stop the run with `10` or `11` and a message
