@@ -74,6 +74,40 @@ times one model on threads, ranks and mixtures of both, and the solver's
 [MPI notes](https://github.com/GeoFLAC/DynEarthSol/blob/master/doc/mpi.md)
 describe how the work is divided and the GPU version.
 
+## Running on NVIDIA GPUs: OpenACC
+
+A build with `openacc=1`, made with the NVIDIA HPC SDK's `nvc++`, adds
+`dynearthsol2d.gpu` and `dynearthsol3d.gpu` (see
+[Installation](./installation.md#building)). They read the same configuration
+files and run the time steps on the GPU:
+
+```console
+make ndims=3 openacc=1               # GPU_CC=90 to build for another GPU
+dynearthsol3d.gpu input.cfg
+CUDA_VISIBLE_DEVICES=1 dynearthsol3d.gpu input.cfg   # on the second GPU
+```
+
+- **Check the device line.** The start of the run prints
+  `[runtime][device] kernel=GPU`. A GPU build that finds no GPU stops with
+  exit code `52` (see [Diagnostics](../user-guide/running/diagnostics.md#exit-codes)).
+- **Some work stays on the CPU.** Remeshing with MMG and the setup run on the
+  CPU, on OpenMP threads (`OMP_NUM_THREADS`) unless built with `openmp=0`.
+  A model that remeshes often gains less from the GPU.
+- **Measure before a long run.** The GPU pays off on large models; time a few
+  hundred steps of your own model on the CPU and the GPU, the whole run and
+  not only the step time.
+
+For several GPUs, build with `usempi=1 openacc=1`, with an MPI wrapper around
+`nvc++`, which makes `dynearthsol2d.mpi.gpu` and `dynearthsol3d.mpi.gpu`. Run
+one rank per GPU, each on its own device:
+
+```console
+mpiexec -n 2 dynearthsol3d.mpi.gpu input.cfg     # 2 GPUs
+```
+
+The solver's [MPI quick start](https://github.com/GeoFLAC/DynEarthSol/blob/master/doc/mpi-quickstart.md#one-or-two-nvidia-gpus)
+gives the build commands and a check of a two-GPU run.
+
 ## Progress reporting
 
 The `sim.info_display_step_interval` parameter controls how often

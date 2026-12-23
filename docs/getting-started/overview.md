@@ -13,8 +13,9 @@ elasto-visco-plastic materials on unstructured triangular and tetrahedral
 meshes, which it rebuilds as they distort. It was built for long-term
 deformation of the lithosphere, and now also covers earthquake cycles,
 quasi-static equilibrium and coupled surface processes. The same source
-builds `dynearthsol2d` and `dynearthsol3d`, for CPUs with OpenMP or GPUs
-with OpenACC.
+builds `dynearthsol2d` and `dynearthsol3d` for CPUs with OpenMP, MPI versions
+of them, and versions for NVIDIA GPUs with OpenACC; see
+[Running DynEarthSol](./run.md).
 
 ## What DynEarthSol can model
 
