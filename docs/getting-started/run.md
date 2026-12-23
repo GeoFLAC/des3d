@@ -51,13 +51,19 @@ the *ranks*, with the MPI launcher:
 
 ```console
 OMP_NUM_THREADS=1 mpirun -n 8 dynearthsol3d.mpi input.cfg     # 8 ranks
-OMP_NUM_THREADS=4 mpirun -n 2 dynearthsol3d.mpi input.cfg     # 2 ranks of 4 threads
+OMP_NUM_THREADS=4 mpirun --bind-to none -n 2 dynearthsol3d.mpi input.cfg   # 2 ranks of 4 threads
 ```
 
 - **Set `OMP_NUM_THREADS` for MPI runs too.** It is the number of threads of
   each rank, so ranks × threads is the number of cores the run uses. Left
   unset, every rank takes every hardware thread and they compete for the
   cores.
+- **Let a rank's threads use their own cores.** Open MPI binds each rank to
+  one core by default, so the threads of a rank then share that core and run
+  no faster than one. Add `--bind-to none` when ranks have several threads, or
+  give each rank its cores with `--map-by slot:PE=4` for 4 threads. The line
+  `[runtime][threads] ... omp_num_procs=` shows how many hardware threads a
+  rank can use.
 - **Prefer few ranks with several threads.** The time steps are spread over
   the ranks, but the setup, remeshing and output are done by the first rank
   alone, on its own threads.
