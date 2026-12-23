@@ -22,10 +22,10 @@ the main task.
 | | |
 | --- | --- |
 | Dimension | 2D |
-| Build | `make ndims=2 hdf5=1` at the pinned revision (see [Build DES](#build-des)) |
-| Run time | not recorded; reference outputs are included in the download |
+| Build | `make ndims=2` |
+| Run time | about 1.5 min for Example 1 and 30 s for Example 2, on one thread; reference outputs are included in the download |
 | Inputs | the workshop files (`DES-RSF-Tutorial.zip`) |
-| Checked with | DynEarthSol `1b4e94f` |
+| Checked with | DynEarthSol `f074408` |
 
 :::
 
@@ -59,20 +59,17 @@ mass scaling this tutorial watches change during slip.
 
 ### Build DES
 
-The exercise was checked against DES revision
-[`1b4e94f`](https://github.com/GeoFLAC/DynEarthSol/tree/1b4e94f1c333fdade9dc512cf9cb20e10e8e9aad),
-which is older than the current code: it reads its options with
-Boost.Program_options and builds HDF5 output only with `hdf5=1`. Install the
-dependencies of [Installation](../../getting-started/installation.md#requirements)
-and Boost (`libboost-program-options-dev` on Ubuntu, `boost` with Homebrew),
-then build it in a separate checkout, so that an existing one is kept:
+Build DES as in [Installation](../../getting-started/installation.md). The
+workshop was checked with revision
+[`f074408`](https://github.com/GeoFLAC/DynEarthSol/tree/f07440846a37ad52b95cec2ae353cae6ac30d85c);
+to reproduce its reference results exactly, build that revision in a separate
+checkout:
 
 ```bash
 git clone --recursive https://github.com/GeoFLAC/DynEarthSol.git DynEarthSol-tutorial
 cd DynEarthSol-tutorial
-git checkout 1b4e94f1c333fdade9dc512cf9cb20e10e8e9aad
-git submodule update --init --recursive
-make -j2 ndims=2 hdf5=1
+git checkout f074408
+make -j2 ndims=2
 ```
 
 `./dynearthsol2d --help` should list `rsf_slip_rate_projection_option`,
@@ -198,7 +195,7 @@ cd "$RUN_DIR"
 "$DYNEXE" example1_uniform_vw.cfg
 ```
 
-When it finishes, look at the files:
+It takes about a minute and a half. When it finishes, look at the files:
 
 ```bash
 head -n 2 output/monitor_point_0.csv
@@ -314,7 +311,7 @@ pseudo-density is estimated from the largest speed at the three monitor
 points. All six panels use monitor CSV data and the run's material/control
 settings, without reading spatial field files.
 
-The supplied Example 1 has two detected episodes, near 648.255 and 836.241
+The supplied Example 1 has two detected episodes, near 648.171 and 833.922
 years. Here an episode groups across-band speeds of at least 1 mm/s with
 the one-model-day gap rule described above. Use these as comparison values,
 not a requirement that every modified run reproduce the same timing.
@@ -372,7 +369,7 @@ symlog axis is linear within ±10 s and logarithmic outside, so both slow tails
 and the rapid interval remain visible. Shading spans the first to last
 10⁻³ m/s threshold exceedance in this episode.
 
-The sampled peak reaches approximately 1.92 m/s. Most displacement accumulates
+The sampled peak reaches approximately 1.88 m/s. Most displacement accumulates
 while the band moves rapidly and stress is released; the recovery continues
 well beyond the rapid interval. Equal distances along this time axis are not
 equal durations.
@@ -606,9 +603,9 @@ warm colours resolve the second rapid episode. Lower plot: time histories of the
 same displacement at x = 25 km (left VS), 50 km (central VW) and 75 km (right VS). Circles and dotted lines identify the
 interseismic snapshots shown above.
 
-All curves use the same zero at 674.465 years, after the first event. VS
+All curves use the same zero at 685.861 years, after the first event. VS
 flanks accumulate displacement steadily while the VW centre falls behind.
-Near 743.974 years, the centre makes a rapid displacement jump and catches up.
+Near 756.431 years, the centre makes a rapid displacement jump and catches up.
 The finite band still deforms between events: “locked” here means a relative
 displacement deficit, not exactly zero motion.
 
@@ -624,7 +621,7 @@ with np.load(FIGURES / "05_displacement_histories.npz") as data:
     positions = data["x_km"].copy()
     sample_times = data["time_s"].copy()
     displacements = data["displacement_m"].copy()
-index = int(np.argmin(abs(sample_times / tt.YEAR - 740.8)))
+index = int(np.argmin(abs(sample_times / tt.YEAR - 753.45)))
 print(f"At {sample_times[index] / tt.YEAR:.3f} yr:")
 for x, displacement in zip(positions, displacements[index]):
     print(f"  x = {x:.0f} km: {displacement:.3f} m")
@@ -642,10 +639,12 @@ For denser observations with unchanged physical parameters, the download also
 includes `figure2_dense.cfg`, `figure5_dense.cfg` and `figure4_wave.cfg`. Copy
 one together with `decollement.poly` into a fresh directory containing `output/`
 and pass its filename to DES, just as above. The first two run for 850 years;
-the wavefield case stops at 700 years and saves fields every ten steps. It can
-produce hundreds of megabytes of output. These are the observation settings
+the wavefield case stops at 700 years and saves fields every ten steps, about
+1 GB of output. These are the observation settings
 used to prepare the figures; data and figures are already supplied for the
-workshop.
+workshop. `python resources/make_figures.py --wave RUN --dense RUN` rebuilds
+Figures 3–5 from those runs, and `python resources/plot_history_figure.py`
+Figure 2.
 
 ## Troubleshooting
 
@@ -656,7 +655,7 @@ this tutorial:
 | Symptom | Check |
 | --- | --- |
 | Executable not found | Set `DYNEXE` to the absolute path of the 2D executable, then check `test -x "$DYNEXE"`. |
-| Unknown RSF option | The executable is not from the pinned revision; check `--help`. |
+| Unknown or retired option | The executable is from another revision than the workshop files; check `--help`. |
 | Missing results in a notebook cell | Correct `RUN`/`SECOND`, or select the supplied reference paths. |
 | Event snapshots differ from a published figure | Check the cfg's output cadence and the actual saved times; the basic workshop saves fewer fields. |
 
