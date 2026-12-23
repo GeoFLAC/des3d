@@ -50,21 +50,24 @@ They read the same configuration files and split the mesh among several
 processes, the *ranks*, which can run on several computers. The MPI launcher
 sets the number of ranks, and `OMP_NUM_THREADS` the threads of each rank.
 
-On one computer, with Open MPI:
+On one computer, a short run on 2 ranks checks that the MPI build works:
 
 ```console
-OMP_NUM_THREADS=1 mpirun -n 8 dynearthsol3d.mpi input.cfg
-OMP_NUM_THREADS=4 mpirun -n 2 --bind-to none dynearthsol3d.mpi input.cfg
+OMP_NUM_THREADS=1 mpirun -n 2 dynearthsol3d.mpi input.cfg
 ```
 
-The first runs 8 ranks of one thread, the second 2 ranks of 4 threads. Open
-MPI binds each rank to one core by default, so the 4 threads of a rank would
-share that core: `--bind-to none` lets them use their own. Other MPI libraries
-have their own binding options.
+On several computers, list them in a host file, one name per line, and give
+each computer a few ranks of several threads. With Open MPI, for 2 ranks of
+4 threads on each of 2 computers:
 
-On several computers, list them in a host file for `mpirun --hostfile`, or
-let the scheduler start the ranks. Under Slurm, for 2 computers with 2 ranks
-of 8 threads each:
+```console
+OMP_NUM_THREADS=4 mpirun --hostfile hosts -n 4 --map-by ppr:2:node --bind-to none dynearthsol3d.mpi input.cfg
+```
+
+Open MPI binds each rank to one core by default, so the 4 threads of a rank
+would share that core: `--bind-to none` lets them use their own. Other MPI
+libraries have their own binding options. Under a scheduler, let it start the
+ranks; with Slurm, for 2 ranks of 8 threads on each of 2 computers:
 
 ```bash
 #SBATCH --nodes=2
