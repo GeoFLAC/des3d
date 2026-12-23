@@ -27,8 +27,9 @@ mixtures of the two, and finds which parts of a run speed up and which do not.
 
 ## What you will learn
 
-- How to choose the number of OpenMP threads and MPI ranks, and how to launch each
+- How fast threads, ranks and mixtures of both run the same model
 - How to read DES's time summary: setup, time steps, remeshing, output
+- Why ranks with several threads need their own cores
 - Which work is spread over threads and ranks, and which is done by one process
 - Why a model that remeshes often prefers threads to ranks
 
@@ -77,11 +78,8 @@ OMP_NUM_THREADS=4 mpirun --bind-to none -n 2 ../dynearthsol3d.mpi scaling.cfg   
 ```
 
 `OMP_NUM_THREADS` sets the threads of each process, so the last line uses
-8 cores. Its `--bind-to none` matters: Open MPI binds each rank to one core by
-default, so without it the 4 threads of a rank share a single core. The
-start-of-run line `[runtime][threads] ... omp_num_procs=2` shows a rank that
-sees one core's two hardware threads; with `--bind-to none` it sees all 16.
-Give each run its own directory, since they all write `scaling.*`.
+8 cores; *What to look for* explains its `--bind-to none`. Give each run
+its own directory, since they all write `scaling.*`.
 
 ## Read the time summary
 
@@ -95,9 +93,9 @@ Time summary...
   Output  : ...
 ```
 
-`Initiate` is the setup, `Compute` the time steps. The line DES prints at
-start, `[runtime][threads] ... omp_threads=1`, and for MPI
-`[runtime][mpi] ranks=...`, confirms what the run used; the same lines are in
+`Initiate` is the setup, `Compute` the time steps. The lines DES prints at
+start, `[runtime][threads] ... omp_threads=1, ..., omp_num_procs=16` and for
+MPI `[runtime][mpi] ranks=...`, confirm what the run used; the same lines are in
 `scaling.manifest`.
 
 ## Time it
@@ -145,18 +143,25 @@ h8x2           8       2     43.1     27.0      0.0  0.007253
 
 **The time steps scale.** A step takes about half as long on 2 threads or
 ranks, and 3.4 to 3.7 times less on 4. On 8 it is 5.8 times faster with
-threads and 4.8 times with ranks. Past a few cores the cores most likely wait on the
-memory they share rather than on arithmetic. 16 is slower than 8: this
+threads and 4.8 times with ranks. Past a few cores the cores most likely wait
+on the memory they share rather than on arithmetic. 16 is slower than 8: this
 computer has 8 cores, each running two hardware threads, and a second thread
 on a busy core competes for it rather than adding to it.
 
 **Threads beat ranks on one computer**, here by about 20 % at 8 cores. Ranks
 exchange the values on their shared boundaries every step; threads read them
 from shared memory. Mixtures fall between, and fewer ranks with more threads
-are better: 2 ranks of 4 threads were 18 % slower than 8 threads, and 4 % faster
-than 8 ranks. Ranks pay off
-when one computer is not enough: they are the only way to use the cores and
-the memory of several computers.
+are better: 2 ranks of 4 threads were 18 % slower than 8 threads, and 4 %
+faster than 8 ranks. Ranks pay off when one computer is not enough: they are
+the only way to use the cores and the memory of several computers.
+
+**Threads need cores of their own.** Launched without
+`--bind-to none`, the 2 ranks of 4 threads took 0.0165 s a step, no faster
+than 2 ranks of one thread, and so did the other mixtures. Open MPI binds each
+rank to one core by default, and the 4 threads of a rank then share it. The
+start-of-run line shows it: `omp_num_procs=2`, the two hardware threads of one
+core, instead of 16. Single-thread ranks are fine with the default binding,
+here even 6 % faster than without it.
 
 **The setup does not scale at all.** It takes 22 s whatever the number of
 threads, a quarter of the one-thread run and two thirds of the 8-thread one.
@@ -235,4 +240,5 @@ help little.
 - Remesh every 1000 steps instead of 200 and compare the 8-thread and 8-rank
   totals.
 - On a computer with two sockets or on a cluster node, compare one rank of all
-  threads with one rank per socket.
+  threads with one rank per socket (`mpirun -n 2 --map-by socket --bind-to socket`,
+  with `OMP_NUM_THREADS` the cores of a socket).
