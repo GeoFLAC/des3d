@@ -485,9 +485,10 @@ elements across whatever their size: its median edge fell from 0.43 to
 of its own, so the width of a shear band follows the mesh, while results such
 as the relief above converge. Before reading a band width, or anything that
 depends on it, as a result, run the model at two resolutions and compare. The
-Duvaut–Lions rheologies (`rheology_type = elasto-duvautlions`, see
-`dynearthsol2d --help`) give a band a width of its own and reduce this
-dependence.
+[Duvaut–Lions rheologies](../../theory/rheology.md#duvaut-lions-regularization)
+(`rheology_type = elasto-duvautlions`) give a band a width of its own and
+reduce this dependence; `examples/core-complex-dl.cfg` is this model with
+them.
 
 Change one parameter at a time, and keep a log of what you changed.
 
