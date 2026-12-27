@@ -54,7 +54,7 @@ dynearthsol2d input.cfg
 | `mat.pore_saturation_alpha` | `[1e-3]` | α_p = 1e-3 1/Pa: the soil stays saturated down to the air-entry pressure −1/α_p = −1000 Pa |
 | `mat.pore_saturation_n` | `[1.5]` | Brooks–Corey pore-size index 1.5 |
 | `mat.pore_saturation_residual` | `[0.05]` | residual saturation S_r = 0.05 |
-| `mat.fluid_bulk_modulus` | `[40000.0]` | deliberately small (4e4 Pa) to allow a larger stable flow step; storage does not affect the steady profile |
+| `mat.fluid_bulk_modulus` | `40000.0` | deliberately small (4e4 Pa) to allow a larger stable flow step; storage does not affect the steady profile |
 | `mat.hydraulic_perm` | `[2.8372409106354064e-13]` | gives saturated conductivity K_s = 2.78e-6 m/s (1 cm/h) |
 
 [input.cfg](/downloads/poromechanics/bc/input.cfg) holds all 53 settings that differ from DES’s defaults; `dynearthsol2d -h` lists every option with its default.

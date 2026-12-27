@@ -53,9 +53,9 @@ dynearthsol3d input.cfg
 | `control.has_darcy_thermal_buoyancy` | `yes` | makes water lighter where it is warmer than bc.surface_temperature (273 K), the buoyancy that drives the convection |
 | `control.has_poroelastic_pressure_feedback` | `false` | off: the stiff matrix supplies no deformation feedback |
 | `control.fixed_dt` | `500.0` | 500 s physical interval; the temporal control uses 250 s |
-| `mat.fluid_bulk_modulus` | `[10.0]` | 10 Pa: deliberately scaled storage, retained in the analytical reference |
+| `mat.fluid_bulk_modulus` | `10.0` | 10 Pa: deliberately scaled storage, retained in the analytical reference |
 | `mat.hydraulic_perm` | `[6.217850772686295e-10]` | sets the Rayleigh number; held fixed through each run |
-| `mat.fluid_alpha` | `[0.001]` | Boussinesq buoyancy coefficient |
+| `mat.fluid_alpha` | `0.001` | Boussinesq buoyancy coefficient |
 | `ic.temperature_anomaly_amplitude` | `0.0001` | 0.1 mK seed, kept small for the linear reference |
 | `bc.tbc_z0` | `1` | fixed hot base; tbc_z1 fixes the cold top |
 | `mesh.meshing_elem_shape` | `1` | structured tetrahedral cube |

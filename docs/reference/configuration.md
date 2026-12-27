@@ -23,9 +23,14 @@ written under its section header:
 rheology_type = elasto-plastic
 ```
 
-Parameters left out take their defaults. Lists are written in brackets,
-`[1, 2, 3]`, with one value per material where a parameter is set per
-material. A single value applies to every material.
+Parameters left out take their defaults. For a property set per material,
+write a list such as `[1, 2, 3]`. A one-entry list applies to all materials.
+For example, `hydraulic_perm = [1e-14]` gives every material the same
+permeability.
+
+All materials share one pore fluid. In `[mat]`, give `fluid_rho0`,
+`fluid_bulk_modulus`, `fluid_alpha`, `fluid_visc` and `fluid_heat_capacity`
+as single numbers without brackets, for example `fluid_rho0 = 1000`.
 
 ## Sections
 
@@ -37,7 +42,7 @@ material. A single value applies to every material.
 | `[control]` | Gravity, time stepping, mass scaling, damping, the PT solver, and heat and fluid transport |
 | `[bc]` | Velocity, traction, thermal and hydraulic boundary conditions, surface processes |
 | `[ic]` | Initial temperature, stress, weak zones and material layout |
-| `[mat]` | Rheology and material properties, per material |
+| `[mat]` | Rheology, material properties and shared pore-fluid properties |
 | `[fluid_source]` | Wells and point sources of fluid |
 | `[heat_source]` | Point sources of heat |
 | `[slip_source]` | Earthquakes of known slip, applied in a band of elements |

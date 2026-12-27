@@ -13,11 +13,12 @@ make ndims=2      # dynearthsol2d
 make ndims=3      # dynearthsol3d
 ```
 
-Build [DynEarthSol master](https://github.com/GeoFLAC/DynEarthSol) for most
-inputs. A few pages still name DynEarthSol `3774df0`: three inputs use
-finite-density water and evolving porosity, which are not yet merged, and the
-others give different results on master, where they have not been rerun. Build
-the revision named on the page.
+Use the revision in the example's *Build* row. Most downloads target
+[DynEarthSol master](https://github.com/GeoFLAC/DynEarthSol) and give
+each pore-fluid property as one number, for example `fluid_rho0 = 1000`.
+Examples that specify `3774df0` retain the input format of that revision,
+including brackets around the fluid properties. Use the matching executable
+for every stage of an example.
 
 Put the executables on your `PATH`, or call them with their full path.
 For the Python reader and ParaView converter, set the source-folder path:
@@ -70,8 +71,9 @@ meshes and time steps). The scripts are in `benchmarks/poromechanics/` and
 `tests/functional/hydromechanics/`. The example's *At a glance* box and
 bundled README link to the recorded study's source and runners. Run the
 study script from that checkout to generate the inputs used for the figure.
-The downloadable records preserve the measured executable and data hashes.
-Updated example inputs follow the current Biot coefficient and grain modulus
-relation. The bundled record links to the archived figure inputs.
+The downloadable records preserve the hashes of the original study files.
+An updated example input can have a different hash because it uses the
+current fluid syntax or the current relation between the Biot coefficient
+and the grain modulus. The bundled record links to the archived figure inputs.
 The version manifest records the regression comparisons used to check the
 integrated source.

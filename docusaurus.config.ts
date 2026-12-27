@@ -18,8 +18,7 @@ import rehypeKatex from 'rehype-katex';
 // The conservative remap options (#175, #176, #179, #188) on the remeshing
 // page and the adiabatic thermal boundary on the temperature page follow
 // master 5db05588. #193 is not documented yet.
-// The parameter reference follows master 88a517fa (#137, #192, #197, #202,
-// #210). The reference pressure below the surface and with water loading
+// The reference pressure below the surface and with water loading
 // (#210) is on the initial-stress, boundary-condition and remeshing pages, and
 // frame revision 5.2 on the restart page.
 // Output and VTU conversion (#145, #152), the Docker run (#119) and the EVP
@@ -28,9 +27,10 @@ import rehypeKatex from 'rehype-katex';
 // (#197), the creep law (#174, #213), temperature option 91 (#167) and
 // NVHPC_HOST_TARGET (#203) follow master ad517c92.
 // Slant-boundary corners and tractions (#221) on the boundary-condition page
-// follow master de4bee29, as does the parameter reference, which also lists the
-// Duvaut-Lions parameters of #196. The Duvaut-Lions rheologies (#196) on the
+// follow master de4bee29. The Duvaut-Lions rheologies (#196) on the
 // rheology page and the simple-shear benchmark follow master de4bee29.
+// The parameter reference, shared pore-fluid inputs and consolidation
+// tutorial follow #229 at bdccf439. Downloads pinned to 3774df0 keep lists.
 // RSF theory and tutorials cover #91; tutorial figures come from master 68cc2a0.
 // RSF slip-state update #198. The study bundle targets master dc17edc4.
 // Archived solver results were generated with its ancestor 0d76340b.

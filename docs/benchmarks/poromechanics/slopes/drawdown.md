@@ -46,8 +46,9 @@ dynearthsol2d input.cfg
 
 The reservoir has filled for about 25000 s. This restart removes the water
 load and runs 20000 s of drainage, saving a checkpoint every 250 s.
-The bundle's [manifest](/downloads/poromechanics/drawdown/manifest.json)
-records the input, starting-frame and solver hashes. The complete study
+The [manifest](/downloads/poromechanics/drawdown/manifest.json) records
+the input, starting-frame and solver hashes for the original study. The
+current download uses the fluid input format of master. The complete study
 command below regenerates the reservoir and strength trials from source.
 
 For one strength-reduction trial at 250 s after drawdown, copy the input:
@@ -67,7 +68,7 @@ Edit the following settings in `trial.cfg` for a trial factor $F$:
 | `sim.output_time_interval_in_yr` | `3.168876453507857e-7` (10 s) |
 | `mat.rheology_type` | `elasto-plastic` |
 | `mat.hydraulic_perm` | `[1e-25]` |
-| `mat.fluid_bulk_modulus` | `[1000]` |
+| `mat.fluid_bulk_modulus` | `1000` |
 | `mat.cohesion0`, `mat.cohesion1` | `[10000/F]` Pa, evaluated numerically |
 | `mat.friction_angle0`, `mat.friction_angle1` | `[atan(tan(20°)/F)]` in degrees, evaluated numerically |
 

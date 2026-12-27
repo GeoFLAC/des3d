@@ -50,7 +50,7 @@ dynearthsol3d input.cfg
 | `mat.hydraulic_perm` | `[0]` | zero permeability: water stays where it is supplied, so only the totals are tested |
 | `mat.therm_cond` | `[0]` | zero conductivity: heat stays where it is supplied |
 | `mat.alpha` | `[0]` | no thermal expansion of the solid (mat.fluid_alpha is also 0), so heat does not change the pressure |
-| `mat.fluid_heat_capacity` | `[4000]` | 4000 J/(kg K); with the rock values it gives C = 2.95e6 J/(m³ K) |
+| `mat.fluid_heat_capacity` | `4000` | 4000 J/(kg K); with the rock values it gives C = 2.95e6 J/(m³ K) |
 | `fluid_source.point_x` | `[0.37,0.61]` | x of the two source points; point_y and point_z complete their positions (heat_source lists the same points) |
 | `fluid_source.point_rate` | `[8e-08, -3e-08]` | water rates +8e-8 and −3e-8 m³/s: the first point supplies, the second extracts |
 | `fluid_source.point_start_time_in_yr` | `[7.922191133769641e-09, 2.5351011628062857e-08] yr = [0.25, 0.8] s` | start times 0.25 s and 0.8 s, in years (heat_source lists the same times) |

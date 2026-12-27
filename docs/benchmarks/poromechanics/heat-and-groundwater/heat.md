@@ -53,10 +53,10 @@ dynearthsol3d input.cfg
 | `bc.tbc_z1` | `0` | 0: the top is insulated, like the other sides and the outlet |
 | `ic.temperature_background` | `273.15` | initial temperature T_0 = 273.15 K |
 | `mat.hydraulic_perm` | `[1]` | 1 m², with fluid_visc = 1 Pa s: mobility κ/μ = 1 m²/(Pa s) |
-| `mat.fluid_bulk_modulus` | `[1e-6]` | deliberately tiny, which makes the hydraulic storage large without changing the steady flux |
+| `mat.fluid_bulk_modulus` | `1e-6` | deliberately tiny, which makes the hydraulic storage large without changing the steady flux |
 | `mat.therm_cond` | `[23500.0]` | λ chosen with the capacities to give thermal diffusivity D = 0.005 m²/s |
 | `mat.heat_capacity` | `[2000.0]` | solid specific heat; with rho0, porosity and fluid_heat_capacity it sets the bulk capacity C = 4.7 MJ/(m³ K) |
-| `mat.fluid_heat_capacity` | `[4000.0]` | water specific heat; ρ_f c_f q_x / C sets the front speed v_T |
+| `mat.fluid_heat_capacity` | `4000.0` | water specific heat; ρ_f c_f q_x / C sets the front speed v_T |
 
 [input.cfg](/downloads/poromechanics/heat/input.cfg) holds all 62 settings that differ from DES’s defaults; `dynearthsol3d -h` lists every option with its default.
 
