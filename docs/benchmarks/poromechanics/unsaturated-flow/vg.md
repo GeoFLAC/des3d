@@ -54,7 +54,7 @@ dynearthsol2d input.cfg
 | `mat.pore_saturation_option` | `[1]` | 1: van Genuchten law with Mualem relative permeability (n is pore_saturation_n, here 2) |
 | `mat.pore_saturation_alpha` | `[5e-4]` | pressure-based parameter α_p = 5e-4 1/Pa |
 | `mat.pore_saturation_residual` | `[0.1]` | residual saturation S_r = 0.1 |
-| `mat.fluid_bulk_modulus` | `[40000.0]` | deliberately small (4e4 Pa) to allow a larger stable flow step; storage does not affect the steady profile |
+| `mat.fluid_bulk_modulus` | `40000.0` | deliberately small (4e4 Pa) to allow a larger stable flow step; storage does not affect the steady profile |
 | `mat.hydraulic_perm` | `[2.8372409106354064e-13]` | gives saturated conductivity K_s = 2.78e-6 m/s (1 cm/h) |
 
 [input.cfg](/downloads/poromechanics/vg/input.cfg) holds all 52 settings that differ from DES’s defaults; `dynearthsol2d -h` lists every option with its default.

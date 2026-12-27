@@ -54,7 +54,7 @@ dynearthsol2d input.cfg
 | `mat.bulk_modulus` | `[20000000.0]` | drained bulk modulus K = 2e7 Pa (shear modulus 1e7 Pa) of the elastic skeleton |
 | `mat.biot_coeff` | `[0.9]` | Biot coefficient α = 0.9 |
 | `mat.pore_saturation_option` | `[1]` | 1: van Genuchten with pore_saturation_alpha 5e-5 1/Pa, pore_saturation_n 1.6 and pore_saturation_residual 0.1; Bishop χ = S_e |
-| `mat.fluid_bulk_modulus` | `[100000.0]` | deliberately small (1e5 Pa) to allow a larger stable flow step; the drained end states do not depend on it |
+| `mat.fluid_bulk_modulus` | `100000.0` | deliberately small (1e5 Pa) to allow a larger stable flow step; the drained end states do not depend on it |
 | `mat.hydraulic_perm` | `[1e-10]` | high permeability (1e-10 m²) so that the column drains quickly |
 
 [input.cfg](/downloads/poromechanics/bishop/input.cfg) holds all 59 settings that differ from DES’s defaults; `dynearthsol2d -h` lists every option with its default.

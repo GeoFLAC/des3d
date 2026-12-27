@@ -558,6 +558,10 @@ mass and energy diagnostics are distinct from the default five-entry
 
 ## Parameters
 
+All materials share one pore fluid. Enter each of the five `mat.fluid_*`
+properties below as a number without brackets. Permeability belongs to
+the porous material, so `mat.hydraulic_perm` takes a list.
+
 | Parameter | Default | Meaning |
 | --- | --- | --- |
 | `control.has_hydraulic_diffusion` | `no` | Enable pore-pressure transport |
@@ -566,11 +570,11 @@ mass and energy diagnostics are distinct from the default five-entry
 | `mat.hydraulic_perm` | `[1e-14]` | Intrinsic permeability $k_0$ (m²) |
 | `mat.permeability_factor_tensor` | isotropic | Dimensionless multipliers of $k_0$, `[xx,yy,zz,xy,xz,yz]` |
 | `mat.ti_permeability_ratios`, `mat.ti_axis` | isotropic, `[0,0,1]` | Transversely isotropic multipliers `[in-plane, axial]` about the axis |
-| `mat.fluid_visc` | `[1.002e-3]` | Fluid viscosity $\mu$ (Pa s) |
-| `mat.fluid_rho0` | `[1000]` | Reference fluid density $\rho_f$ (kg/m³) |
-| `mat.fluid_bulk_modulus` | `[2.17e9]` | Fluid bulk modulus $K_f$ (Pa) |
-| `mat.fluid_alpha` | `[2.07e-4]` | Fluid thermal expansivity $\alpha_f$ (1/K) |
-| `mat.fluid_heat_capacity` | `[4180]` | Fluid heat capacity $c_f$ (J/(kg K)) |
+| `mat.fluid_visc` | `1.002e-3` | Fluid viscosity $\mu$ (Pa s) |
+| `mat.fluid_rho0` | `1000` | Reference fluid density $\rho_f$ (kg/m³) |
+| `mat.fluid_bulk_modulus` | `2.17e9` | Fluid bulk modulus $K_f$ (Pa) |
+| `mat.fluid_alpha` | `2.07e-4` | Fluid thermal expansivity $\alpha_f$ (1/K) |
+| `mat.fluid_heat_capacity` | `4180` | Fluid heat capacity $c_f$ (J/(kg K)) |
 | `mat.biot_coeff` | Derived from $K_s$, or `[1.0]` if both are omitted | Biot–Willis coefficient $\alpha$ in porous material |
 | `mat.bulk_modulus_s` | Derived from $\alpha$, or incompressible grains if both are omitted | Grain bulk modulus $K_s$ (Pa) |
 | `mat.failure_pressure_coeff` | `[1.0]` | Pore-pressure coefficient in the yield and friction laws |

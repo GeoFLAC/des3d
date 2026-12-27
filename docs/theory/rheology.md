@@ -239,18 +239,32 @@ in the DynEarthSol repository.
 
 ## Several materials in one element
 
-Each element records how many markers of each material it holds. Its
-properties are marker-weighted means. The viscosity and the bulk and shear
-moduli are harmonic means, for example
+Let $w_m$ be the volume fraction of material $m$ in the element. When
+material fractions are unavailable, DES estimates them from marker counts.
+
+In a mixture of isotropic materials, DES solves for the reference bulk and
+shear moduli together. The [spherical self-consistent model](https://github.com/GeoFLAC/DynEarthSol/blob/master/benchmarks/poromechanics/pore-storage.md#material-mixtures)
+treats each material as a spherical inclusion in the effective medium.
+It uses the same three-dimensional material law in plane strain. This
+applies to dry and fluid-bearing mixtures. A single material retains its
+input moduli.
+
+Viscosity follows a harmonic mean, so a weak constituent can control the
+element's deformation.
 
 $$
-\frac{1}{\eta_e} = \sum_m \frac{w_m}{\eta_m},
+\frac{1}{\eta_e} = \sum_m \frac{w_m}{\eta_m}.
 $$
 
-where $w_m$ is the fraction of the element's markers of material $m$. The
-strength parameters (cohesion, friction and dilation angles), the heat
-capacity and the thermal conductivity are arithmetic means. The harmonic
-mean lets a weak material control an element it shares with a strong one.
+The strength parameters (cohesion, friction and dilation angles) and thermal
+conductivity use arithmetic means with weights $w_m$. Solid specific heat
+is weighted by mass. For material densities $\rho_m(T)$ and specific heats
+$c_m$, the mixture's specific heat is
+
+$$
+c_s(T) = \frac{\sum_m w_m \rho_m(T)c_m}{\sum_m w_m \rho_m(T)}.
+$$
+
 Anisotropic stiffness, fluidity and transport tensors follow their own
 rules, given in [Material anisotropy](../user-guide/model-setup/anisotropy.md#elements-with-several-materials).
 

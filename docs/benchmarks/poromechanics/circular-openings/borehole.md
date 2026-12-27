@@ -55,7 +55,7 @@ dynearthsol2d input.cfg
 | `bc.hbc_period_x1_time_in_yr` | `[0, 3.168876453507857e-11] yr = [0, 0.001] s` | 0 and 1 ms: the wall pressure ramps on almost instantly |
 | `bc.hbc_period_x1_ratio` | `[0, 1]` | 0 to 1, then held at p_w |
 | `mat.hydraulic_perm` | `[1e-12]` | k = 1e-12 m²; with water viscosity 1e-3 Pa s the mobility k/μ is 1e-9 m²/(Pa s) |
-| `mat.fluid_bulk_modulus` | `[200000000.0]` | K_f = 200 MPa; with porosity 0.2 the storage 1/M = φ/K_f is 1e-9 /Pa |
+| `mat.fluid_bulk_modulus` | `200000000.0` | K_f = 200 MPa; with porosity 0.2 the storage 1/M = φ/K_f is 1e-9 /Pa |
 | `mat.bulk_modulus` | `[200000000.0]` | K = 200 MPa (shear modulus 100 MPa); together they give diffusivity c = 0.25 m²/s |
 | `sim.output_step_interval` | `36` | 36 steps: frames at 9, 18, 27 and 36 s, the four compared times |
 

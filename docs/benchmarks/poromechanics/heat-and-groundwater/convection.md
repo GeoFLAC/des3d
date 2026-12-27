@@ -44,7 +44,7 @@ dynearthsol2d input.cfg
 | --- | --- | --- |
 | `control.has_darcy_heat_advection` | `yes` | turns on heat transport by the Darcy flux |
 | `control.has_darcy_thermal_buoyancy` | `yes` | makes water lighter where it is warmer than bc.surface_temperature (273 K), the buoyancy that drives the convection |
-| `mat.fluid_alpha` | `[0.001]` | water thermal expansion α_f = 1e-3 /K; with the default gravity it makes warm water buoyant |
+| `mat.fluid_alpha` | `0.001` | water thermal expansion α_f = 1e-3 /K; with the default gravity it makes warm water buoyant |
 | `mat.hydraulic_perm` | `[7.895683520871486e-10]` | permeability κ, chosen to give Ra = 2 Ra_c in this input; the study varies it from 0.5 to 2 Ra_c |
 | `bc.tbc_z0` | `1` | 1: fixed temperature at the base |
 | `bc.tbc_val_z0` | `283.0` | base temperature T_0 + ΔT = 283 K |
@@ -53,7 +53,7 @@ dynearthsol2d input.cfg
 | `ic.temperature_anomaly_amplitude` | `0.001` | seed amplitude 1 mK, small enough for linear growth |
 | `ic.temperature_anomaly_xcenter` | `0.25` | seed centred at x = 0.25 m, off the box centre, so it projects on the first mode |
 | `ic.temperature_anomaly_zcenter` | `-0.5` | seed at mid-depth |
-| `mat.fluid_bulk_modulus` | `[1e3]` | a compressible pore fluid; pressure still diffuses about 1000 times faster than heat |
+| `mat.fluid_bulk_modulus` | `1e3` | a compressible pore fluid; pressure still diffuses about 1000 times faster than heat |
 | `control.has_poroelastic_pressure_feedback` | `false` | off: a rigid matrix, as the reference assumes |
 | `mat.therm_cond` | `[1.0]` | λ = 1 W/(m K); with C = 1 MJ/(m³ K) the conductive time CH²/λ is 1e6 s |
 | `control.fixed_dt` | `1000.0` | 1000 s; 400 steps cover 0.4 conductive times |

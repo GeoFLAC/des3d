@@ -51,10 +51,10 @@ dynearthsol2d input.cfg
 | `heat_source.point_duration_in_yr` | `[7.922191133769641e-09, 7.922191133769641e-09, 7.922191133769641e-09, 7.922191133769641e-09, 7.922191133769641e-09, 7.922191133769641e-09, 7.922191133769641e-09, 7.922191133769641e-09, 7.922191133769641e-09] yr = [0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25] s` | 0.25 s of heating (in years), followed by a hold to 1 s |
 | `bc.vbc_x0` | `3` | type 3: every velocity component fixed; with the other faces also 3 the cell is rigid |
 | `mat.therm_cond` | `[0]` | 0: no conduction, so the temperature stays uniform |
-| `mat.fluid_alpha` | `[0.0002]` | water thermal expansion α_f = 2e-4 /K, the source of the pressure |
+| `mat.fluid_alpha` | `0.0002` | water thermal expansion α_f = 2e-4 /K, the source of the pressure |
 | `mat.alpha` | `[0]` | 0: no solid thermal expansion |
 | `mat.biot_coeff` | `[0.98]` | α = 0.98 = 1 − K/K_s |
-| `mat.fluid_bulk_modulus` | `[100000000.0]` | K_f = 100 MPa; with porosity and K_s it sets the storage S |
+| `mat.fluid_bulk_modulus` | `100000000.0` | K_f = 100 MPa; with porosity and K_s it sets the storage S |
 
 [input.cfg](/downloads/poromechanics/thermal-cell/input.cfg) holds all 66 settings that differ from DES’s defaults; `dynearthsol2d -h` lists every option with its default.
 

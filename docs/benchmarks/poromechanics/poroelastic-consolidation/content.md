@@ -53,12 +53,12 @@ dynearthsol2d input.cfg
 | `sim.output_step_interval` | `1` | saves every step, so stored and drained water can be summed step by step |
 | `mat.porosity` | `[0.25]` | pore fraction; with the fluid and grain moduli it sets the pressure storage S |
 | `mat.biot_coeff` | `[0.8]` | Biot coefficient alpha: how strongly pore pressure and volume strain are coupled |
+| `mat.fluid_bulk_modulus` | `100000000.0` | Water bulk modulus $K_f$, part of the storage $S$ |
+| `mat.hydraulic_perm` | `[1e-11]` | Intrinsic permeability $k$. With the viscosity it sets the mobility $k/\mu$ and the 100 Pa steady base pressure. |
 
 The download derives $K_s=100$ MPa from its drained modulus and Biot
 coefficient. The archived figure run used the material listed in the
 theory section.
-| `mat.fluid_bulk_modulus` | `[100000000.0]` | water bulk modulus K_f, part of the storage S |
-| `mat.hydraulic_perm` | `[1e-11]` | intrinsic permeability k; with the viscosity it sets the mobility k/mu and the 100 Pa steady base pressure |
 
 [input.cfg](/downloads/poromechanics/content/input.cfg) holds all 56 settings that differ from DES’s defaults; `dynearthsol2d -h` lists every option with its default.
 

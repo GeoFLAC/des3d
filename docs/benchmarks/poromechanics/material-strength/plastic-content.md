@@ -48,7 +48,7 @@ dynearthsol2d input.cfg
 | `mat.dilation_angle0` | `[10]` | dilation angle 10° (dilation_angle1 is the same): yielding makes the skeleton dilate |
 | `bc.vbc_val_z1` | `-0.001` | the top moves down at 1 mm/s; base and sides are held normally, so the volume loss is fixed by this velocity |
 | `mat.hydraulic_perm` | `[0]` | zero permeability, and every hbc is 0 (no flow): the column is sealed |
-| `mat.fluid_bulk_modulus` | `[1000000.0]` | K_f = 1 MPa, a soft fluid, so the pressure stays small (4 kPa at 1 s) |
+| `mat.fluid_bulk_modulus` | `1000000.0` | K_f = 1 MPa, a soft fluid, so the pressure stays small (4 kPa at 1 s) |
 | `mat.porosity` | `[0.25]` | φ = 0.25; with K_f it gives the storage φ/K_f |
 | `mat.biot_coeff` | `[1]` | Incompressible grains with the grain modulus omitted |
 | `mat.bulk_modulus` | `[20000000.0]` | K = 20 MPa |

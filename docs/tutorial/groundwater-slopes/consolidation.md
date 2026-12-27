@@ -24,7 +24,7 @@ checks the same problem more strictly; here the aim is to understand it.
 | Build | `make ndims=2` |
 | Run time | about 30 s per run on two threads |
 | Inputs | [`consolidation.cfg`](/tutorial/consolidation/consolidation.cfg) and [`check_consolidation.py`](/tutorial/consolidation/check_consolidation.py), or the [bundle](/tutorial/consolidation/consolidation.zip) |
-| Checked with | DynEarthSol `8349ddc` |
+| Checked with | DynEarthSol [`bdccf439`](https://github.com/GeoFLAC/DynEarthSol/commit/bdccf4396f9598dbfee658f14869b5f3edc5da9b) |
 
 :::
 
@@ -76,9 +76,9 @@ bulk_modulus = [1e7]            # drained bulk modulus of the soil skeleton, Pa
 shear_modulus = [1e7]           # Pa
 bulk_modulus_s = [37e9]         # bulk modulus of the grains, Pa: Biot alpha = 1 - K/K_s
 hydraulic_perm = [1.03e-12]     # intrinsic permeability, m2
-fluid_rho0 = [1000]             # water: density, kg/m3 ...
-fluid_bulk_modulus = [2.17e9]   # ... bulk modulus, Pa ...
-fluid_visc = [1.002e-3]         # ... and viscosity, Pa s
+fluid_rho0 = 1000               # water: density, kg/m3 ...
+fluid_bulk_modulus = 2.17e9     # ... bulk modulus, Pa ...
+fluid_visc = 1.002e-3           # ... and viscosity, Pa s
 ```
 
 - `bulk_modulus` and `shear_modulus` are those of the **skeleton**, the
@@ -89,7 +89,10 @@ fluid_visc = [1.002e-3]         # ... and viscosity, Pa s
   pressure pushes on the skeleton.
 - Porosity and the moduli of water and grains give the **storage** S, how much
   water a unit of soil takes in per pascal of pressure at fixed volume.
-- `hydraulic_perm` and `fluid_visc` set how easily water flows.
+- `hydraulic_perm` and `fluid_visc` set how easily water flows. Each soil can
+  have its own permeability, so keep the brackets around `hydraulic_perm`.
+  All soils share the same water. Give each water property as one number
+  without brackets.
 
 ### Where water may go
 
