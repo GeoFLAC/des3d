@@ -31,6 +31,9 @@ permeability.
 All materials share one pore fluid. In `[mat]`, give `fluid_rho0`,
 `fluid_bulk_modulus`, `fluid_alpha`, `fluid_visc` and `fluid_heat_capacity`
 as single numbers without brackets, for example `fluid_rho0 = 1000`.
+When updating an older input, collapse repeated entries to their common
+value. If the entries differ, choose the properties of the fluid that
+flows through the model.
 
 ## Sections
 

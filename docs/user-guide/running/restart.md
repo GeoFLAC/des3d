@@ -62,18 +62,26 @@ A checkpoint written during the ramp of a [prescribed slip
 source](../model-setup/prescribed-slip.md#restart) also holds the source and its
 band. The restart must use the same source.
 
-:::danger Frame revision 5.2
-DES3D writes frames of revision 5.2; a frame's `revision` and
-`restart_revision` attributes give the two numbers. Revision 5.2 adds the
-reference pressure that supports side walls with a free normal in a run
-with gravity, taken below the initial surface. A frame of revision 5.1
-still restarts directly when no side wall has a free normal, or when the
-run has no gravity; the console says when the restart builds that support.
-Any other revision or dimensionality mismatch between the file and the
-running binary is a **hard error** with a diagnostic naming the expected
-and actual values: a direct restart stops with exit code `22`. Convert such
-a checkpoint first, a des-binary `.save`/`.chkpt` pair or a `.vtkhdf` frame
-of an earlier revision:
+:::danger Frame revision 5.3
+DES3D writes revision 5.3 frames. The `revision` and `restart_revision`
+attributes give the two numbers. In models with several materials, the
+checkpoint records the `mixture version`. With evolving porosity it also
+records the `pore closure version` used to interpret the saved pore strain.
+
+- DES3D reads revision 5.2 directly. This revision stores the reference
+  pressure for side walls with a free normal under gravity.
+- Revision 5.1 lacks that reference. A direct restart requires zero gravity
+  or no side wall with a free normal.
+
+When restarting an older hydraulic model with mixed materials, DES can use
+the saved water mass to recover pressure or filling fraction. An inconsistent
+water mass stops the restart. Update the [pore-fluid properties](../../reference/configuration.md)
+in the configuration file even when the checkpoint can be read directly.
+
+An unsupported revision or a dimension mismatch stops a direct restart
+with exit code `22`. Use an executable of the same dimension as the model.
+For an older frame that needs conversion, run the following command on
+the des-binary `.save`/`.chkpt` pair or `.vtkhdf` frame.
 
 ```bash
 python utils/convert_checkpoint.py modelname FRAME -o DIR

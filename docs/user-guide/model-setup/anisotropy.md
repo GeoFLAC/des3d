@@ -149,19 +149,19 @@ ti_conductivity_ratios = [3, 1, 2, 1]
 
 ## Elements with several materials
 
-An element that holds markers of several materials mixes their tensors in
-model coordinates, weighted by marker fraction:
+DES mixes tensors in model coordinates using material volume fractions.
+If these are unavailable, it uses the fraction of markers of each material.
 
 | Property | Mixture |
 | --- | --- |
-| stiffness | arithmetic (Voigt) mean |
+| TI stiffness | arithmetic (Voigt) mean |
 | Maxwell fluidity | arithmetic mean; one common factor applies the viscosity limits to the harmonic mean of the material viscosities |
 | thermal conductivity | arithmetic mean |
 | permeability | harmonic mean in every direction: the mean of the inverse tensors, inverted |
 
-The isotropic bulk and shear moduli mix as harmonic means
-([Rheology](../../theory/rheology.md#several-materials-in-one-element)), but
-TI stiffness mixes as an arithmetic mean. With the harmonic permeability, an
+For isotropic mixtures, DES solves jointly for the bulk and shear moduli
+using the [spherical self-consistent model](../../theory/rheology.md#several-materials-in-one-element).
+With the harmonic permeability, an
 impermeable material keeps its element impermeable, and the element's fluid
 viscosity scales the result. In an element that holds two layers, flow along
 the layers adds in parallel and only flow across them adds in series, so the

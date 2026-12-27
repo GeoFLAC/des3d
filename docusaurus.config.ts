@@ -10,17 +10,15 @@ import rehypeKatex from 'rehype-katex';
 // constitutive-update erratum.
 // The saturated poromechanics update covers #134 with #146 in its base. The
 // poromechanics pages and bundles and the theory pages follow master
-// dc17edc4, with #182, #186 and #187 merged. Pages
-// that need the unmerged #192, or whose inputs give different results on
-// master, still build 3774df0. The velocity and traction boundary-condition
+// dc17edc4, with #182, #186 and #187 merged. Eight examples still build
+// 3774df0. The velocity and traction boundary-condition
 // pages follow the per-component input of #146, and the material-anisotropy
 // page documents #186, both at master dc17edc4.
 // The conservative remap options (#175, #176, #179, #188) on the remeshing
 // page and the adiabatic thermal boundary on the temperature page follow
 // master 5db05588. #193 is not documented yet.
 // The reference pressure below the surface and with water loading
-// (#210) is on the initial-stress, boundary-condition and remeshing pages, and
-// frame revision 5.2 on the restart page.
+// (#210) is on the initial-stress, boundary-condition and remeshing pages.
 // Output and VTU conversion (#145, #152), the Docker run (#119) and the EVP
 // candidate rule (#161, #213, #217) follow master 98bb7a99.
 // Output frames (#165, #202, #204), damping (#137), the hydraulic dt multiplier
@@ -29,8 +27,9 @@ import rehypeKatex from 'rehype-katex';
 // Slant-boundary corners and tractions (#221) on the boundary-condition page
 // follow master de4bee29. The Duvaut-Lions rheologies (#196) on the
 // rheology page and the simple-shear benchmark follow master de4bee29.
-// The parameter reference, shared pore-fluid inputs and consolidation
-// tutorial follow #229 at bdccf439. Downloads pinned to 3774df0 keep lists.
+// The parameter reference, shared pore-fluid inputs, consolidation tutorial,
+// mixed material properties and frame revision 5.3 follow #229 at bdccf439.
+// Downloads pinned to 3774df0 keep lists.
 // RSF theory and tutorials cover #91; tutorial figures come from master 68cc2a0.
 // RSF slip-state update #198. The study bundle targets master dc17edc4.
 // Archived solver results were generated with its ancestor 0d76340b.
