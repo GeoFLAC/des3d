@@ -21,6 +21,14 @@ $\Delta h$ is computed:
 | 101 | a custom routine in the source | 2D, 3D |
 | 102 | diffusion with terrigenous, hemipelagic and pelagic deposition | 2D |
 
+A custom routine (option 101, `custom_surface_processes()` in `bc.cxx`) sets
+the height change of each top node in `surfinfo.dh`, entry `i` for node
+`surfinfo.top_nodes[i]`, and does not move the nodes itself. Read the
+coordinates through `top_nodes` rather than assume their order, which is set
+at the start or the last remesh and changes on a restart. DES then
+moves them, updates the markers, and counts the change in the time step and
+the remeshing.
+
 ## Diffusion of topography
 
 Option 1 treats hillslope transport as diffusion of the surface height
@@ -37,6 +45,13 @@ through the sides. In 2D the base level `control.surf_base_level` divides
 land from sea: erosion above it is scaled by
 `control.surf_diff_ratio_terrig` and deposition below it by
 `control.surf_diff_ratio_marine`.
+
+With finite-density pore water (`control.fluid_mass_option = 1`), option 1
+needs a moving mesh. Eroded rock leaves with its water and heat, and the
+deposit enters at the local pressure and temperature with the initial
+porosity of `mat.mattype_sediment`. With several materials DES turns on
+`mesh.conservative_material_remap` and refuses an explicit `false`. Other
+surface options stop at input with finite-density water.
 
 ## Marine deposition (2D)
 

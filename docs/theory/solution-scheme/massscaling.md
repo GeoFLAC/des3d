@@ -54,7 +54,10 @@ include $10^4$, $10^5$ and $10^6$; no single value establishes equilibrium
 for every load, material or mesh. Compare physical-step refinement, force
 residuals and observables, especially for sudden traction. With
 `is_quasi_static = no`, the inertial mass is physical and this scaling
-parameter has no effect. PT has a separate pseudo-time relaxation.
+parameter has no effect. The automatic step of such a run is also at most half
+the P-wave crossing time of the stiffest element,
+$0.5\,h/\sqrt{(K+4G/3)/\rho}$, so a layer stiffer than `mat.mattype_ref`
+stays stable. PT has a separate pseudo-time relaxation.
 
 ## Reference speed for global velocity scaling
 

@@ -38,6 +38,14 @@ Compiling is not verification. Before a change is reported as done:
    `tests/residual-assembly-test/`, or a benchmark under `benchmarks/`. See
    [Benchmarks](../benchmarks/index.md) for the list.
 
+4. **Build with `make fieldcheck=1`** while you change the code, as CI does.
+   The run then stops with exit code `60` if a frame, a restart or a remesh
+   loses a field, a call is missing or out of order, a field changes in a step
+   or call other than those of its row, or a derived field is out of date. `dynearthsol2d --list-fields` prints every
+   field, the steps and calls that change it, the file that saves it and how a
+   restart gets it back. A new field needs a row in that table; see
+   [`doc/field-table.md`](https://github.com/GeoFLAC/DynEarthSol/blob/master/doc/field-table.md).
+
 Pull requests run the same build matrix and functional tests in continuous
 integration, but CI cannot tell whether a change should have altered results;
 the pull-request template asks you to report the comparison.

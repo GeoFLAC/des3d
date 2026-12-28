@@ -62,16 +62,24 @@ A checkpoint written during the ramp of a [prescribed slip
 source](../model-setup/prescribed-slip.md#restart) also holds the source and its
 band. The restart must use the same source.
 
-:::danger Frame revision 5.3
-DES3D writes revision 5.3 frames. The `revision` and `restart_revision`
+:::danger Frame revision 5.4
+DES3D writes revision 5.4 frames. The `revision` and `restart_revision`
 attributes give the two numbers. In models with several materials, the
 checkpoint records the `mixture version`. With evolving porosity it also
 records the `pore closure version` used to interpret the saved pore strain.
+With rate-and-state friction it records the earthquake in progress, and with
+GoSPL the coupling.
 
-- DES3D reads revision 5.2 directly. This revision stores the reference
-  pressure for side walls with a free normal under gravity.
+- DES3D reads revisions 5.2 and 5.3 directly, except a frame of a run with
+  rate-and-state friction, which needs conversion. Revision 5.2 stores the
+  reference pressure for side walls with a free normal under gravity.
 - Revision 5.1 lacks that reference. A direct restart requires zero gravity
   or no side wall with a free normal.
+- A restart with GoSPL stops with exit code `22` after its first coupling,
+  and after step 0 from a frame that does not record the coupling. Set
+  `control.gospl_allow_inexact_restart = yes` to continue anyway, with a
+  warning. GoSPL then starts again: its sediment is lost, its time is
+  `time.start`, and its surface is that of DES.
 
 When restarting an older hydraulic model with mixed materials, DES can use
 the saved water mass to recover pressure or filling fraction. An inconsistent

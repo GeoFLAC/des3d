@@ -30,6 +30,10 @@ import rehypeKatex from 'rehype-katex';
 // The parameter reference, shared pore-fluid inputs, consolidation tutorial,
 // mixed material properties and frame revision 5.3 follow #229 at bdccf439.
 // Downloads pinned to 3774df0 keep lists.
+// The parameter reference, frame revision 5.4 and the GoSPL restart (#259),
+// GPU damping (#243), the dynamic-step cap (#240), GoSPL markers and option
+// 101 (#241), finite-density surface diffusion (#230), the field checks (#242)
+// and the link to doc/time-step.md (#238) follow master ff6288e9.
 // RSF theory and tutorials cover #91; tutorial figures come from master 68cc2a0.
 // RSF slip-state update #198. The study bundle targets master dc17edc4.
 // Archived solver results were generated with its ancestor 0d76340b.
