@@ -11,6 +11,11 @@ discretization. With `control.has_PT = yes`,
 [pseudo-transient mechanics](./pt.md) instead seeks equilibrium within each
 physical timestep. See [solver selection](../../user-guide/numerical-controls/solver.md) for configuration.
 
+The order of the updates within one time step, and every limit on the step
+size, are in DynEarthSol's
+[`doc/time-step.md`](https://github.com/GeoFLAC/DynEarthSol/blob/master/doc/time-step.md),
+which is kept current with the code.
+
 ## Equation of motion
 
 DES3D solves the equation of motion, i.e., linear momentum balance equation, in the following fully dynamic form:

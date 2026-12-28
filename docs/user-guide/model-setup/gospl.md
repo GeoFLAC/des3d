@@ -294,6 +294,10 @@ coupling scheme**](https://onlinelibrary.wiley.com/doi/10.1029/2021TC007166):
    $\Delta h$ is not $\Delta\mathrm{coord}_z$: $\Delta\mathrm{coord}_z$
    is DES's tectonic displacement, while $\Delta h$ is the surface-process
    change added on top of it. ![Uplift removal: Δh is erosion and diffusion only](../../tutorial/img/gospl/uplift-removal.svg)
+   Erosion removes the markers above the new surface, and a deposit gets
+   markers of `mat.mattype_sediment` (default 0), so set it when the model
+   has more than one material. The time step also counts this surface
+   change, averaged over the coupling interval.
 4. **Persistent drainage state:** GoSPL's river network state is
    preserved across DES remeshing events so that drainage divides are
    not reset after mesh adaptation.
