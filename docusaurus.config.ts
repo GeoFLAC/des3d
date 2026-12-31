@@ -34,6 +34,7 @@ import rehypeKatex from 'rehype-katex';
 // GPU damping (#243), the dynamic-step cap (#240), GoSPL markers and option
 // 101 (#241), finite-density surface diffusion (#230), the field checks (#242)
 // and the link to doc/time-step.md (#238) follow master ff6288e9.
+// GoSPL's own thread count (#199) is in the GoSPL page's Troubleshooting.
 // RSF theory and tutorials cover #91; tutorial figures come from master 68cc2a0.
 // RSF slip-state update #198. The study bundle targets master dc17edc4.
 // Archived solver results were generated with its ancestor 0d76340b.

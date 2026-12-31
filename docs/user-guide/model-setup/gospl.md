@@ -612,3 +612,19 @@ already includes the fix.
 ```cfg
 gospl_coupling_frequency = 200
 ```
+
+**Cause:** GoSPL's math library, OpenBLAS in the conda environment, starts as
+many threads as `OMP_NUM_THREADS` sets for DES. For a GoSPL mesh the size of
+the bundled example's, they keep more cores busy without making the GoSPL step
+faster.
+
+**Solution:** Give OpenBLAS one thread when you launch DES. DES's own loops still
+use `OMP_NUM_THREADS`:
+```bash
+OMP_NUM_THREADS=16 OPENBLAS_NUM_THREADS=1 ./dynearthsol-gospl my-case.cfg
+```
+
+A much finer `gospl_mesh_resolution` might gain from a few threads. The
+[performance note](https://github.com/GeoFLAC/DynEarthSol/blob/master/gospl_driver/README.md#performance-note-gospls-threads)
+in the DynEarthSol repository has the measurements, and the variables for other
+math libraries.
