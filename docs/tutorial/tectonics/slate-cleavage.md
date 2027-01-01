@@ -192,8 +192,8 @@ the strength of intact rock.
   narrower bands, as for any softening plasticity. Their orientation and the
   strength of the block do not change much.
 - The plane needs `elasto-plastic` or `elasto-visco-plastic` rheology,
-  isotropic elasticity and explicit mechanics, and it does not yet work with
-  hydraulic diffusion.
+  isotropic elasticity and explicit mechanics. With hydraulic diffusion, pore
+  pressure acts on its effective normal stress, as on the rock.
 
 ## Exercises
 
