@@ -18,9 +18,9 @@ per run, change mat.ti_axis as the page says, and run in each folder (3 to
     OMP_NUM_THREADS=2 ../../dynearthsol2d slate.cfg
     python3 ../slate_figures.py none horizontal dip30 dip60
 
-Checked with DynEarthSol f4c8dea (branch feature/weak-plane, 2027-01-01), at
+Checked with DynEarthSol 9b1a192 (branch feature/weak-plane, 2027-01-01), at
 50 kyr (500 m of shortening):
 no cleavage                  compression 181 MPa
-horizontal cleavage          compression 142 MPa; cleavage turned 53 deg in the bands
-cleavage dipping 30 toward   compression 111 MPa; cleavage turned 18 deg in the bands
-cleavage dipping 60 toward   compression 171 MPa; cleavage turned 16 deg in the bands
+horizontal cleavage          compression 137 MPa; cleavage turned 52 deg in the bands
+cleavage dipping 30 toward   compression 114 MPa; cleavage turned 12 deg in the bands
+cleavage dipping 60 toward   compression 168 MPa; cleavage turned 16 deg in the bands

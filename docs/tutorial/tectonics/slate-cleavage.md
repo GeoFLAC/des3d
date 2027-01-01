@@ -24,7 +24,7 @@ and how it deforms.
 | Build | `make ndims=2` |
 | Run time | 3 to 8 minutes per run on 2 threads, for 50 kyr |
 | Inputs | [`slate-cleavage.cfg`](/tutorial/slate-cleavage/slate-cleavage.cfg) and [`slate_figures.py`](/tutorial/slate-cleavage/slate_figures.py), or the [bundle](/tutorial/slate-cleavage/slate-cleavage.zip) |
-| Checked with | DynEarthSol `f4c8dea` |
+| Checked with | DynEarthSol `9b1a192` |
 
 :::
 
@@ -148,9 +148,9 @@ strain, and plots the figure below:
 
 ```text
 no cleavage                                compression at the end   181 MPa
-horizontal cleavage                        compression at the end   142 MPa; cleavage turned 53.1 deg in the bands,  0.1 outside
-cleavage dipping 30° toward the push       compression at the end   111 MPa; cleavage turned 17.6 deg in the bands,  0.9 outside
-cleavage dipping 60° toward the push       compression at the end   171 MPa; cleavage turned 15.6 deg in the bands,  2.2 outside
+horizontal cleavage                        compression at the end   137 MPa; cleavage turned 51.8 deg in the bands,  0.1 outside
+cleavage dipping 30° toward the push       compression at the end   114 MPa; cleavage turned 11.5 deg in the bands,  1.7 outside
+cleavage dipping 60° toward the push       compression at the end   168 MPa; cleavage turned 16.0 deg in the bands,  1.2 outside
 ```
 
 ## What to look for
@@ -165,7 +165,7 @@ average once they have formed.
 angle of the curve above, and the block yields at about 115 MPa, 60 % of the
 intact rock. Slip on the cleavage concentrates in bands, but the bands run
 **across** the cleavage, not along it. Inside them the cleavage has turned by
-about 18°. These are kink bands, a common structure in slates and phyllites.
+about 12°. These are kink bands, a common structure in slates and phyllites.
 
 **Cleavage at 60°: kink bands that harden.** The block starts weak, at
 140 MPa, but its bands turn their cleavage away from the weakest angle, and
