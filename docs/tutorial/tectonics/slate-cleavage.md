@@ -192,7 +192,8 @@ the strength of intact rock.
   narrower bands, as for any softening plasticity. Their orientation and the
   strength of the block do not change much.
 - The plane needs `elasto-plastic` or `elasto-visco-plastic` rheology,
-  isotropic elasticity, explicit mechanics and a CPU build without MPI, and
+  isotropic elasticity, explicit mechanics and a build without MPI (CPU or
+  GPU), and
   it does not yet work with hydraulic diffusion.
 
 ## Exercises
